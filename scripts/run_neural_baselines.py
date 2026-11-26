@@ -1,4 +1,4 @@
-"""Train and score LightGCN on the existing clean GTS benchmark."""
+"""Train and score B5 and B6 on the existing clean GTS benchmark."""
 
 import argparse
 import csv
@@ -13,11 +13,12 @@ from scripts.evaluate_predictions import evaluate_external
 from scripts.run_baselines import fingerprint
 from src.baselines.b2_popularity import ClickIndex
 from src.baselines.b5_lightgcn import fit_lightgcn
-from src.data_loader.mind_reader import read_behaviors
+from src.baselines.b6_nrms_glove import fit_nrms, glove_inputs
+from src.data_loader.mind_reader import read_behaviors, read_news
 from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
 
 
-MODELS = ("B5_lightgcn",)
+MODELS = ("B5_lightgcn", "B6_nrms_glove")
 
 
 def run(args):
@@ -34,20 +35,38 @@ def run(args):
     config = {"torch": str(torch.__version__), "device": str(device)}
     training = {
         "seed": args.seed, "device": device, "epochs": args.epochs,
-        "learning_rate": args.learning_rate,
     }
-    model_file = "src/baselines/b5_lightgcn.py"
-    settings = {
-        **training, "batch_size": args.batch_size or 32768, "dimension": 64,
-        "layers": 3, "regularization": 1e-4, "negative_ratio": 4,
-    }
-    score = fit_lightgcn(source, ClickIndex(source, source_end=cutoff), **settings)
+    if args.model == "B5_lightgcn":
+        model_file = "src/baselines/b5_lightgcn.py"
+        settings = {
+            **training, "learning_rate": args.learning_rate or 0.001,
+            "batch_size": args.batch_size or 32768, "dimension": 64,
+            "layers": 3, "regularization": 1e-4, "negative_ratio": 4,
+        }
+        score = fit_lightgcn(source, ClickIndex(source, source_end=cutoff), **settings)
+        config.update(training_graph="first_training_impression_history",
+                      scoring_graph="training_graph_plus_pre_cutoff_impression_clicks",
+                      negatives="unclicked_graph_items_in_same_impression",
+                      fallback="B2_cumulative", graph_score="sigmoid_dot_product")
+        score_rows = lambda batch: map(score, batch)
+    else:
+        model_file = "src/baselines/b6_nrms_glove.py"
+        news = read_news(args.news)
+        training_ids = {item for row in source for ids in (row.history_ids, row.candidate_ids)
+                        for item in ids}
+        title_length = 30
+        indices, inputs, weights = glove_inputs(news, training_ids, args.glove,
+                                                title_length=title_length, seed=args.seed)
+        settings = {
+            **training, "learning_rate": args.learning_rate or 0.0001,
+            "batch_size": args.batch_size or 32, "heads": 20, "dimension": 400,
+            "dropout": 0.2, "history_size": 50, "negative_ratio": 4,
+        }
+        score_rows = fit_nrms(source, indices, inputs, weights, **settings)
+        config.update(glove=fingerprint(args.glove), title_length=title_length,
+                      vocabulary="source_partition_only", trainable_glove=True,
+                      history="current_impression_tail_of_encodable_ids")
     config.update({k: v for k, v in settings.items() if k != "device"})
-    config.update(training_graph="first_training_impression_history",
-                  scoring_graph="training_graph_plus_pre_cutoff_impression_clicks",
-                  negatives="unclicked_graph_items_in_same_impression",
-                  fallback="B2_cumulative", graph_score="sigmoid_dot_product")
-    score_rows = lambda batch: map(score, batch)
 
     output = args.output_dir
     output.mkdir(parents=True, exist_ok=False)
@@ -89,19 +108,24 @@ def main():
     parser.add_argument("--train-behaviors", type=Path, default=Path("data/raw/train/behaviors.tsv"))
     parser.add_argument("--dev-behaviors", type=Path, default=Path("data/raw/dev/behaviors.tsv"))
     parser.add_argument("--news", nargs="+", default=["data/raw/train/news.tsv", "data/raw/dev/news.tsv"])
+    parser.add_argument("--glove", type=Path)
     parser.add_argument("--eval-config", type=Path, default=Path("configs/eval_config.yaml"))
     parser.add_argument("--data-kind", choices=("MIND-small", "synthetic"), default="MIND-small")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int)
-    parser.add_argument("--learning-rate", type=float, default=0.001)
+    parser.add_argument("--learning-rate", type=float)
     args = parser.parse_args()
     if args.output_dir.exists():
         parser.error("--output-dir must be new")
+    if args.model == "B6_nrms_glove" and (args.glove is None or not args.glove.is_file()):
+        parser.error("B6 requires --glove pointing to a 300d GloVe text file")
     if args.seed < 0 or args.epochs < 1 or (args.batch_size is not None and args.batch_size < 1):
         parser.error("use a nonnegative seed and positive epochs/batch size")
-    if not math.isfinite(args.learning_rate) or args.learning_rate <= 0:
+    if args.learning_rate is not None and (
+        not math.isfinite(args.learning_rate) or args.learning_rate <= 0
+    ):
         parser.error("--learning-rate must be positive and finite")
     print(json.dumps(run(args)["overall"]))
 

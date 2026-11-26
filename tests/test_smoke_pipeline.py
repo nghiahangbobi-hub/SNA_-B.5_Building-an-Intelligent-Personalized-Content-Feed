@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import numpy as np
+import pytest
 
 from scripts.run_baselines import run_baselines
 from scripts.run_e1_leakage import run_e1
@@ -51,7 +52,8 @@ def read_csv(path):
         return list(csv.DictReader(handle))
 
 
-def test_lightgcn_cli(tmp_path):
+@pytest.mark.parametrize("model", ["B5_lightgcn", "B6_nrms_glove"])
+def test_neural_baseline_cli(tmp_path, model):
     train, dev, news, _ = synthetic_inputs(tmp_path / "inputs")
     dev.write_text(
         "6\tU0\t11/15/2019 12:00:00 PM\tA B\tB-1 D-0 A-0\n"
@@ -59,17 +61,26 @@ def test_lightgcn_cli(tmp_path):
         encoding="utf-8",
     )
     output = tmp_path / "run"
+    extra = []
+    if model == "B6_nrms_glove":
+        glove = tmp_path / "glove.txt"
+        glove.write_text("title" + " 0.1" * 300 + "\n", encoding="utf-8")
+        extra = ["--glove", str(glove)]
     process = subprocess.run([
-        sys.executable, "-m", "scripts.run_neural_baselines", "--model", "B5_lightgcn",
+        sys.executable, "-m", "scripts.run_neural_baselines", "--model", model,
         "--split", "test", "--output-dir", str(output), "--epochs", "1",
         "--train-behaviors", str(train), "--dev-behaviors", str(dev),
-        "--news", str(news), "--data-kind", "synthetic",
+        "--news", str(news), "--data-kind", "synthetic", *extra,
     ], capture_output=True, text=True)
     assert process.returncode == 0, process.stderr
     scores = [json.loads(row["scores"]) for row in read_csv(output / "candidate_scores.csv")]
     assert len(scores) == 2 and all(len(row) == 3 and row[1] == 0 for row in scores)
-    assert 0 < scores[0][0] < 1
-    assert scores[1] == [16.0, 0.0, 8.0]
+    if model == "B5_lightgcn":
+        assert 0 < scores[0][0] < 1
+        assert scores[1] == [16.0, 0.0, 8.0]
+    else:
+        assert scores[0][0] != scores[0][2]
+        assert scores[1] == [0.0, 0.0, 0.0]
     manifest = json.loads((output / "metrics/manifest.json").read_text(encoding="utf-8"))
     assert manifest["status"] == "completed"
     assert manifest["source_end"] == "2019-11-15T00:00:00"

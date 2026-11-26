@@ -23,3 +23,23 @@ Chạy trên CPU với seed 0, 5 epoch và các tham số mặc định.
 | Test | 73.152 | 0,532011 | 0,237500 | 0,245743 | 0,309199 |
 
 [LightGCN](https://arxiv.org/abs/2002.02126)
+
+## B6 NRMS-GloVe
+
+Mã nguồn B6 nằm tại [b6_nrms_glove.py](../src/baselines/b6_nrms_glove.py).
+
+Dùng tệp GloVe 300 chiều đã giải nén. Ví dụ bên dưới dùng `glove.6B.300d.txt` của Stanford. [Stanford GloVe](https://github.com/stanfordnlp/GloVe)
+
+```powershell
+python -m scripts.run_neural_baselines --model B6_nrms_glove --split validation --glove data/cache/glove.6B.300d.txt --output-dir outputs/b6-validation
+python -m scripts.run_neural_baselines --model B6_nrms_glove --split test --glove data/cache/glove.6B.300d.txt --output-dir outputs/b6-test
+```
+
+B6 mã hóa tối đa 30 token mỗi tiêu đề và 50 tin trong History bằng multi-head self-attention và additive attention. Vocabulary học trên phân vùng huấn luyện, word embeddings khởi tạo từ GloVe và được cập nhật khi huấn luyện. Mỗi mẫu gồm một tin bấm và bốn tin chưa bấm cùng impression. Mô hình dùng tích vô hướng để xếp hạng toàn bộ ứng viên khi đánh giá. Đây là bản PyTorch tham chiếu kiến trúc và các thiết lập chính của Microsoft Recommenders. [NRMS trong Microsoft Recommenders](https://microsoft-recommenders.readthedocs.io/en/latest/_modules/recommenders/models/newsrec/models/nrms.html)
+
+Kết quả MIND-small dùng seed 0, `--epochs 1 --device cuda`, PyTorch 2.10.0+cu128 và `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=1`.
+
+| Tập | Impressions | AUC | MRR | nDCG@5 | nDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| Validation | 30.270 | 0,636466 | 0,282727 | 0,301548 | 0,361934 |
+| Test | 73.152 | 0,648586 | 0,310196 | 0,339312 | 0,401773 |

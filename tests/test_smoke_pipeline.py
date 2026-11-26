@@ -51,6 +51,30 @@ def read_csv(path):
         return list(csv.DictReader(handle))
 
 
+def test_lightgcn_cli(tmp_path):
+    train, dev, news, _ = synthetic_inputs(tmp_path / "inputs")
+    dev.write_text(
+        "6\tU0\t11/15/2019 12:00:00 PM\tA B\tB-1 D-0 A-0\n"
+        "13\tU-new\t11/15/2019 12:00:00 PM\t\tA-1 D-0 B-0\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "run"
+    process = subprocess.run([
+        sys.executable, "-m", "scripts.run_neural_baselines", "--model", "B5_lightgcn",
+        "--split", "test", "--output-dir", str(output), "--epochs", "1",
+        "--train-behaviors", str(train), "--dev-behaviors", str(dev),
+        "--news", str(news), "--data-kind", "synthetic",
+    ], capture_output=True, text=True)
+    assert process.returncode == 0, process.stderr
+    scores = [json.loads(row["scores"]) for row in read_csv(output / "candidate_scores.csv")]
+    assert len(scores) == 2 and all(len(row) == 3 and row[1] == 0 for row in scores)
+    assert 0 < scores[0][0] < 1
+    assert scores[1] == [16.0, 0.0, 8.0]
+    manifest = json.loads((output / "metrics/manifest.json").read_text(encoding="utf-8"))
+    assert manifest["status"] == "completed"
+    assert manifest["source_end"] == "2019-11-15T00:00:00"
+
+
 def test_entire_pipeline_twice_including_external_cli_and_handoff(tmp_path):
     train, dev, news, cache = synthetic_inputs(tmp_path / "inputs")
     signatures = []

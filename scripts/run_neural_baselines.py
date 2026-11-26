@@ -1,0 +1,108 @@
+"""Train and score LightGCN on the existing clean GTS benchmark."""
+
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+import subprocess
+
+import torch
+
+from scripts.evaluate_predictions import evaluate_external
+from scripts.run_baselines import fingerprint
+from src.baselines.b2_popularity import ClickIndex
+from src.baselines.b5_lightgcn import fit_lightgcn
+from src.data_loader.mind_reader import read_behaviors
+from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
+
+
+MODELS = ("B5_lightgcn",)
+
+
+def run(args):
+    device = torch.device(args.device)
+    torch.manual_seed(args.seed)
+    partitions = global_temporal_split(
+        read_behaviors(args.train_behaviors, source="MINDsmall_train"),
+        read_behaviors(args.dev_behaviors, source="MINDsmall_dev"),
+    )
+    validation = args.split == "validation"
+    source = partitions.train if validation else partitions.final_train()
+    cutoff = VALIDATION_START if validation else TEST_START
+    rows = getattr(partitions, args.split)
+    config = {"torch": str(torch.__version__), "device": str(device)}
+    training = {
+        "seed": args.seed, "device": device, "epochs": args.epochs,
+        "learning_rate": args.learning_rate,
+    }
+    model_file = "src/baselines/b5_lightgcn.py"
+    settings = {
+        **training, "batch_size": args.batch_size or 32768, "dimension": 64,
+        "layers": 3, "regularization": 1e-4,
+    }
+    score = fit_lightgcn(source, ClickIndex(source, source_end=cutoff), **settings)
+    config.update({k: v for k, v in settings.items() if k != "device"})
+    config.update(graph="unique_positive_impression_clicks", fallback="B2_cumulative",
+                  graph_score="sigmoid_dot_product")
+    score_rows = lambda batch: map(score, batch)
+
+    output = args.output_dir
+    output.mkdir(parents=True, exist_ok=False)
+    predictions_path = output / "candidate_scores.csv"
+    with predictions_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(("source", "impression_id", "candidate_ids", "scores"))
+        for start in range(0, len(rows), 128):
+            batch = rows[start:start + 128]
+            for row, scores in zip(batch, score_rows(batch), strict=True):
+                writer.writerow((*row.key, json.dumps(row.candidate_ids), json.dumps(scores, allow_nan=False)))
+
+    root = Path(__file__).resolve().parents[1]
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    config["source_files"] = {name: fingerprint(root / name)["sha256"]
+                              for name in (model_file, "scripts/run_neural_baselines.py")}
+    declaration = {
+        "model": args.model, "seed": args.seed,
+        "training_data": f"MIND impressions before {cutoff.isoformat()} ({'train' if validation else 'train + validation'})",
+        "code_revision": revision, "model_config": config,
+    }
+    provenance = output / "model_provenance.json"
+    provenance.write_text(json.dumps(declaration, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    return evaluate_external(
+        predictions_path=predictions_path, model=args.model, seed=args.seed,
+        provenance_path=provenance, split=args.split, output_dir=output / "metrics",
+        predictions_dir=output / "per_impression", train_path=args.train_behaviors,
+        dev_path=args.dev_behaviors, news_paths=args.news, eval_config_path=args.eval_config,
+        data_kind=args.data_kind,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--split", choices=("validation", "test"), required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--train-behaviors", type=Path, default=Path("data/raw/train/behaviors.tsv"))
+    parser.add_argument("--dev-behaviors", type=Path, default=Path("data/raw/dev/behaviors.tsv"))
+    parser.add_argument("--news", nargs="+", default=["data/raw/train/news.tsv", "data/raw/dev/news.tsv"])
+    parser.add_argument("--eval-config", type=Path, default=Path("configs/eval_config.yaml"))
+    parser.add_argument("--data-kind", choices=("MIND-small", "synthetic"), default="MIND-small")
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--batch-size", type=int)
+    parser.add_argument("--learning-rate", type=float, default=0.001)
+    args = parser.parse_args()
+    if args.output_dir.exists():
+        parser.error("--output-dir must be new")
+    if args.seed < 0 or args.epochs < 1 or (args.batch_size is not None and args.batch_size < 1):
+        parser.error("use a nonnegative seed and positive epochs/batch size")
+    if not math.isfinite(args.learning_rate) or args.learning_rate <= 0:
+        parser.error("--learning-rate must be positive and finite")
+    print(json.dumps(run(args)["overall"]))
+
+
+if __name__ == "__main__":
+    main()

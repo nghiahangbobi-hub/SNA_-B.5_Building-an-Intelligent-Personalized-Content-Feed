@@ -71,12 +71,16 @@ class NRMS(nn.Module):
     def __init__(self, article_inputs, glove_weights, heads, dimension, dropout):
         super().__init__()
         self.register_buffer("article_inputs", article_inputs)
-        self.words = nn.Embedding.from_pretrained(glove_weights, freeze=False, padding_idx=0)
-        self.news = AttentionEncoder(glove_weights.shape[1], dimension, heads, dropout)
+        self.words = None
+        if glove_weights is not None:
+            self.words = nn.Embedding.from_pretrained(glove_weights, freeze=False, padding_idx=0)
+            self.news = AttentionEncoder(glove_weights.shape[1], dimension, heads, dropout)
         self.user = AttentionEncoder(dimension, dimension, heads, dropout)
 
     def encode_news(self, ids):
         inputs = self.article_inputs[ids]
+        if self.words is None:
+            return inputs
         return self.news(self.words(inputs), inputs.ne(0))
 
     def forward(self, histories, candidates):

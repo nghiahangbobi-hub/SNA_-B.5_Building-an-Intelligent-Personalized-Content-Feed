@@ -52,9 +52,9 @@ def read_csv(path):
         return list(csv.DictReader(handle))
 
 
-@pytest.mark.parametrize("model", ["B5_lightgcn", "B6_nrms_glove"])
+@pytest.mark.parametrize("model", ["B5_lightgcn", "B6_nrms_glove", "B7_nrms_plm"])
 def test_neural_baseline_cli(tmp_path, model):
-    train, dev, news, _ = synthetic_inputs(tmp_path / "inputs")
+    train, dev, news, cache = synthetic_inputs(tmp_path / "inputs")
     dev.write_text(
         "6\tU0\t11/15/2019 12:00:00 PM\tA B\tB-1 D-0 A-0\n"
         "13\tU-new\t11/15/2019 12:00:00 PM\t\tA-1 D-0 B-0\n",
@@ -66,6 +66,8 @@ def test_neural_baseline_cli(tmp_path, model):
         glove = tmp_path / "glove.txt"
         glove.write_text("title" + " 0.1" * 300 + "\n", encoding="utf-8")
         extra = ["--glove", str(glove)]
+    elif model == "B7_nrms_plm":
+        extra = ["--embedding-cache", str(cache)]
     process = subprocess.run([
         sys.executable, "-m", "scripts.run_neural_baselines", "--model", model,
         "--split", "test", "--output-dir", str(output), "--epochs", "1",

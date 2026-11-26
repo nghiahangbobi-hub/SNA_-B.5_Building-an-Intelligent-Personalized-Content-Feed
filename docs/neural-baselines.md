@@ -43,3 +43,20 @@ Kết quả MIND-small dùng seed 0, `--epochs 1 --device cuda`, PyTorch 2.10.0+
 |---|---:|---:|---:|---:|---:|
 | Validation | 30.270 | 0,636466 | 0,282727 | 0,301548 | 0,361934 |
 | Test | 73.152 | 0,648586 | 0,310196 | 0,339312 | 0,401773 |
+
+## B7 NRMS-PLM
+
+B7 dùng embedding MiniLM 384 chiều của tiêu đề và tóm tắt từ cache B4. Embedding được giữ cố định trong lúc huấn luyện bộ mã hóa user NRMS. B7 dùng cùng cách lấy mẫu và giới hạn History như B6. [Mã nguồn B7](../src/baselines/b7_nrms_plm.py)
+
+```powershell
+python -m scripts.cache_plm_embeddings --output-dir data/cache/minilm
+python -m scripts.run_neural_baselines --model B7_nrms_plm --split validation --embedding-cache data/cache/minilm --output-dir outputs/b7-validation
+python -m scripts.run_neural_baselines --model B7_nrms_plm --split test --embedding-cache data/cache/minilm --output-dir outputs/b7-test
+```
+
+Kết quả MIND-small dùng cùng thiết lập chạy GPU như B6, với seed 0 và một epoch.
+
+| Tập | Impressions | AUC | MRR | nDCG@5 | nDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| Validation | 30.270 | 0,615795 | 0,269498 | 0,285907 | 0,345192 |
+| Test | 73.152 | 0,625729 | 0,294076 | 0,321489 | 0,384864 |

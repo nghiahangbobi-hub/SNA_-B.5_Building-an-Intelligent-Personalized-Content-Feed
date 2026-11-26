@@ -1,4 +1,4 @@
-"""Train and score B5 and B6 on the existing clean GTS benchmark."""
+"""Train and score B5 through B7 on the existing clean GTS benchmark."""
 
 import argparse
 import csv
@@ -12,13 +12,15 @@ import torch
 from scripts.evaluate_predictions import evaluate_external
 from scripts.run_baselines import fingerprint
 from src.baselines.b2_popularity import ClickIndex
+from src.baselines.b4_semantic_plm import EmbeddingStore, load_content_config
 from src.baselines.b5_lightgcn import fit_lightgcn
 from src.baselines.b6_nrms_glove import fit_nrms, glove_inputs
+from src.baselines.b7_nrms_plm import fit_nrms_plm
 from src.data_loader.mind_reader import read_behaviors, read_news
 from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
 
 
-MODELS = ("B5_lightgcn", "B6_nrms_glove")
+MODELS = ("B5_lightgcn", "B6_nrms_glove", "B7_nrms_plm")
 
 
 def run(args):
@@ -37,7 +39,7 @@ def run(args):
         "seed": args.seed, "device": device, "epochs": args.epochs,
     }
     if args.model == "B5_lightgcn":
-        model_file = "src/baselines/b5_lightgcn.py"
+        model_files = ["src/baselines/b5_lightgcn.py"]
         settings = {
             **training, "learning_rate": args.learning_rate or 0.001,
             "batch_size": args.batch_size or 32768, "dimension": 64,
@@ -50,22 +52,34 @@ def run(args):
                       fallback="B2_cumulative", graph_score="sigmoid_dot_product")
         score_rows = lambda batch: map(score, batch)
     else:
-        model_file = "src/baselines/b6_nrms_glove.py"
+        model_files = ["src/baselines/b6_nrms_glove.py"]
         news = read_news(args.news)
-        training_ids = {item for row in source for ids in (row.history_ids, row.candidate_ids)
-                        for item in ids}
-        title_length = 30
-        indices, inputs, weights = glove_inputs(news, training_ids, args.glove,
-                                                title_length=title_length, seed=args.seed)
         settings = {
             **training, "learning_rate": args.learning_rate or 0.0001,
-            "batch_size": args.batch_size or 32, "heads": 20, "dimension": 400,
+            "batch_size": args.batch_size or 32,
             "dropout": 0.2, "history_size": 50, "negative_ratio": 4,
         }
-        score_rows = fit_nrms(source, indices, inputs, weights, **settings)
-        config.update(glove=fingerprint(args.glove), title_length=title_length,
-                      vocabulary="source_partition_only", trainable_glove=True,
-                      history="current_impression_tail_of_encodable_ids")
+        config["history"] = "current_impression_tail_of_encodable_ids"
+        if args.model == "B6_nrms_glove":
+            training_ids = {item for row in source for ids in (row.history_ids, row.candidate_ids)
+                            for item in ids}
+            title_length = 30
+            indices, inputs, weights = glove_inputs(news, training_ids, args.glove,
+                                                    title_length=title_length, seed=args.seed)
+            settings.update(heads=20, dimension=400)
+            score_rows = fit_nrms(source, indices, inputs, weights, **settings)
+            config.update(glove=fingerprint(args.glove), title_length=title_length,
+                          vocabulary="source_partition_only", trainable_glove=True)
+        else:
+            model_files.append("src/baselines/b7_nrms_plm.py")
+            store, manifest = EmbeddingStore.load(
+                args.embedding_cache, news, load_content_config(args.content_config),
+                data_kind=args.data_kind,
+            )
+            settings["heads"] = 16
+            score_rows = fit_nrms_plm(source, store, **settings)
+            config.update(embedding_policy=manifest["embedding_policy"], cache_files=manifest["files"],
+                          dimension=store.vectors.shape[1])
     config.update({k: v for k, v in settings.items() if k != "device"})
 
     output = args.output_dir
@@ -83,7 +97,7 @@ def run(args):
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                               text=True, check=True).stdout.strip()
     config["source_files"] = {name: fingerprint(root / name)["sha256"]
-                              for name in (model_file, "scripts/run_neural_baselines.py")}
+                              for name in (*model_files, "scripts/run_neural_baselines.py")}
     declaration = {
         "model": args.model, "seed": args.seed,
         "training_data": f"MIND impressions before {cutoff.isoformat()} ({'train' if validation else 'train + validation'})",
@@ -109,6 +123,8 @@ def main():
     parser.add_argument("--dev-behaviors", type=Path, default=Path("data/raw/dev/behaviors.tsv"))
     parser.add_argument("--news", nargs="+", default=["data/raw/train/news.tsv", "data/raw/dev/news.tsv"])
     parser.add_argument("--glove", type=Path)
+    parser.add_argument("--embedding-cache", type=Path)
+    parser.add_argument("--content-config", type=Path, default=Path("configs/content_baselines_config.yaml"))
     parser.add_argument("--eval-config", type=Path, default=Path("configs/eval_config.yaml"))
     parser.add_argument("--data-kind", choices=("MIND-small", "synthetic"), default="MIND-small")
     parser.add_argument("--device", default="cpu")
@@ -121,6 +137,8 @@ def main():
         parser.error("--output-dir must be new")
     if args.model == "B6_nrms_glove" and (args.glove is None or not args.glove.is_file()):
         parser.error("B6 requires --glove pointing to a 300d GloVe text file")
+    if args.model == "B7_nrms_plm" and (args.embedding_cache is None or not args.embedding_cache.is_dir()):
+        parser.error("B7 requires --embedding-cache")
     if args.seed < 0 or args.epochs < 1 or (args.batch_size is not None and args.batch_size < 1):
         parser.error("use a nonnegative seed and positive epochs/batch size")
     if args.learning_rate is not None and (

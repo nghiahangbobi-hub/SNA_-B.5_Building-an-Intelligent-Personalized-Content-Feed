@@ -1,7 +1,5 @@
 """ID-only LightGCN on the pre-cutoff user/news click graph."""
 
-from collections import defaultdict
-
 import numpy as np
 import torch
 from torch import nn
@@ -10,70 +8,87 @@ from torch.nn import functional as F
 from src.baselines.b2_popularity import PopularityBaseline
 
 
+def normalized_graph(edges, node_count, device):
+    links = torch.tensor(sorted(edges), dtype=torch.long, device=device).reshape(-1, 2).T
+    endpoints = torch.cat((links, links.flip(0)), dim=1)
+    degree = torch.bincount(endpoints[0], minlength=node_count).float()
+    values = (degree[endpoints[0]] * degree[endpoints[1]]).rsqrt()
+    return torch.sparse_coo_tensor(endpoints, values, (node_count, node_count),
+                                   check_invariants=True).coalesce()
+
+
 class LightGCN(nn.Module):
-    def __init__(self, edges, node_count, dimension, layers, device):
+    def __init__(self, node_count, dimension, layers, device):
         super().__init__()
-        links = torch.tensor(edges, dtype=torch.long, device=device).T
-        endpoints = torch.cat((links, links.flip(0)), dim=1)
-        degree = torch.bincount(endpoints[0], minlength=node_count).float()
-        values = (degree[endpoints[0]] * degree[endpoints[1]]).rsqrt()
-        adjacency = torch.sparse_coo_tensor(endpoints, values, (node_count, node_count))
-        self.register_buffer("adjacency", adjacency.coalesce())
         self.embedding = nn.Embedding(node_count, dimension, device=device)
         nn.init.normal_(self.embedding.weight, std=0.1)
         self.layers = layers
 
-    def forward(self):
+    def forward(self, adjacency):
         current = self.embedding.weight
         combined = current
         for _ in range(self.layers):
-            current = torch.sparse.mm(self.adjacency, current)
+            current = torch.sparse.mm(adjacency, current)
             combined = combined + current
         return combined / (self.layers + 1)
 
 
 def fit_lightgcn(rows, click_index, *, seed, device, dimension, layers, epochs,
-                 batch_size, learning_rate, regularization):
-    clicked = defaultdict(set)
+                 batch_size, learning_rate, regularization, negative_ratio):
+    earliest = {}
+    clicks = set()
     for row in rows:
-        for news_id, label in zip(row.candidate_ids, row.labels):
-            if label == 1:
-                clicked[row.user_id].add(news_id)
+        previous = earliest.get(row.user_id)
+        if previous is None or row.timestamp < previous.timestamp:
+            earliest[row.user_id] = row
+        clicks.update((row.user_id, item) for item, label in zip(row.candidate_ids, row.labels)
+                      if label == 1)
+    history = {(user, item) for user, row in earliest.items() for item in row.history_ids}
+    snapshot = history | clicks
+    users = {user: i for i, user in enumerate(sorted({user for user, _ in snapshot}))}
+    news = {item: i for i, item in enumerate(sorted({item for _, item in snapshot}), len(users))}
+    node_count = len(users) + len(news)
+    train_graph = normalized_graph({(users[user], news[item]) for user, item in history},
+                                   node_count, device)
+    score_graph = normalized_graph({(users[user], news[item]) for user, item in snapshot},
+                                   node_count, device)
     popularity = PopularityBaseline(click_index)
-    users = {user: i for i, user in enumerate(sorted(clicked))}
-    news = {item: i for i, item in enumerate(sorted(set().union(*clicked.values())), len(users))}
-    if not news:
-        raise ValueError("LightGCN needs training clicks")
-    seen = {users[user]: {news[item] for item in items} for user, items in clicked.items()}
-    edges = [(user, item) for user, items in seen.items() for item in sorted(items)]
-    pairs = np.array([edge for edge in edges if len(seen[edge[0]]) < len(news)], dtype=np.int64)
-    if not len(pairs):
-        raise ValueError("LightGCN needs at least one user with an unclicked graph item")
+    examples = []
+    for row in rows:
+        negatives = [news[item] for item, label in zip(row.candidate_ids, row.labels)
+                     if label == 0 and item in news]
+        if negatives:
+            examples.extend((users[row.user_id], news[item], negatives)
+                            for item, label in zip(row.candidate_ids, row.labels) if label == 1)
+    if not examples:
+        raise ValueError("LightGCN needs training impressions with clicks and graph-covered negatives")
 
     rng = np.random.default_rng(seed)
-    model = LightGCN(edges, len(users) + len(news), dimension, layers, device)
+    model = LightGCN(node_count, dimension, layers, device)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
     for epoch in range(epochs):
-        order = rng.permutation(len(pairs))
+        order = rng.permutation(len(examples))
         for start in range(0, len(order), batch_size):
-            batch = pairs[order[start:start + batch_size]]
-            negatives = rng.integers(len(users), len(users) + len(news), size=len(batch))
-            for i, (user, _) in enumerate(batch):
-                while negatives[i] in seen[user]:
-                    negatives[i] = rng.integers(len(users), len(users) + len(news))
-            user, positive = torch.as_tensor(batch.T, device=device)
-            negative = torch.as_tensor(negatives, device=device)
-            vectors = model()
-            margin = (vectors[user] * (vectors[positive] - vectors[negative])).sum(dim=1)
-            initial = model.embedding(torch.stack((user, positive, negative)))
-            loss = F.softplus(-margin).mean() + regularization * initial.square().sum() / (2 * len(batch))
+            batch = [examples[i] for i in order[start:start + batch_size]]
+            user = torch.tensor([example[0] for example in batch], device=device)
+            positive = torch.tensor([example[1] for example in batch], device=device)
+            negative = torch.tensor(np.stack([
+                rng.choice(items, negative_ratio, replace=len(items) < negative_ratio)
+                for _, _, items in batch
+            ]), device=device)
+            vectors = model(train_graph)
+            margin = (vectors[user, None] * (vectors[positive, None] - vectors[negative])).sum(dim=-1)
+            initial = model.embedding.weight
+            penalty = (initial[user].square().sum() + initial[positive].square().sum()
+                       + initial[negative].square().sum() / negative_ratio)
+            loss = F.softplus(-margin).mean() + regularization * penalty / (2 * len(batch))
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
         print(f"B5 epoch {epoch + 1}/{epochs}: last batch loss {loss.item():.4f}", flush=True)
 
     with torch.no_grad():
-        vectors = model().cpu().numpy()
+        vectors = model(score_graph).cpu().numpy()
 
     def score(row):
         user = users.get(row.user_id)

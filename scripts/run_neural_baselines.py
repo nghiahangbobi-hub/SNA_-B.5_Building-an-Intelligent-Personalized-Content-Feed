@@ -39,12 +39,14 @@ def run(args):
     model_file = "src/baselines/b5_lightgcn.py"
     settings = {
         **training, "batch_size": args.batch_size or 32768, "dimension": 64,
-        "layers": 3, "regularization": 1e-4,
+        "layers": 3, "regularization": 1e-4, "negative_ratio": 4,
     }
     score = fit_lightgcn(source, ClickIndex(source, source_end=cutoff), **settings)
     config.update({k: v for k, v in settings.items() if k != "device"})
-    config.update(graph="unique_positive_impression_clicks", fallback="B2_cumulative",
-                  graph_score="sigmoid_dot_product")
+    config.update(training_graph="first_training_impression_history",
+                  scoring_graph="training_graph_plus_pre_cutoff_impression_clicks",
+                  negatives="unclicked_graph_items_in_same_impression",
+                  fallback="B2_cumulative", graph_score="sigmoid_dot_product")
     score_rows = lambda batch: map(score, batch)
 
     output = args.output_dir

@@ -9,7 +9,7 @@ python -m scripts.run_neural_baselines --model B5_lightgcn --split test --output
 
 Validation huấn luyện trên các impression ngày 09–13/11/2019. Test huấn luyện lại trên dữ liệu 09–14/11/2019. Có thể đặt `--seed`, `--epochs`, `--batch-size` và `--learning-rate`. Mặc định dùng CPU. Dùng `--device cuda` với bản PyTorch hỗ trợ GPU.
 
-B5 xây đồ thị hai phía từ các cạnh user–tin có nhãn click trước cutoff. BPR học embedding ID, với lan truyền tuyến tính chuẩn hóa theo bậc và trung bình qua các tầng. Cặp có embedding được chấm bằng sigmoid của tích vô hướng. Tin mới hoặc user chưa có embedding dùng điểm B2 tích lũy.
+B5 huấn luyện trên đồ thị hai phía `Ghist`, lấy History từ impression huấn luyện sớm nhất của mỗi user. BPR lấy bốn mẫu âm trong cùng impression từ các tin có ID trong snapshot, lấy lặp nếu thiếu. Khi chấm, LightGCN lan truyền embedding trên `Ghist` cộng các cạnh click trước cutoff. Cặp có embedding dùng sigmoid của tích vô hướng. Tin mới hoặc user chưa có embedding dùng điểm B2 tích lũy.
 
 Mỗi lần chạy lưu `candidate_scores.csv`, `model_provenance.json`, `metrics/overall.csv`, `metrics/groups.csv`, `metrics/manifest.json` và kết quả theo impression. Bộ đánh giá dùng chung với B1–B4.
 
@@ -19,7 +19,7 @@ Chạy trên CPU với seed 0, 5 epoch và các tham số mặc định.
 
 | Tập | Impressions | AUC | MRR | nDCG@5 | nDCG@10 |
 |---|---:|---:|---:|---:|---:|
-| Validation | 30.270 | 0,515210 | 0,213841 | 0,215697 | 0,276205 |
-| Test | 73.152 | 0,532524 | 0,238068 | 0,246220 | 0,309763 |
+| Validation | 30.270 | 0,494454 | 0,199933 | 0,200360 | 0,261652 |
+| Test | 73.152 | 0,532011 | 0,237500 | 0,245743 | 0,309199 |
 
 [LightGCN](https://arxiv.org/abs/2002.02126)

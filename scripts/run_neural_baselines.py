@@ -1,4 +1,4 @@
-"""Train and score B5 through B7 on the existing clean GTS benchmark."""
+"""Train and score B5 through B8 on the existing clean GTS benchmark."""
 
 import argparse
 import csv
@@ -16,11 +16,12 @@ from src.baselines.b4_semantic_plm import EmbeddingStore, load_content_config
 from src.baselines.b5_lightgcn import fit_lightgcn
 from src.baselines.b6_nrms_glove import fit_nrms, glove_inputs
 from src.baselines.b7_nrms_plm import fit_nrms_plm
+from src.baselines.b8_late_fusion import late_fusion
 from src.data_loader.mind_reader import read_behaviors, read_news
 from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
 
 
-MODELS = ("B5_lightgcn", "B6_nrms_glove", "B7_nrms_plm")
+MODELS = ("B5_lightgcn", "B6_nrms_glove", "B7_nrms_plm", "B8_late_fusion")
 
 
 def run(args):
@@ -35,6 +36,7 @@ def run(args):
     cutoff = VALIDATION_START if validation else TEST_START
     rows = getattr(partitions, args.split)
     config = {"torch": str(torch.__version__), "device": str(device)}
+    training_data = f"MIND impressions before {cutoff.isoformat()} ({'train' if validation else 'train + validation'})"
     training = {
         "seed": args.seed, "device": device, "epochs": args.epochs,
     }
@@ -71,15 +73,23 @@ def run(args):
             config.update(glove=fingerprint(args.glove), title_length=title_length,
                           vocabulary="source_partition_only", trainable_glove=True)
         else:
-            model_files.append("src/baselines/b7_nrms_plm.py")
             store, manifest = EmbeddingStore.load(
                 args.embedding_cache, news, load_content_config(args.content_config),
                 data_kind=args.data_kind,
             )
-            settings["heads"] = 16
-            score_rows = fit_nrms_plm(source, store, **settings)
             config.update(embedding_policy=manifest["embedding_policy"], cache_files=manifest["files"],
                           dimension=store.vectors.shape[1])
+            if args.model == "B7_nrms_plm":
+                model_files.append("src/baselines/b7_nrms_plm.py")
+                settings["heads"] = 16
+                score_rows = fit_nrms_plm(source, store, **settings)
+            else:
+                model_files = ["src/baselines/b8_late_fusion.py"]
+                settings = {"history_size": settings["history_size"]}
+                score = late_fusion(store, **settings)
+                score_rows = lambda batch: map(score, batch)
+                config.update(device="cpu", user_encoder="mean", scoring="dot_product")
+                training_data = "No fitting. Uses frozen MiniLM embeddings and current-impression History."
     config.update({k: v for k, v in settings.items() if k != "device"})
 
     output = args.output_dir
@@ -100,7 +110,7 @@ def run(args):
                               for name in (*model_files, "scripts/run_neural_baselines.py")}
     declaration = {
         "model": args.model, "seed": args.seed,
-        "training_data": f"MIND impressions before {cutoff.isoformat()} ({'train' if validation else 'train + validation'})",
+        "training_data": training_data,
         "code_revision": revision, "model_config": config,
     }
     provenance = output / "model_provenance.json"
@@ -137,8 +147,10 @@ def main():
         parser.error("--output-dir must be new")
     if args.model == "B6_nrms_glove" and (args.glove is None or not args.glove.is_file()):
         parser.error("B6 requires --glove pointing to a 300d GloVe text file")
-    if args.model == "B7_nrms_plm" and (args.embedding_cache is None or not args.embedding_cache.is_dir()):
-        parser.error("B7 requires --embedding-cache")
+    if args.model in ("B7_nrms_plm", "B8_late_fusion") and (
+        args.embedding_cache is None or not args.embedding_cache.is_dir()
+    ):
+        parser.error("B7 and B8 require --embedding-cache")
     if args.seed < 0 or args.epochs < 1 or (args.batch_size is not None and args.batch_size < 1):
         parser.error("use a nonnegative seed and positive epochs/batch size")
     if args.learning_rate is not None and (

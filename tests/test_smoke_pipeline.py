@@ -52,7 +52,7 @@ def read_csv(path):
         return list(csv.DictReader(handle))
 
 
-@pytest.mark.parametrize("model", ["B5_lightgcn", "B6_nrms_glove", "B7_nrms_plm"])
+@pytest.mark.parametrize("model", ["B5_lightgcn", "B6_nrms_glove", "B7_nrms_plm", "B8_late_fusion"])
 def test_neural_baseline_cli(tmp_path, model):
     train, dev, news, cache = synthetic_inputs(tmp_path / "inputs")
     dev.write_text(
@@ -66,7 +66,7 @@ def test_neural_baseline_cli(tmp_path, model):
         glove = tmp_path / "glove.txt"
         glove.write_text("title" + " 0.1" * 300 + "\n", encoding="utf-8")
         extra = ["--glove", str(glove)]
-    elif model == "B7_nrms_plm":
+    elif model in ("B7_nrms_plm", "B8_late_fusion"):
         extra = ["--embedding-cache", str(cache)]
     process = subprocess.run([
         sys.executable, "-m", "scripts.run_neural_baselines", "--model", model,
@@ -80,6 +80,8 @@ def test_neural_baseline_cli(tmp_path, model):
     if model == "B5_lightgcn":
         assert 0 < scores[0][0] < 1
         assert scores[1] == [16.0, 0.0, 8.0]
+    elif model == "B8_late_fusion":
+        assert scores == [[0.5, 0.0, 0.5], [0.0, 0.0, 0.0]]
     else:
         assert scores[0][0] != scores[0][2]
         assert scores[1] == [0.0, 0.0, 0.0]

@@ -18,7 +18,9 @@ from src.models.thg_rec import (
     GraphTensors, SparseOperator, THGRec, history_mean, mean_adjacency, score_rows, train_epoch,
     training_examples,
 )
-from tests.test_thg_graph import CUTOFF, EVAL, SOURCE, CONTENT, news_line, entity
+# tests/ is not a package; pytest puts it on sys.path. Importing through `tests.` breaks when
+# site-packages ships its own `tests` package (Kaggle image).
+from test_thg_graph import CUTOFF, EVAL, SOURCE, CONTENT, news_line, entity
 from src.graphs.mind_graph import build_snapshots
 
 GRAPHS = ("G0", "G1", "G2", "G3", "G5")

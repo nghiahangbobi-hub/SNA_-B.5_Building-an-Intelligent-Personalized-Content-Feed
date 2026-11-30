@@ -5,6 +5,9 @@ best nDCG@10 (``chosen_epoch``). Test retrains on 09-14/11 for exactly ``--epoch
 and scores 15/11 once; test labels are only read by the shared evaluator afterwards.
 """
 
+from collections import defaultdict
+from dataclasses import replace
+
 import argparse
 import csv
 import json
@@ -77,6 +80,25 @@ def git_state(root: Path) -> tuple[str, bool]:
     return revision, bool(dirty)
 
 
+def updated_profiles(source, rows, cutoff, limit):
+    """Keep repeated clicks. Break timestamp ties by impression key, then candidate order."""
+    clicks = defaultdict(list)
+    for row in sorted(source, key=lambda r: (r.timestamp, r.source, r.impression_id)):
+        if row.timestamp >= cutoff:
+            raise ValueError("history source reaches evaluation cutoff")
+        clicks[row.user_id].extend(n for n, y in zip(row.candidate_ids, row.labels, strict=True) if y == 1)
+    updated, affected = [], []
+    for row in rows:
+        extra = clicks.get(row.user_id)
+        if extra:
+            ids = (row.history_ids + tuple(extra))[-limit:]
+            updated.append(replace(row, history_ids=ids, history_length=len(ids)))
+            affected.append(row.key)
+        else:
+            updated.append(row)
+    return updated, affected
+
+
 def run(args):
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
@@ -114,6 +136,9 @@ def run(args):
           f"({skipped} clicks without History skipped)", flush=True)
 
     scoring = dict(history_size=args.history_size, device=device)
+    paired = getattr(args, "paired_history", False)
+    if paired:
+        updated, affected = updated_profiles(source, rows, cutoff, args.history_size)
     epoch_log, best = [], None
     for epoch in range(1, args.epochs + 1):
         started = time.perf_counter()
@@ -128,6 +153,8 @@ def run(args):
                 raise ValueError("validation nDCG@10 is undefined for every impression")
             if best is None or value > best[0]:
                 best = (value, epoch, scores)
+                if paired:
+                    updated_scores = score_rows(model, updated, news_index, user_index, **scoring)
         entry["seconds"] = round(time.perf_counter() - started, 1)
         epoch_log.append(entry)
         print(json.dumps(entry), flush=True)
@@ -135,6 +162,9 @@ def run(args):
         _, chosen_epoch, final_scores = best
     else:
         chosen_epoch, final_scores = args.epochs, score_rows(model, rows, news_index, user_index, **scoring)
+
+        if paired:
+            updated_scores = score_rows(model, updated, news_index, user_index, **scoring)
 
     model_name = f"THG-Rec_{args.graph}_{args.encoder}"
     root = Path(__file__).resolve().parents[1]
@@ -158,7 +188,25 @@ def run(args):
         "source_files": {name: fingerprint(root / name)["sha256"] for name in SOURCE_FILES},
     }
 
-    output = args.output_dir
+    def export(output, scores_to_write, name, settings):
+        return export_scores(args, rows, scores_to_write, output, name, settings, cutoff,
+                             revision, validation, graph_summary, epoch_log)
+
+    result = export(args.output_dir, final_scores, model_name, config)
+    if paired:
+        folder = args.output_dir / "updated_history"
+        config = dict(config, user_history="History plus own positive clicks strictly before cutoff",
+                      epoch_selection_reference="original G0", impressions_with_extra_clicks=len(affected))
+        export(folder, updated_scores, model_name + "_updated_history", config)
+        with (folder / "affected.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(("source", "impression_id"))
+            writer.writerows(affected)
+    return result
+
+
+def export_scores(args, rows, final_scores, output, model_name, config, cutoff, revision,
+                  validation, graph_summary, epoch_log):
     output.mkdir(parents=True, exist_ok=False)
     predictions_path = output / "candidate_scores.csv"
     with predictions_path.open("w", encoding="utf-8", newline="") as handle:
@@ -216,7 +264,11 @@ def main():
     parser.add_argument("--negative-ratio", type=int, default=4)
     parser.add_argument("--r4-top-k", type=int, default=10)
     parser.add_argument("--min-entity-confidence", type=float, default=0.0)
+    parser.add_argument("--paired-history", action="store_true",
+                        help="Also score G0 with personal pre-cutoff clicks at the same epoch")
     args = parser.parse_args()
+    if args.paired_history and args.graph != "G0":
+        parser.error("--paired-history requires G0")
     if args.output_dir.exists():
         parser.error("--output-dir must be new")
     if args.encoder == "glove":

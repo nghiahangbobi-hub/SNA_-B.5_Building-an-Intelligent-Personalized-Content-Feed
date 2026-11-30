@@ -272,3 +272,34 @@ def test_build_graph_snapshots_cli(inputs, tmp_path):
     assert set(test["graphs"]) == {"G1", "G2", "G3", "G5"}
     # U-new only exists on the test day; its History still gives it an R1 edge.
     assert test["graphs"]["G1"]["train"]["eval_users_with_edges"] == 2
+
+@pytest.mark.parametrize("split", ["validation", "test"])
+def test_paired_history_export(inputs, tmp_path, split):
+    output = tmp_path / "paired"
+    process = run_cli(inputs, output, "--graph", "G0", "--paired-history", "--split", split,
+                      "--epochs", "2", "--embedding-cache", str(inputs["cache"]))
+    assert process.returncode == 0, process.stderr
+    updated = output / "updated_history"
+    original, changed = [
+        json.loads((path / "model_provenance.json").read_text())["model_config"]
+        for path in (output, updated)
+    ]
+    assert original["chosen_epoch"] == changed["chosen_epoch"]
+    with (updated / "affected.csv").open() as f:
+        affected = {row["impression_id"] for row in csv.DictReader(f)}
+    with (output / "candidate_scores.csv").open() as a, (updated / "candidate_scores.csv").open() as b:
+        for old, new in zip(csv.DictReader(a), csv.DictReader(b), strict=True):
+            assert old["impression_id"] == new["impression_id"]
+            assert old["candidate_ids"] == new["candidate_ids"]
+            if old["impression_id"] not in affected:
+                assert old["scores"] == new["scores"]
+
+def test_updated_history_cutoff_order_and_limit():
+    from scripts.run_thg_rec import updated_profiles
+
+    rows, affected = updated_profiles(list(reversed(SOURCE)), EVAL, CUTOFF, 3)
+    assert rows[0] == EVAL[0]
+    assert rows[1].history_ids == ("N2", "N3", "N5")
+    assert affected == [EVAL[1].key]
+    with pytest.raises(ValueError, match="cutoff"):
+        updated_profiles([*SOURCE, EVAL[0]], EVAL, CUTOFF, 3)

@@ -1,0 +1,297 @@
+"""E3: train and score THG-Rec (basic version) with one graph configuration G0-G3, G5.
+
+Validation trains on 09-13/11, scores 14/11 after every epoch and keeps the epoch with the
+best nDCG@10 (``chosen_epoch``). Test retrains on 09-14/11 for exactly ``--epochs`` epochs
+and scores 15/11 once; test labels are only read by the shared evaluator afterwards.
+"""
+
+from collections import defaultdict
+from dataclasses import replace
+
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+import subprocess
+import time
+
+import numpy as np
+import torch
+
+from scripts.evaluate_predictions import evaluate_external
+from scripts.run_baselines import fingerprint
+from src.baselines.b4_semantic_plm import EmbeddingStore, load_content_config
+from src.baselines.b6_nrms_glove import glove_inputs
+from src.data_loader.mind_reader import read_behaviors, read_news
+from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
+from src.graphs.mind_graph import (
+    GRAPH_CONFIGS, active_node_types, build_snapshots, read_entity_embeddings, read_news_content,
+    summarize_snapshots,
+)
+from src.models.thg_rec import (
+    GraphTensors, THGRec, mean_metrics, score_rows, train_epoch, training_examples,
+)
+
+GLOVE_TITLE_LENGTH = 30
+SOURCE_FILES = ("src/graphs/mind_graph.py", "src/models/thg_rec.py", "scripts/run_thg_rec.py",
+                "src/baselines/b6_nrms_glove.py", "src/baselines/b4_semantic_plm.py")
+
+
+def text_inputs(args, news_ids, source_rows):
+    """Model text inputs aligned to graph news nodes; row 0 pads histories."""
+    news = read_news(args.news)
+    if args.encoder == "plm":
+        store, manifest = EmbeddingStore.load(args.embedding_cache, news,
+                                              load_content_config(args.content_config),
+                                              data_kind=args.data_kind)
+        matrix = np.zeros((len(news_ids) + 1, store.vectors.shape[1]), dtype=np.float32)
+        missing = 0
+        for i, news_id in enumerate(news_ids, 1):
+            position = store.indices.get(news_id)
+            if position is None:
+                missing += 1  # Empty title and abstract: zero input, as B7.
+            else:
+                matrix[i] = store.vectors[position]
+        return torch.from_numpy(matrix), None, {
+            "embedding_policy": manifest["embedding_policy"], "cache_files": manifest["files"],
+            "news_without_text": missing,
+        }
+    training_ids = {item for row in source_rows for ids in (row.history_ids, row.candidate_ids)
+                    for item in ids}
+    indices, titles, weights = glove_inputs(news, training_ids, args.glove,
+                                            title_length=GLOVE_TITLE_LENGTH, seed=args.seed)
+    tokens = np.zeros((len(news_ids) + 1, GLOVE_TITLE_LENGTH), dtype=np.int64)
+    for i, news_id in enumerate(news_ids, 1):
+        position = indices.get(news_id)
+        if position is not None:
+            tokens[i] = titles[position].numpy()
+    return torch.from_numpy(tokens), weights, {
+        "glove": fingerprint(args.glove), "title_length": GLOVE_TITLE_LENGTH,
+        "vocabulary": "source_partition_only", "trainable_glove": True,
+    }
+
+
+def git_state(root: Path) -> tuple[str, bool]:
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root,
+                           capture_output=True, text=True, check=True).stdout.strip()
+    return revision, bool(dirty)
+
+
+def updated_profiles(source, rows, cutoff, limit):
+    """Keep repeated clicks. Break timestamp ties by impression key, then candidate order."""
+    clicks = defaultdict(list)
+    for row in sorted(source, key=lambda r: (r.timestamp, r.source, r.impression_id)):
+        if row.timestamp >= cutoff:
+            raise ValueError("history source reaches evaluation cutoff")
+        clicks[row.user_id].extend(n for n, y in zip(row.candidate_ids, row.labels, strict=True) if y == 1)
+    updated, affected = [], []
+    for row in rows:
+        extra = clicks.get(row.user_id)
+        if extra:
+            ids = (row.history_ids + tuple(extra))[-limit:]
+            updated.append(replace(row, history_ids=ids, history_length=len(ids)))
+            affected.append(row.key)
+        else:
+            updated.append(row)
+    return updated, affected
+
+
+def run(args):
+    torch.manual_seed(args.seed)
+    rng = np.random.default_rng(args.seed)
+    device = torch.device(args.device)
+    partitions = global_temporal_split(
+        read_behaviors(args.train_behaviors, source="MINDsmall_train"),
+        read_behaviors(args.dev_behaviors, source="MINDsmall_dev"),
+    )
+    validation = args.split == "validation"
+    source = partitions.train if validation else partitions.final_train()
+    cutoff = VALIDATION_START if validation else TEST_START
+    rows = getattr(partitions, args.split)
+
+    snapshots = build_snapshots(source, rows, read_news_content(args.news), cutoff=cutoff,
+                                r4_top_k=args.r4_top_k, min_entity_confidence=args.min_entity_confidence)
+    graph_summary = summarize_snapshots(snapshots, rows, args.graph)
+    news_index = {news_id: i for i, news_id in enumerate(snapshots.nodes["news"], 1)}
+    user_index = snapshots.indices["user"]
+    inputs, glove_weights, text_config = text_inputs(args, snapshots.nodes["news"], source)
+
+    graph, entity_config = None, None
+    if args.graph != "G0":
+        vectors = None
+        if "entity" in active_node_types(args.graph):
+            vectors = read_entity_embeddings(args.entity_embeddings, snapshots.nodes["entity"])
+            entity_config = {"files": [fingerprint(Path(p)) for p in args.entity_embeddings],
+                             "entities": len(snapshots.nodes["entity"]), "with_transe": len(vectors)}
+        graph = GraphTensors(snapshots, args.graph, history_size=args.history_size,
+                             entity_vectors=vectors).to(device)
+    model = THGRec(inputs, glove_weights, graph, dimension=args.dimension, heads=args.heads,
+                   layers=args.layers, dropout=args.dropout).to(device)
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
+    examples, skipped = training_examples(source, news_index, user_index, args.history_size)
+    print(f"{args.graph}/{args.encoder}: {len(examples)} training examples "
+          f"({skipped} clicks without History skipped)", flush=True)
+
+    scoring = dict(history_size=args.history_size, device=device)
+    paired = getattr(args, "paired_history", False)
+    if paired:
+        updated, affected = updated_profiles(source, rows, cutoff, args.history_size)
+    epoch_log, best = [], None
+    for epoch in range(1, args.epochs + 1):
+        started = time.perf_counter()
+        loss = train_epoch(model, examples, optimizer, rng, batch_size=args.batch_size,
+                           negative_ratio=args.negative_ratio, device=device)
+        entry = {"epoch": epoch, "train_loss": loss}
+        if validation:
+            scores = score_rows(model, rows, news_index, user_index, **scoring)
+            entry["validation"] = mean_metrics(rows, scores)
+            value = entry["validation"]["ndcg@10"]
+            if value is None:
+                raise ValueError("validation nDCG@10 is undefined for every impression")
+            if best is None or value > best[0]:
+                best = (value, epoch, scores)
+                if paired:
+                    updated_scores = score_rows(model, updated, news_index, user_index, **scoring)
+        entry["seconds"] = round(time.perf_counter() - started, 1)
+        epoch_log.append(entry)
+        print(json.dumps(entry), flush=True)
+    if validation:
+        _, chosen_epoch, final_scores = best
+    else:
+        chosen_epoch, final_scores = args.epochs, score_rows(model, rows, news_index, user_index, **scoring)
+
+        if paired:
+            updated_scores = score_rows(model, updated, news_index, user_index, **scoring)
+
+    model_name = f"THG-Rec_{args.graph}_{args.encoder}"
+    root = Path(__file__).resolve().parents[1]
+    revision, dirty = git_state(root)
+    config = {
+        "graph": args.graph, "relations": list(GRAPH_CONFIGS[args.graph]), "encoder": args.encoder,
+        "dimension": args.dimension, "heads": args.heads, "layers": args.layers if graph else 0,
+        "dropout": args.dropout, "history_size": args.history_size,
+        "negative_ratio": args.negative_ratio, "loss": "softmax_cross_entropy",
+        "batch_size": args.batch_size, "learning_rate": args.learning_rate, "optimizer": "adam",
+        "epochs": args.epochs, "chosen_epoch": chosen_epoch,
+        "epoch_selection": "best_validation_ndcg@10" if validation else "fixed_epochs_no_test_labels",
+        "r4_top_k": args.r4_top_k, "min_entity_confidence": args.min_entity_confidence,
+        "training_graph": "Ghist: History of every user + content relations",
+        "scoring_graph": "Ghist + clicks of impressions before cutoff",
+        "user_history": "current_impression_last_history_size",
+        "training_examples": len(examples), "skipped_clicks_without_history": skipped,
+        "graph_operators": graph.summary() if graph else None, "entity_embeddings": entity_config,
+        "text": text_config, "torch": str(torch.__version__), "device": str(device),
+        "code_dirty": dirty, "epoch_log": epoch_log,
+        "source_files": {name: fingerprint(root / name)["sha256"] for name in SOURCE_FILES},
+    }
+
+    def export(output, scores_to_write, name, settings):
+        return export_scores(args, rows, scores_to_write, output, name, settings, cutoff,
+                             revision, validation, graph_summary, epoch_log)
+
+    result = export(args.output_dir, final_scores, model_name, config)
+    if paired:
+        folder = args.output_dir / "updated_history"
+        config = dict(config, user_history="History plus own positive clicks strictly before cutoff",
+                      epoch_selection_reference="original G0", impressions_with_extra_clicks=len(affected))
+        export(folder, updated_scores, model_name + "_updated_history", config)
+        with (folder / "affected.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(("source", "impression_id"))
+            writer.writerows(affected)
+    return result
+
+
+def export_scores(args, rows, final_scores, output, model_name, config, cutoff, revision,
+                  validation, graph_summary, epoch_log):
+    output.mkdir(parents=True, exist_ok=False)
+    predictions_path = output / "candidate_scores.csv"
+    with predictions_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(("source", "impression_id", "candidate_ids", "scores"))
+        for row, scores in zip(rows, final_scores, strict=True):
+            writer.writerow((*row.key, json.dumps(row.candidate_ids), json.dumps(scores, allow_nan=False)))
+    for name, payload in (("graph_summary.json", graph_summary), ("epoch_log.json", epoch_log)):
+        (output / name).write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    declaration = {
+        "model": model_name, "seed": args.seed,
+        "training_data": (f"MIND impressions before {cutoff.isoformat()} "
+                          f"({'train' if validation else 'train + validation'}); "
+                          "evaluation-day labels unused for training and graph"),
+        "code_revision": revision, "model_config": config,
+    }
+    provenance = output / "model_provenance.json"
+    provenance.write_text(json.dumps(declaration, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    return evaluate_external(
+        predictions_path=predictions_path, model=model_name, seed=args.seed,
+        provenance_path=provenance, split=args.split, output_dir=output / "metrics",
+        predictions_dir=output / "per_impression", train_path=args.train_behaviors,
+        dev_path=args.dev_behaviors, news_paths=args.news, eval_config_path=args.eval_config,
+        data_kind=args.data_kind,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--graph", choices=tuple(GRAPH_CONFIGS), required=True)
+    parser.add_argument("--split", choices=("validation", "test"), required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--encoder", choices=("plm", "glove"), default="plm")
+    parser.add_argument("--train-behaviors", type=Path, default=Path("data/raw/train/behaviors.tsv"))
+    parser.add_argument("--dev-behaviors", type=Path, default=Path("data/raw/dev/behaviors.tsv"))
+    parser.add_argument("--news", nargs="+", default=["data/raw/train/news.tsv", "data/raw/dev/news.tsv"])
+    parser.add_argument("--entity-embeddings", nargs="+", type=Path,
+                        default=[Path("data/raw/train/entity_embedding.vec"),
+                                 Path("data/raw/dev/entity_embedding.vec")])
+    parser.add_argument("--embedding-cache", type=Path)
+    parser.add_argument("--glove", type=Path)
+    parser.add_argument("--content-config", type=Path, default=Path("configs/content_baselines_config.yaml"))
+    parser.add_argument("--eval-config", type=Path, default=Path("configs/eval_config.yaml"))
+    parser.add_argument("--data-kind", choices=("MIND-small", "synthetic"), default="MIND-small")
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--learning-rate", type=float, default=1e-4)
+    parser.add_argument("--dimension", type=int, default=256)
+    parser.add_argument("--heads", type=int, default=16)
+    parser.add_argument("--layers", type=int, default=2)
+    parser.add_argument("--dropout", type=float, default=0.2)
+    parser.add_argument("--history-size", type=int, default=50)
+    parser.add_argument("--negative-ratio", type=int, default=4)
+    parser.add_argument("--r4-top-k", type=int, default=10)
+    parser.add_argument("--min-entity-confidence", type=float, default=0.0)
+    parser.add_argument("--paired-history", action="store_true",
+                        help="Also score G0 with personal pre-cutoff clicks at the same epoch")
+    args = parser.parse_args()
+    if args.paired_history and args.graph != "G0":
+        parser.error("--paired-history requires G0")
+    if args.output_dir.exists():
+        parser.error("--output-dir must be new")
+    if args.encoder == "glove":
+        if args.graph != "G0":
+            parser.error("the GloVe encoder is only supported for G0; graph runs use --encoder plm")
+        if args.glove is None or not args.glove.is_file():
+            parser.error("--encoder glove requires --glove pointing to a 300d GloVe text file")
+    elif args.embedding_cache is None or not args.embedding_cache.is_dir():
+        parser.error("--encoder plm requires --embedding-cache (scripts.cache_plm_embeddings)")
+    if "entity" in active_node_types(args.graph):
+        missing = [str(p) for p in args.entity_embeddings if not p.is_file()]
+        if missing:
+            parser.error(f"{args.graph} needs TransE files; missing: {', '.join(missing)}")
+    positive = ("epochs", "batch_size", "dimension", "heads", "layers", "history_size",
+                "negative_ratio", "r4_top_k")
+    if args.seed < 0 or any(getattr(args, name) < 1 for name in positive):
+        parser.error(f"use a nonnegative seed and positive {', '.join(positive)}")
+    if not math.isfinite(args.learning_rate) or args.learning_rate <= 0:
+        parser.error("--learning-rate must be positive and finite")
+    if not 0 <= args.dropout < 1 or not 0 <= args.min_entity_confidence <= 1:
+        parser.error("--dropout must be in [0, 1) and --min-entity-confidence in [0, 1]")
+    print(json.dumps(run(args)["overall"]))
+
+
+if __name__ == "__main__":
+    main()

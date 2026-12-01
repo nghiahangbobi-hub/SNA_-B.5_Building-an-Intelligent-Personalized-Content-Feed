@@ -1,0 +1,18 @@
+{
+ "id": "your-kaggle-username/thg-cli-test-seed-4",
+ "title": "THG CLI Test Seed 4",
+ "code_file": "thg-test-seed-4.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": "true",
+ "enable_gpu": "true",
+ "enable_internet": "true",
+ "machine_shape": "NvidiaTeslaT4",
+ "dataset_sources": [
+  "thinhhuynh3108/mindsmall",
+  "thanakomsn/glove6b300dtxt"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

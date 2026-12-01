@@ -14,3 +14,6 @@ data/cache/*
 !data/cache/.gitkeep
 outputs/predictions/*
 !outputs/predictions/.gitkeep
+CLAUDE.local.md
+CLAUDE.md
+/results/e3_thg/thg-seed-*-output/

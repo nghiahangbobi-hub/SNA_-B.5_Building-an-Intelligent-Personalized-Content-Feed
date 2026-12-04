@@ -1,7 +1,7 @@
 {
-  "commit": "84dc209ab72b7e59c9cba51732ed82ce42dc2ceb",
+  "commit": "db5a19062982877d6a9e14b2905ee4f08d4a9ad9",
   "method": "Verify raw Git archive blobs, independent of working-tree newline conversion",
-  "successful_checks": 22,
+  "successful_checks": 26,
   "files": [
     "results/sna_models/summary.csv",
     "results/sna_models/degree_distribution.csv",
@@ -14,7 +14,11 @@
     "scripts/plot_model_graphs.py",
     "results/reproducibility/20261204/A2_split_statistics.csv",
     "results/reproducibility/20261204/e0_archive_comparison.csv",
+    "results/reproducibility/20261204/e0_archive_reconstruction.json",
+    "results/reproducibility/20261204/e0_archive_reconstruction_graph_manifest.csv",
     "results/reproducibility/20261204/e0_graph_manifest.csv",
+    "results/reproducibility/20261204/e0_graph_policy.json",
+    "results/reproducibility/20261204/git_artifact_verification.json",
     "results/reproducibility/20261204/pytest.log",
     "results/reproducibility/20261204/requirements-frozen.txt",
     "scripts/summarize_e1_main.py",

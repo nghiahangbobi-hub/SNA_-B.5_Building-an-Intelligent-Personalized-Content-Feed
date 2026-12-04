@@ -1,0 +1,22 @@
+{
+  "e1_seed1": {
+    "source_repository_commit": "2b81d4d7d70d3ec83affa09499b068fdd7cad1a3",
+    "source_zip_sha256": "f4ade8e9433468595ca9775b20ed6fbad72730fbb7300f1dffff043e5bdd1122",
+    "comparison": "UTF-8 source bytes after CRLF/LF normalization",
+    "critical_files_match": {
+      "src/graphs/mind_graph.py": true,
+      "src/models/thg_rec.py": true,
+      "scripts/run_thg_rec.py": true,
+      "src/baselines/b6_nrms_glove.py": true,
+      "src/baselines/b4_semantic_plm.py": true,
+      "scripts/neural_e1.py": true,
+      "src/data_loader/mind_reader.py": true,
+      "src/data_loader/temporal_split.py": true
+    }
+  },
+  "batch00": {
+    "source_repository_commit": "7cd20bbaa10fa7e576a7d07643866aef1a5f6cad",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "exact_git_archive_match": true
+  }
+}

@@ -112,7 +112,8 @@
     "e0_archive_reconstruction_graph_manifest.csv": "474d2e44be6561c591fc08409ed949438f636f64c3acef7381c30862bfcabfbf",
     "e0_graph_manifest.csv": "93d692448910c8e4d71eba6828802f8c6d217dafc3e8a17140f80ed25f282070",
     "e0_graph_policy.json": "ac264b8800fc2471d8ae91911694856c814eedb9372526b0f7bdce77d6284276",
-    "git_artifact_verification.json": "33f5760088d5e0f22e1ba28d442bc5b4dfaa8ecad49334defabd462b14f44a0d",
+    "git_artifact_verification.json": "56ac57f7acfa825e181798f5a32e1385c365903087ea3bc2a369a75732256b3c",
+    "kaggle_source_audit.json": "a7c4ae346ec475a8302bd343f33e37afd56549e81fde771eeacc5e9a4fee2930",
     "pytest.log": "82e42e6e11aece1d410f6902ea5166c4ac1bfd1d4488157109c10a911b5ac480",
     "requirements-frozen.txt": "808bd09f7ed8e491d815ab08d5d08eac38b377f03c82936b86c9671acb066b3e"
   },
@@ -134,8 +135,8 @@
   },
   "git_artifact_byte_verification": {
     "report": "git_artifact_verification.json",
-    "tested_commit": "84dc209ab72b7e59c9cba51732ed82ce42dc2ceb",
-    "successful_checks": 22
+    "tested_commit": "db5a19062982877d6a9e14b2905ee4f08d4a9ad9",
+    "successful_checks": 26
   },
   "previous_verifications": [
     {
@@ -170,5 +171,8 @@
       "post_test_github_checkout": "7cd20bbaa10fa7e576a7d07643866aef1a5f6cad",
       "post_test_checkout_source_comparison": "git diff c01269f 7cd20bb -- src scripts tests configs requirements.txt: empty; clean GitHub checkout"
     }
-  ]
+  ],
+  "post_test_github_checkout": "db5a19062982877d6a9e14b2905ee4f08d4a9ad9",
+  "post_test_checkout_source_comparison": "git diff 3382758 db5a190 -- src scripts tests configs requirements.txt requirements-plots.txt .gitattributes: empty; clean GitHub checkout",
+  "kaggle_source_audit": "kaggle_source_audit.json"
 }

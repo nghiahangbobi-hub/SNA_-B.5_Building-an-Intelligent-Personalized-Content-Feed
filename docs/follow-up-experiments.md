@@ -5,6 +5,32 @@
 
 Đã đối chiếu 35 lượt model–seed E2/E3 đã lưu và 9 lượt B1/B5 bổ sung với manifest tương ứng. Mỗi lượt clean test có 73.152 impression. B1/B5 bổ sung và E4 pilot chạy trên máy cá nhân. E1 cấu hình chính chạy trên Kaggle T4 và hoàn tất ngày 04/12/2026. E2/E3 ban đầu và dữ liệu E5 đến từ output Kaggle đã lưu.
 
+
+### E0. SNA theo đồ thị dùng bởi mô hình
+
+Đã tính trên scoring snapshot của G1/G2/G3/G5 ở cả validation và test, dùng đúng node set của THG-Rec. Phép chiếu vô hướng nhị phân gộp cạnh ngược chiều và cạnh trùng, bỏ self-loop, giữ toàn bộ node cô lập. Louvain dùng seed 42. NMI được lưu cho cả tập tin có nhãn category và riêng các tin có cạnh.
+
+| Đồ thị | Node | Cạnh vô hướng | Node cô lập | Thành phần lớn nhất | Modularity | NMI tin có cạnh |
+|---|---:|---:|---:|---:|---:|---:|
+| G1 | 159,295 | 2,246,001 | 14,942 | 90.62% | 0.25170 | 0.11422 |
+| G2 | 65,238 | 213,020 | 16,880 | 73.98% | 0.65638 | 0.00812 |
+| G3 | 97,710 | 294,136 | 8,184 | 84.20% | 0.72671 | 0.20446 |
+| G5 | 192,076 | 2,818,686 | 1,230 | 99.36% | 0.31333 | 0.19968 |
+
+Giá trị modularity mô tả từng cấu hình với node và quan hệ riêng. [Tất cả 8 đồ thị](../results/sna_models/summary.csv) · [Phân phối bậc](../results/sna_models/degree_distribution.csv) · [Cấu hình và nguồn dữ liệu](../results/sna_models/manifest.json)
+
+~~~powershell
+python -m scripts.analyze_model_graphs --output-dir outputs/sna-models
+~~~
+
+### Kiểm tra tái lập trên môi trường mới
+
+Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **257 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
+
+Chạy lại E0 trên dữ liệu thật tái tạo đúng kích thước train/validation/test. Đã sửa E0 để impression có nhiều click ngắt chuỗi R4 do không biết thứ tự click, nhất quán với chính sách THG-Rec. Test hồi quy xác nhận không nối hai tin ở hai phía impression đó. Thay đổi này cần được đối chiếu với phần E0 của Nhiệm khi ghép báo cáo.
+
+Số cạnh Ghist khớp bản ZIP lịch sử (1.422.581). Hai snapshot 09–13/11 và 09–14/11 chạy lại có 1.622.272 và 1.672.066 cạnh, còn lệch +1 và +2 cạnh so với ZIP. Chưa xác định đầy đủ nguyên nhân phần chênh nhỏ còn lại từ provenance bản cũ; giữ nguyên ZIP lịch sử và lưu [bảng đối chiếu](../results/reproducibility/20261204/e0_archive_comparison.csv). Lượt E0 này bỏ qua SNA vì SNA của 8 scoring graph đã được tính riêng ở trên.
+
 ### E2 và E3. Bảng so sánh test hiện có
 
 Các ô có ± là trung bình và độ lệch chuẩn mẫu qua 5 seed. Các ô một seed giữ giá trị đo của seed 0. B7/B8 lấy từ tài liệu kết quả của tác giả và có độ chính xác thập phân theo tài liệu đó. B6 trong bảng dùng kết quả 5 epoch đã có đủ 5 seed.
@@ -77,7 +103,7 @@ G1/G5 đều tăng nDCG@10 khi đưa click tương lai vào đồ thị static. 
 
 | Hạng mục | Bằng chứng đã có | Kết quả còn thiếu |
 |---|---|---|
-| E0 và SNA | EDA theo ngày/6 giờ, R1–R5, ba snapshot và SNA tổng hợp | Bảng SNA riêng cho G1/G2/G3/G5 trên node set dùng bởi mô hình |
+| E0 và SNA | Đủ EDA, R1–R5, SNA riêng G1/G2/G3/G5 cho validation/test | Đã có 8 hàng thống kê và phân phối bậc |
 | E2 bắt buộc | B1/B5/B6/G5 có 5 seed; B2–B4 có kết quả tất định | B1/B5/B6/G5 đã đủ 5 seed; ghi chính sách seed của baseline tất định |
 | E2 mở rộng | B7/B8 có điểm seed 0 | B7 đủ 5 seed; B8 cần được ghi rõ là baseline tất định |
 | E3 bắt buộc | G0/G1/G2/G3/G5 có đủ 5 seed và kiểm định | Các cấu hình bắt buộc đã có bảng số liệu |
@@ -133,11 +159,11 @@ python -m scripts.audit_e1_r1 --output outputs/e1/static-r1-audit.csv
 
 ## E4. Bỏ từng nhóm quan hệ
 
-Dùng cùng cache MiniLM, backbone, seed, số epoch và batch size của G5 tham chiếu. Đối chiếu `model_config.text.cache_files` trong provenance. Nếu tạo lại cache và hash thay đổi, chạy G5 tham chiếu bằng cùng cache với các lượt ablation. `G5_without_R1` bỏ cạnh R1 và đường truyền qua node user. `G5_without_R3` bỏ cả hai loại cạnh phân loại cùng các node category/subcategory. `G5_without_R4` bỏ hai hướng co-click. Các cấu hình đều giữ R2/R5 và đặc trưng thực thể của G5.
+Dùng cùng cache MiniLM, backbone, seed, số epoch và batch size của G5 tham chiếu. Đối chiếu `model_config.text.cache_files` trong provenance. Nếu tạo lại cache và hash thay đổi, chạy G5 tham chiếu bằng cùng cache với các lượt ablation. `G5_without_R1` bỏ cạnh R1 và đường truyền qua node user. `G5_without_R3` bỏ cả hai loại cạnh phân loại cùng các node category/subcategory. `G5_without_R4` bỏ hai hướng co-click. Ba cấu hình này giữ R2/R5 và đặc trưng thực thể của G5. `G5_without_R2_R5` bỏ quan hệ tin–thực thể, thực thể–thực thể và node thực thể; cấu hình này đã có code và test, chưa có kết quả thực nghiệm.
 
 ```powershell
 foreach ($seed in 0..2) {
-    foreach ($graph in 'G5_without_R1','G5_without_R3','G5_without_R4') {
+    foreach ($graph in 'G5_without_R1','G5_without_R3','G5_without_R4','G5_without_R2_R5') {
         python -m scripts.run_thg_rec --graph $graph --split test --seed $seed --epochs 9 --batch-size 64 --embedding-cache data/cache/minilm --device cuda --output-dir "outputs/e4/$graph-s$seed"
         if ($LASTEXITCODE -ne 0) { throw "Failed to run $graph with seed $seed" }
     }

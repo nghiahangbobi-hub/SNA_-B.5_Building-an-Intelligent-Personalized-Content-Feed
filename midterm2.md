@@ -530,7 +530,7 @@ Cập nhật ngày 04/12/2026 từ các artifact đang lưu. [Bảng tổng hợ
 
 | Hạng mục | Mức | Trạng thái | Kết quả còn cần bổ sung |
 |---|---|---|---|
-| E0, quan hệ và SNA | Bắt buộc | Có EDA và SNA ba snapshot tổng hợp | SNA theo từng cấu hình mô hình G1/G2/G3/G5 |
+| E0, quan hệ và SNA | Bắt buộc | Đủ SNA riêng G1/G2/G3/G5 cho validation/test | Đã có 8 hàng thống kê, Louvain/NMI và phân phối bậc |
 | Bộ đánh giá | Bắt buộc | Có metric chung, manifest và kiểm tra alignment | Giữ policy phá hòa trong mô tả protocol |
 | B1–B4 | Bắt buộc | B1 đủ 5 seed; B2–B4 có seed 0 | Ghi tính tất định của B2–B4 |
 | B5 LightGCN | Bắt buộc | Đủ 5 seed ở 50 epoch, chọn trên validation | Đã có artifact và kiểm định ghép cặp G5–B5 |

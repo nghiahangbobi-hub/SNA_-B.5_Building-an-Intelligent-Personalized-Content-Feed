@@ -1,0 +1,93 @@
+{
+  "date_local": "2026-12-04",
+  "timezone": "Asia/Saigon",
+  "scope": "fresh local Git clone and fresh virtual environment; source snapshot applied before verification",
+  "base_commit": "2b81d4d7d70d3ec83affa09499b068fdd7cad1a3",
+  "verification_snapshot": "c01269fa9d65883508493192cf579031420d7632",
+  "source_files": {
+    "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+    "scripts/run_e0_eda.py": "97c67a5db835f02ce38a9e2677531feaf5405dd843b4cc6c03bbd4a241fd3dfc",
+    "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+    "src/graphs/mind_graph.py": "d207e37b8758ff6411943a70c25716633533bc4c379bb1106f200e8150466f66",
+    "tests/test_e0_r4.py": "30aad4bd6aeb137085a84ef7ea563191802a7383fb8dce724d487418c2583a0b",
+    "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+    "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae"
+  },
+  "verification_source_files": {
+    "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+    "scripts/run_e0_eda.py": "97c67a5db835f02ce38a9e2677531feaf5405dd843b4cc6c03bbd4a241fd3dfc",
+    "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+    "src/graphs/mind_graph.py": "f8a060e3f66919e7054e3b077adfc6a517d773dd6205cedb7a88d3b5a7cee054",
+    "tests/test_e0_r4.py": "30aad4bd6aeb137085a84ef7ea563191802a7383fb8dce724d487418c2583a0b",
+    "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+    "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae"
+  },
+  "source_comparison": "Exact decoded UTF-8 content including normalized newlines; Git Windows checkout changed line endings in mind_graph.py only.",
+  "python": "Python 3.12.10",
+  "torch": "2.10.0+cpu",
+  "pip_check": "No broken requirements found.",
+  "tests": {
+    "passed": 257,
+    "subtests_passed": 42,
+    "warnings": 1,
+    "seconds": 156.2,
+    "command": "python -m pytest",
+    "warning": "PyTorch sparse CSR beta support"
+  },
+  "e0": {
+    "command": "python -m scripts.run_e0_eda --train-dir INPUT/train --dev-dir INPUT/dev --skip-sna --output-dir OUTPUT",
+    "input_files": [
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/train/behaviors.tsv",
+        "bytes": 92019716,
+        "sha256": "a424547c8fa17c9ea4879c2110221c2b2f2709f4f7615ede0b0d8e4765158658"
+      },
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/dev/behaviors.tsv",
+        "bytes": 42838544,
+        "sha256": "b6c460e33b1a8693252ded6e626da7d3ccf78920eea2ec11889020bb7d8443ef"
+      },
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/train/news.tsv",
+        "bytes": 41202121,
+        "sha256": "cd49d7da275e9c405f627d75a0de9d4ec6ad43ff8a8db5d23a447591676e09d6"
+      },
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/dev/news.tsv",
+        "bytes": 33519092,
+        "sha256": "e5d144667558c449d16084fe6bfa01940c2f5d5785ea9f9110292bc3b94eb822"
+      }
+    ],
+    "archived_zip_sha256": "435fe1f36da58b48c73c8a97144011215362d8831eda8e6db3ee3bcfaeaae5aa",
+    "comparison": [
+      {
+        "graph": "Ghist",
+        "archived_edges": 1422581,
+        "reproduced_edges": 1422581,
+        "delta_edges": 0
+      },
+      {
+        "graph": "Ghist_click_0913",
+        "archived_edges": 1622271,
+        "reproduced_edges": 1622272,
+        "delta_edges": 1
+      },
+      {
+        "graph": "Ghist_click_0914",
+        "archived_edges": 1672064,
+        "reproduced_edges": 1672066,
+        "delta_edges": 2
+      }
+    ],
+    "limitation": "Updated E0 reproduces split sizes, but not every historical archived R4 edge/weight. Residual graph edge deltas are +1/+2. Archive input/code provenance is insufficient to resolve the residual. Historical archive remains unchanged.",
+    "fix": "Multi-positive impressions break consecutive-click R4 chains, matching the THG builder policy.",
+    "sna": "Skipped only in E0 reproduction; all 8 actual model scoring graphs measured separately in results/sna_models."
+  },
+  "artifacts": {
+    "A2_split_statistics.csv": "4a3c5bb53f546ef25ce3694ecc33c15bb5fc1906846bc670f25cf99707ef6e27",
+    "e0_archive_comparison.csv": "0c14188cf2b47844c27ca9c1cab7c7fae7d71f2648b152db543879262f7acb2a",
+    "e0_graph_manifest.csv": "93d692448910c8e4d71eba6828802f8c6d217dafc3e8a17140f80ed25f282070",
+    "pytest.log": "3210639490f641e1a0aa7846e036e52d256495ec3a3fa6f80e87259ad2a1a68d",
+    "requirements-frozen.txt": "808bd09f7ed8e491d815ab08d5d08eac38b377f03c82936b86c9671acb066b3e"
+  }
+}

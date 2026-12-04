@@ -1,0 +1,77 @@
+{
+  "status": "completed",
+  "started_utc": "2026-12-04T05:46:58.414907+00:00",
+  "projection": "undirected binary; reverse and repeated edges collapsed; self loops removed",
+  "node_policy": "all active node types and every node in each type, including isolates",
+  "phase": "score",
+  "graphs": [
+    "G1",
+    "G2",
+    "G3",
+    "G5"
+  ],
+  "community_seed": 42,
+  "inputs": [
+    {
+      "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/train/behaviors.tsv",
+      "bytes": 92019716,
+      "sha256": "a424547c8fa17c9ea4879c2110221c2b2f2709f4f7615ede0b0d8e4765158658"
+    },
+    {
+      "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/dev/behaviors.tsv",
+      "bytes": 42838544,
+      "sha256": "b6c460e33b1a8693252ded6e626da7d3ccf78920eea2ec11889020bb7d8443ef"
+    },
+    {
+      "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/train/news.tsv",
+      "bytes": 41202121,
+      "sha256": "cd49d7da275e9c405f627d75a0de9d4ec6ad43ff8a8db5d23a447591676e09d6"
+    },
+    {
+      "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/dev/news.tsv",
+      "bytes": 33519092,
+      "sha256": "e5d144667558c449d16084fe6bfa01940c2f5d5785ea9f9110292bc3b94eb822"
+    }
+  ],
+  "code": [
+    {
+      "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/SNA_-B.5_Building-an-Intelligent-Personalized-Content-Feed/scripts/analyze_model_graphs.py",
+      "bytes": 8697,
+      "sha256": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0"
+    },
+    {
+      "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/SNA_-B.5_Building-an-Intelligent-Personalized-Content-Feed/src/graphs/mind_graph.py",
+      "bytes": 21093,
+      "sha256": "f1ffd032cd2412bf06424bf93665d68abe279ec57cd5bd9563e1b08026d1e9ab"
+    }
+  ],
+  "networkx_version": "3.7",
+  "completed_graphs": [
+    "validation/G1",
+    "validation/G2",
+    "validation/G3",
+    "validation/G5",
+    "test/G1",
+    "test/G2",
+    "test/G3",
+    "test/G5"
+  ],
+  "finished_utc": "2026-12-04T05:52:54.543663+00:00",
+  "artifacts": [
+    {
+      "path": "results/sna_models/summary.csv",
+      "bytes": 2162,
+      "sha256": "6324d3e0e111edbd9aa764e44570484c41285e7c7b84bf26f0c2f21c10e35937"
+    },
+    {
+      "path": "results/sna_models/degree_distribution.csv",
+      "bytes": 213255,
+      "sha256": "48c9659d5b6fad455d8b43483507fc9d78815e66b52a05e10b4bb523d714242e"
+    },
+    {
+      "path": "results/sna_models/model_graphs.json",
+      "bytes": 11273,
+      "sha256": "b65e5e51fe6cbe264c189d53b86ae0240a63bdd337c5f5ac645e615288515c12"
+    }
+  ]
+}

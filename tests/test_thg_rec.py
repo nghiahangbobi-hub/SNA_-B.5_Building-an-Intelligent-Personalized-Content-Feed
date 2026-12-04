@@ -222,6 +222,7 @@ def test_cli_writes_scores_provenance_and_shared_metrics(inputs, tmp_path, graph
 @pytest.mark.parametrize("graph,protocol", [
     ("G1", "gts_static"), ("G1", "random"),
     ("G5_without_R1", "gts_clean"), ("G5_without_R3", "gts_clean"), ("G5_without_R4", "gts_clean"),
+    ("G5_without_R2_R5", "gts_clean"),
 ])
 def test_e1_and_e4_cli(inputs, tmp_path, graph, protocol):
     output = tmp_path / "run"
@@ -245,8 +246,10 @@ def test_e1_and_e4_cli(inputs, tmp_path, graph, protocol):
         assert clean_summary["train"] == summary["train"]
         assert clean_summary["score"]["edges"] != summary["score"]["edges"]
     else:
-        removed = graph.rsplit("_", 1)[1]
-        assert set(summary["relations"]) == set(GRAPH_CONFIGS["G5"]) - {removed}
+        removed = set(graph.split("_without_", 1)[1].split("_"))
+        assert set(summary["relations"]) == set(GRAPH_CONFIGS["G5"]) - removed
+        if "R2" in removed:
+            assert "entity" not in summary["nodes"]
 
 
 def test_cli_is_repeatable_for_a_seed(inputs, tmp_path):

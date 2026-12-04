@@ -50,6 +50,7 @@ GRAPH_CONFIGS.update({
     f"G5_without_{removed}": tuple(relation for relation in RELATIONS if relation != removed)
     for removed in ("R1", "R3", "R4")
 })
+GRAPH_CONFIGS["G5_without_R2_R5"] = ("R1", "R3", "R4")
 
 
 @dataclass(frozen=True, slots=True)

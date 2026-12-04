@@ -422,8 +422,8 @@ def build_relations_and_graphs(beh_train: pd.DataFrame, beh_dev: pd.DataFrame,
         clicks_by_cutoff[cutoff] = {"pairs": r1_pairs}
 
         # For R4, append a news click only when an impression has exactly one positive click.
-        # Multiple positives in one impression have no known within-impression order, so their transitions are excluded.
-        event_seq: Dict[str, List[Tuple[pd.Timestamp, str, str]]] = defaultdict(list)
+        # Multiple positives have no known order, so they break the consecutive-click chain.
+        event_seq: Dict[str, List[Tuple[pd.Timestamp, str, Optional[str]]]] = defaultdict(list)
         for uid, seq in hist_sequences.items():
             for i, nid in enumerate(seq):
                 # Initial-history sequence order is known but exact historical timestamps are not.
@@ -436,6 +436,7 @@ def build_relations_and_graphs(beh_train: pd.DataFrame, beh_dev: pd.DataFrame,
             if len(positives) == 1:
                 event_seq[str(getattr(row, "user_id"))].append((getattr(row, "datetime"), str(getattr(row, "impression_id")), positives[0]))
             elif len(positives) > 1:
+                event_seq[str(getattr(row, "user_id"))].append((getattr(row, "datetime"), str(getattr(row, "impression_id")), None))
                 ambiguous_multi_click_impressions += 1
         r4_counts: Counter = Counter()
         for uid, items in event_seq.items():
@@ -444,7 +445,7 @@ def build_relations_and_graphs(beh_train: pd.DataFrame, beh_dev: pd.DataFrame,
             click_items = sorted([x for x in items if not x[1].startswith("hist_")], key=lambda x: (x[0], x[1]))
             ordered = [x[2] for x in hist_items] + [x[2] for x in click_items]
             for a, b in zip(ordered, ordered[1:]):
-                if a != b:
+                if a is not None and b is not None and a != b:
                     r4_counts[(a, b)] += 1
         r4_rows = limit_top10_per_source(r4_counts)
         write_csv(rel_dir / f"R4_co_click_Ghist_click_{cutoff}.csv", common_cols, r4_rows)

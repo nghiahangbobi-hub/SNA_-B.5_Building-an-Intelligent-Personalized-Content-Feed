@@ -7,3 +7,6 @@ pytest>=8.3,<10
 # PHUC-03: approved frozen PLM; exact installed versions recorded in cache manifest.
 sentence-transformers>=5,<6
 torch>=2.6,<3
+# E0 and graph SNA
+pandas>=2.2,<4
+networkx>=3.4,<4

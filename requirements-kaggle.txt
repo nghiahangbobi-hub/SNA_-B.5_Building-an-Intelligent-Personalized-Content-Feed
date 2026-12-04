@@ -1,0 +1,2 @@
+# Optional: CLI used by scripts.run_kaggle_queue.
+kaggle==2.2.5

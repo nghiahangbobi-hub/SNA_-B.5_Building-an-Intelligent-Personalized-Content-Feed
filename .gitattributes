@@ -11,4 +11,7 @@ scripts/analyze_model_graphs.py -text whitespace=cr-at-eol
 scripts/plot_model_graphs.py text eol=lf
 scripts/summarize_e1_main.py text eol=lf
 scripts/summarize_e4.py text eol=lf
+scripts/run_kaggle_queue.py text eol=lf
+tests/test_kaggle_queue.py text eol=lf
+requirements-kaggle.txt text eol=lf
 .gitattributes text eol=lf

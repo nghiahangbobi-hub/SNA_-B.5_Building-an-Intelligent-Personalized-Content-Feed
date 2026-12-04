@@ -32,7 +32,7 @@ python -m scripts.plot_model_graphs --output-dir outputs/sna-figures
 
 ### Kiểm tra tái lập trên môi trường mới
 
-Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **259 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
+Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **268 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
 
 Đã thêm quy tắc `.gitattributes` giữ nguyên byte các artifact SNA, E1 cấu hình chính, E4 cấu hình chính và kiểm tra tái lập. Việc này tránh Git đổi kiểu xuống dòng và làm lệch SHA-256 giữa Windows với Linux. Đã kiểm tra lại trực tiếp từ dữ liệu lưu trong Git: các hash bảng, biểu đồ, source của công cụ tổng hợp và metric E1 đều khớp. [Biên bản kiểm tra byte trong Git](../results/reproducibility/20261204/git_artifact_verification.json)
 
@@ -135,6 +135,19 @@ Các mục E4 và mở rộng được đánh dấu theo mức ưu tiên trong p
 <!-- consolidated-results-end -->
 
 Các lệnh chạy từ thư mục gốc repo. Dùng MIND-small và cache MiniLM theo [README](../README.md). B6 cần GloVe 6B 300d. Các ví dụ dùng một GPU và ghi ra thư mục mới.
+
+## Hàng đợi chạy theo quota Kaggle
+
+`scripts.run_kaggle_queue` nhận các gói Kaggle đã chuẩn bị và JSON các lượt hoàn tất đã xác minh. Mỗi gói có hai tác vụ trên hai GPU riêng. Hàng đợi giữ tối đa hai phiên Kaggle, trừ trước ngân sách của phiên đang chạy và chừa biên quota. Thời gian đo từ các lượt hoàn tất được dùng để cập nhật ngân sách của gói chưa gửi.
+
+```powershell
+pip install -r requirements-kaggle.txt
+python -m scripts.run_kaggle_queue --packages-dir outputs/kaggle-packages --seed-runs outputs/seed-runs.json --state-dir outputs/kaggle-queue --dry-run
+```
+
+Bỏ `--dry-run` để thực thi với thông tin đăng nhập Kaggle đã cấu hình. Các gói đang dùng khóa PyTorch 2.11.0 CUDA và NumPy 2.1.3 để khớp môi trường tham chiếu. Tiến độ nằm trong `state.json` và `progress.txt`; output đầy đủ lưu ở `raw/`, metric/provenance đã kiểm tra ở `verified/`, E1 tổng hợp ở `e1_summary.csv`. E4 có đường dẫn bảng tổng hợp mới nhất trong `latest_e4_summary` của state. Mục tiêu của hàng đợi là 20 lượt huấn luyện E1 G1/G5 (5 seed × 2 protocol fit) và 12 ablation E4 (4 cấu hình × 3 seed).
+
+Máy điều phối cần bật và có mạng để gửi lượt mới hoặc tải kết quả. Các lượt đã gửi thực thi trên Kaggle. Hàng đợi lưu kết quả tổng hợp vào thư mục state; các bảng GitHub phản ánh những lượt đã được đối chiếu ở lần cập nhật tài liệu. Nếu một lượt lỗi hoặc lệch cấu hình/checksum, state chuyển sang `needs_attention` để kiểm tra trước khi gửi tiếp. Khi mất kết nối tạm thời, quy trình chờ rồi thử lại. File `stop-after-active` trong thư mục state yêu cầu thu nốt các lượt đang chạy và dừng gửi mới.
 
 ## E1. So sánh theo protocol
 

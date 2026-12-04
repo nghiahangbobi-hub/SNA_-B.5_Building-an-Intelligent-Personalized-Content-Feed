@@ -2,8 +2,8 @@
   "date_local": "2026-12-04",
   "timezone": "Asia/Saigon",
   "scope": "fresh local Git clone and fresh virtual environment; source snapshot applied before verification",
-  "base_commit": "362edd3f2e02a4c1f131b6b12117855b8bb86864",
-  "verification_snapshot": "338275836c15d90fbb6d2b2c567570e539233a60",
+  "base_commit": "7ca0e17875e53f8ca45e3661aa13038c107a68e3",
+  "verification_snapshot": "07a707e6c87a1421de49bc751bd1b5ff62d260b7",
   "source_files": {
     "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
     "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
@@ -16,7 +16,10 @@
     "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
     "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
     "requirements-plots.txt": "1879d54859b48a9fea374934ecf401f406200ac82c03372ffbf2c0a88b4ccda6",
-    ".gitattributes": "206d9f3b1f14245ee0b4ab9ac3405091100f8859d0d4b33e7bc637e8e5f0562c"
+    ".gitattributes": "299e157b174117abff0ca50cff3fd679101058b27908388c1e6fe7ad6e0bcd55",
+    "scripts/run_kaggle_queue.py": "cb8b82e1a5fc77f3c88d9f91b590c05a7340e5da7ac56924af57df3bbad59ed9",
+    "tests/test_kaggle_queue.py": "ad98e76134d096915caa268f68ed89ef426ceeb22ff2e863bf8137f181e9118d",
+    "requirements-kaggle.txt": "fb79b4809b0c5fa4018ff330e12fa56f80ffb36e6a30fded4d06e9a5feeeba58"
   },
   "verification_source_files": {
     "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
@@ -30,17 +33,20 @@
     "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
     "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
     "requirements-plots.txt": "e6bf959e2a7201a92d50dc81d1c9d90554e97e542aee6761206f78f8ec733f1c",
-    ".gitattributes": "206d9f3b1f14245ee0b4ab9ac3405091100f8859d0d4b33e7bc637e8e5f0562c"
+    ".gitattributes": "299e157b174117abff0ca50cff3fd679101058b27908388c1e6fe7ad6e0bcd55",
+    "scripts/run_kaggle_queue.py": "cb8b82e1a5fc77f3c88d9f91b590c05a7340e5da7ac56924af57df3bbad59ed9",
+    "tests/test_kaggle_queue.py": "ad98e76134d096915caa268f68ed89ef426ceeb22ff2e863bf8137f181e9118d",
+    "requirements-kaggle.txt": "fb79b4809b0c5fa4018ff330e12fa56f80ffb36e6a30fded4d06e9a5feeeba58"
   },
   "source_comparison": "Exact decoded UTF-8 content after universal newline normalization. Byte fingerprints retain the actual files tested.",
   "python": "Python 3.12.10",
   "torch": "2.10.0+cpu",
   "pip_check": "No broken requirements found.",
   "tests": {
-    "passed": 259,
+    "passed": 268,
     "subtests_passed": 42,
     "warnings": 1,
-    "seconds": 155.98,
+    "seconds": 133.06,
     "command": "python -m pytest -q",
     "warning": "PyTorch sparse CSR beta support"
   },
@@ -114,7 +120,7 @@
     "e0_graph_policy.json": "ac264b8800fc2471d8ae91911694856c814eedb9372526b0f7bdce77d6284276",
     "git_artifact_verification.json": "56ac57f7acfa825e181798f5a32e1385c365903087ea3bc2a369a75732256b3c",
     "kaggle_source_audit.json": "a7c4ae346ec475a8302bd343f33e37afd56549e81fde771eeacc5e9a4fee2930",
-    "pytest.log": "82e42e6e11aece1d410f6902ea5166c4ac1bfd1d4488157109c10a911b5ac480",
+    "pytest.log": "f7201b367541de47008f725e168cd6d0f46a68abc6b5a261161198a384b83491",
     "requirements-frozen.txt": "808bd09f7ed8e491d815ab08d5d08eac38b377f03c82936b86c9671acb066b3e"
   },
   "e1_collector_verification": {
@@ -170,9 +176,58 @@
       },
       "post_test_github_checkout": "7cd20bbaa10fa7e576a7d07643866aef1a5f6cad",
       "post_test_checkout_source_comparison": "git diff c01269f 7cd20bb -- src scripts tests configs requirements.txt: empty; clean GitHub checkout"
+    },
+    {
+      "base_commit": "362edd3f2e02a4c1f131b6b12117855b8bb86864",
+      "verification_snapshot": "338275836c15d90fbb6d2b2c567570e539233a60",
+      "source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "d207e37b8758ff6411943a70c25716633533bc4c379bb1106f200e8150466f66",
+        "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+        "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+        "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+        "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+        "requirements-plots.txt": "1879d54859b48a9fea374934ecf401f406200ac82c03372ffbf2c0a88b4ccda6",
+        ".gitattributes": "206d9f3b1f14245ee0b4ab9ac3405091100f8859d0d4b33e7bc637e8e5f0562c"
+      },
+      "verification_source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "f8a060e3f66919e7054e3b077adfc6a517d773dd6205cedb7a88d3b5a7cee054",
+        "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+        "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+        "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+        "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+        "requirements-plots.txt": "e6bf959e2a7201a92d50dc81d1c9d90554e97e542aee6761206f78f8ec733f1c",
+        ".gitattributes": "206d9f3b1f14245ee0b4ab9ac3405091100f8859d0d4b33e7bc637e8e5f0562c"
+      },
+      "tests": {
+        "passed": 259,
+        "subtests_passed": 42,
+        "warnings": 1,
+        "seconds": 155.98,
+        "command": "python -m pytest -q",
+        "warning": "PyTorch sparse CSR beta support"
+      },
+      "post_test_github_checkout": "db5a19062982877d6a9e14b2905ee4f08d4a9ad9",
+      "post_test_checkout_source_comparison": "git diff 3382758 db5a190 -- src scripts tests configs requirements.txt requirements-plots.txt .gitattributes: empty; clean GitHub checkout"
     }
   ],
-  "post_test_github_checkout": "db5a19062982877d6a9e14b2905ee4f08d4a9ad9",
-  "post_test_checkout_source_comparison": "git diff 3382758 db5a190 -- src scripts tests configs requirements.txt requirements-plots.txt .gitattributes: empty; clean GitHub checkout",
-  "kaggle_source_audit": "kaggle_source_audit.json"
+  "kaggle_source_audit": "kaggle_source_audit.json",
+  "queue_verification": {
+    "quota_and_runtime_schema_tests": 9,
+    "actual_main_static_clean_controls_verified": [
+      "G1 seed 0",
+      "G5 seed 0"
+    ],
+    "dry_run_packages": 12,
+    "dry_run_training_tasks": 24
+  }
 }

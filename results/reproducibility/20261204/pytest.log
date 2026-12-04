@@ -1,11 +1,11 @@
-........................................................................ [ 27%]
-...................................................................................................... [ 67%]
-........................................................................ [ 94%]
-.............                                                            [100%]
+........................................................................ [ 26%]
+...................................................................................................... [ 64%]
+........................................................................ [ 91%]
+......................                                                   [100%]
 ============================== warnings summary ===============================
 tests/test_thg_rec.py::test_sparse_operator_matches_dense_values_and_gradients
   C:\HOCTAP\HOCTAP\MXH\Building an Intelligent Personalized Content Feed\SourceCode\sna-experiment-inputs\clean-checkout-20261204\src\models\thg_rec.py:65: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\SparseCsrTensorImpl.cpp:51.)
     self.matrix = matrix.to_sparse_csr()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-259 passed, 1 warning, 42 subtests passed in 155.98s (0:02:35)
+268 passed, 1 warning, 42 subtests passed in 133.06s (0:02:13)

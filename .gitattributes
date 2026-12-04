@@ -1,0 +1,14 @@
+# Manifests fingerprint the exact bytes of these experiment artifacts.
+results/sna_models/** -text whitespace=cr-at-eol
+results/reproducibility/** -text whitespace=cr-at-eol
+results/e1/main/** -text whitespace=cr-at-eol
+results/e4/main/** -text whitespace=cr-at-eol
+# Matplotlib emits significant separators and trailing spaces in SVG path data.
+results/sna_models/figures/*.svg -whitespace
+
+# Preserve the original SNA source fingerprint; keep new tools stable across platforms.
+scripts/analyze_model_graphs.py -text whitespace=cr-at-eol
+scripts/plot_model_graphs.py text eol=lf
+scripts/summarize_e1_main.py text eol=lf
+scripts/summarize_e4.py text eol=lf
+.gitattributes text eol=lf

@@ -2,10 +2,12 @@
 
 import hashlib
 import json
+from datetime import datetime, timezone
 
 import pytest
 
-from scripts.run_kaggle_queue import CACHE, kernel_status, refresh_budgets, reservation, select_jobs, verify_run
+from scripts.run_kaggle_queue import (CACHE, account_environment, eligible_jobs, kernel_status,
+                                     load_accounts, refresh_budgets, reservation, select_jobs, verify_run)
 
 
 def job(name, status, budget, started=None):
@@ -85,3 +87,55 @@ def test_initial_remote_states_reserve_a_full_session(state):
     status = kernel_status(f'owner/package has status "KernelWorkerStatus.{state}"')
     pending = job("starting", status, 3.4)
     assert reservation(pending, 100_000) == 3.4
+
+
+def test_two_accounts_get_independent_quota_and_priority():
+    jobs = [job(f'{owner}/{i}', 'PREPARED', 2) for owner in ('second', 'first') for i in range(3)]
+    quotas = {'first': {'remaining': '5.00h'}, 'second': {'remaining': '3.00h'}}
+    chosen = eligible_jobs(jobs, quotas, 100, {'first': '/a', 'second': '/b'}, None)
+    assert [j['ref'] for j in chosen] == ['first/0', 'first/1', 'second/0']
+
+
+def test_start_gate_prevents_early_submission_on_both_accounts():
+    start = datetime(2026, 12, 5, 7, tzinfo=timezone.utc)
+    jobs = [job('first/a', 'PREPARED', 2), job('second/b', 'PREPARED', 2)]
+    accounts = {'first': '/a', 'second': '/b'}
+    quotas = {owner: {'remaining': '30.00h'} for owner in accounts}
+    assert eligible_jobs(jobs, quotas, start.timestamp() - .01, accounts, start) == []
+    assert eligible_jobs(jobs, quotas, start.timestamp(), accounts, start) == jobs
+
+
+def test_running_account_reservation_does_not_spend_other_account_quota():
+    jobs = [job('first/active', 'RUNNING', 4, 0), job('first/next', 'PREPARED', 2),
+            job('second/next', 'PREPARED', 2)]
+    quotas = {owner: {'remaining': '3.00h'} for owner in ('first', 'second')}
+    assert eligible_jobs(jobs, quotas, 3600, dict.fromkeys(quotas), None) == [jobs[2]]
+
+
+def test_first_submission_waits_for_priority_account_quota():
+    jobs = [job('first/a', 'PREPARED', 2), job('second/b', 'PREPARED', 2)]
+    quotas = {'first': {'remaining': '0.00h'}, 'second': {'remaining': '30.00h'}}
+    assert eligible_jobs(jobs, quotas, 0, dict.fromkeys(quotas), None) == []
+    jobs[0]['status'] = 'VERIFIED'
+    assert eligible_jobs(jobs, quotas, 0, dict.fromkeys(quotas), None) == [jobs[1]]
+
+
+def test_account_credentials_are_isolated_from_inherited_environment(monkeypatch):
+    for name in ('KAGGLE_USERNAME', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN'):
+        monkeypatch.setenv(name, 'inherited')
+    monkeypatch.setenv('KAGGLE_CONFIG_DIR', '/original')
+    scoped = account_environment('/second')
+    assert scoped['KAGGLE_CONFIG_DIR'] == '/second'
+    assert not {'KAGGLE_USERNAME', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN'} & scoped.keys()
+    assert account_environment(None)['KAGGLE_CONFIG_DIR'] == '/original'
+
+
+def test_account_map_rejects_credentials_for_the_wrong_owner(tmp_path):
+    credentials = tmp_path / 'kaggle.json'
+    credentials.write_text(json.dumps({'username': 'actual', 'key': 'test-only'}))
+    config = tmp_path / 'accounts.json'
+    config.write_text(json.dumps({'expected': str(tmp_path)}))
+    with pytest.raises(ValueError, match='identity mismatch'):
+        load_accounts(config, [job('expected/a', 'PREPARED', 2)])
+    with pytest.raises(ValueError, match='explicit account'):
+        load_accounts(None, [job('first/a', 'PREPARED', 2), job('second/b', 'PREPARED', 2)])

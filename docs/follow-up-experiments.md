@@ -140,7 +140,7 @@ Các lệnh chạy từ thư mục gốc repo. Dùng MIND-small và cache MiniLM
 
 ## Hàng đợi chạy theo quota Kaggle
 
-`scripts.run_kaggle_queue` nhận các gói Kaggle đã chuẩn bị và JSON các lượt hoàn tất đã xác minh. Mỗi gói có hai tác vụ trên hai GPU riêng. Hàng đợi giữ tối đa hai phiên Kaggle, trừ trước ngân sách của phiên đang chạy và chừa biên quota. Thời gian đo từ các lượt hoàn tất được dùng để cập nhật ngân sách của gói chưa gửi.
+`scripts.run_kaggle_queue` nhận các gói Kaggle đã chuẩn bị và JSON các lượt hoàn tất đã xác minh. Mỗi gói có hai tác vụ trên hai GPU riêng. Hàng đợi giữ tối đa hai phiên Kaggle **trên mỗi tài khoản**, trừ trước ngân sách của phiên đang chạy và chừa biên quota riêng. Thời gian đo từ các lượt hoàn tất được dùng để cập nhật ngân sách của gói chưa gửi.
 
 Bản chụp ngày 04/12/2026: hàng đợi đã bật, xác minh **8/32 lượt huấn luyện cấu hình chính**, còn **24 lượt trong 12 gói**. Bốn lượt mới ở đợt này gồm G1 temporal/random seed 1, G1 temporal seed 2 và G5 bỏ R1 seed 0. Quota còn 0,02 giờ; API báo mốc làm mới 07:00 ngày 05/12/2026, giờ Việt Nam. Quy trình đang chờ quota đủ để gửi lượt tiếp theo. [Trạng thái lúc chốt](../results/run_tracking/20261204.json) · [Kế hoạch các lượt còn lại](../results/run_tracking/remaining_main_plan.json)
 
@@ -150,6 +150,14 @@ python -m scripts.run_kaggle_queue --packages-dir outputs/kaggle-packages --seed
 ```
 
 Bỏ `--dry-run` để thực thi với thông tin đăng nhập Kaggle đã cấu hình. Các gói đang dùng khóa PyTorch 2.11.0 CUDA và NumPy 2.1.3 để khớp môi trường tham chiếu. Tiến độ nằm trong `state.json` và `progress.txt`; output đầy đủ lưu ở `raw/`, metric/provenance đã kiểm tra ở `verified/`, E1 tổng hợp ở `e1_summary.csv`. E4 có đường dẫn bảng tổng hợp mới nhất trong `latest_e4_summary` của state. Mục tiêu của hàng đợi là 20 lượt huấn luyện E1 G1/G5 (5 seed × 2 protocol fit) và 12 ablation E4 (4 cấu hình × 3 seed).
+
+Cập nhật [kế hoạch ngày 05/12/2026](../results/run_tracking/dual_account_plan_20261205.json): dùng đồng thời `dienquochuy` và `nhocmecode`, mỗi tài khoản nhận 6 gói / 12 lượt huấn luyện khác nhau. Hàng đợi một tài khoản cũ đã dừng gửi; hàng đợi chung giữ nguyên 8 lượt đã xác minh. **Không gửi lượt mới trước 07:00 ngày 05/12/2026, giờ Việt Nam.** Kiểm tra quota thực tế tại thời điểm gửi, ưu tiên gửi `dienquochuy` trước, sau đó gửi `nhocmecode` để chạy song song. Nếu tài khoản ưu tiên chưa đủ quota cho lượt đầu, cả hàng đợi tiếp tục chờ. Các gói trên `dienquochuy` đọc bản cache riêng tư có cùng SHA-256 với bản tham chiếu; mã huấn luyện, dữ liệu và seed giữ nguyên.
+
+Tham số `--accounts` nhận đường dẫn JSON cục bộ ánh xạ username → thư mục chứa `kaggle.json`, theo thứ tự ưu tiên gửi. Không lưu khóa đăng nhập vào repository. Mỗi lệnh Kaggle dùng môi trường riêng và kiểm tra username khớp chủ sở hữu gói, tránh dùng nhầm tài khoản. `--not-before` bắt buộc có múi giờ; quota và trạng thái mỗi tài khoản nằm trong `quotas` của state.
+
+```powershell
+python -m scripts.run_kaggle_queue --packages-dir outputs/dual-packages --seed-runs outputs/seed-runs.json --state-dir outputs/dual-queue --accounts outputs/accounts.local.json --not-before 2026-12-05T07:00:00+07:00
+```
 
 Máy điều phối cần bật và có mạng để gửi lượt mới hoặc tải kết quả. Các lượt đã gửi thực thi trên Kaggle. Hàng đợi lưu kết quả tổng hợp vào thư mục state; các bảng GitHub phản ánh những lượt đã được đối chiếu ở lần cập nhật tài liệu. Nếu một lượt lỗi hoặc lệch cấu hình/checksum, state chuyển sang `needs_attention` để kiểm tra trước khi gửi tiếp. Khi mất kết nối tạm thời, quy trình chờ rồi thử lại. File `stop-after-active` trong thư mục state yêu cầu thu nốt các lượt đang chạy và dừng gửi mới.
 

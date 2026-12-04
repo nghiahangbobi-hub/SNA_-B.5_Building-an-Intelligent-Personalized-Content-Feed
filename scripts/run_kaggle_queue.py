@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 from statistics import mean, stdev
@@ -84,13 +85,53 @@ def load_plan(packages_dir, skip):
     return jobs
 
 
-def cli(*args, log=None, timeout=120):
+def load_accounts(path, jobs):
+    if path is None:
+        if len({j['ref'].split('/')[0] for j in jobs}) > 1:
+            raise ValueError('multiple owners require explicit account configuration')
+        return {}
+    accounts = json.loads(path.read_text(encoding='utf-8'))
+    if not accounts or not isinstance(accounts, dict):
+        raise ValueError('accounts must map usernames to credential directories, in priority order')
+    for owner, directory in accounts.items():
+        credentials = json.loads((Path(directory) / 'kaggle.json').read_text(encoding='utf-8'))
+        if credentials.get('username') != owner or not credentials.get('key'):
+            raise ValueError(f'{owner}: credential identity mismatch')
+    if {j['ref'].split('/')[0] for j in jobs} - accounts.keys():
+        raise ValueError('a package owner has no configured account')
+    return accounts
+
+
+def eligible_jobs(jobs, quotas, now, accounts, not_before):
+    if not_before is not None and now < not_before.timestamp():
+        return []
+    selected = []
+    for owner in accounts:
+        owned = [j for j in jobs if j['ref'].split('/')[0] == owner]
+        ready = select_jobs(owned, float(quotas[owner]['remaining'].rstrip('h')), now)
+        if not selected and owner == next(iter(accounts)) and owned and all(j['status'] == 'PREPARED' for j in owned) and not ready:
+            return []
+        selected.extend(ready)
+    return selected
+
+
+def account_environment(config_dir):
+    environment = os.environ.copy()
+    if config_dir is not None:
+        for name in ('KAGGLE_USERNAME', 'KAGGLE_KEY', 'KAGGLE_API_TOKEN'):
+            environment.pop(name, None)
+        environment['KAGGLE_CONFIG_DIR'] = str(config_dir)
+    return environment
+
+
+def cli(*args, log=None, timeout=120, config_dir=None):
     command = [sys.executable, "-m", "kaggle", *map(str, args)]
+    environment = account_environment(config_dir)
     if log:
         with log.open("w", encoding="utf-8") as handle:
-            subprocess.run(command, stdout=handle, stderr=subprocess.STDOUT, check=True, timeout=timeout)
+            subprocess.run(command, stdout=handle, stderr=subprocess.STDOUT, check=True, timeout=timeout, env=environment)
         return ""
-    return subprocess.check_output(command, text=True, encoding="utf-8", stderr=subprocess.STDOUT, timeout=timeout)
+    return subprocess.check_output(command, text=True, encoding="utf-8", stderr=subprocess.STDOUT, timeout=timeout, env=environment)
 
 
 def save(path, data):
@@ -214,6 +255,9 @@ def collect(state, root, analysis_python):
 
 def run(args):
     jobs = load_plan(args.packages_dir, set(args.skip))
+    accounts = load_accounts(args.accounts, jobs)
+    if args.not_before is not None and args.not_before.tzinfo is None:
+        raise ValueError('--not-before requires an explicit UTC offset')
     if args.dry_run:
         print(json.dumps(dict(packages=len(jobs), training_tasks=sum(len(j["tasks"]) for j in jobs),
                               jobs=[dict(ref=j["ref"], budget_hours=j["budget_hours"]) for j in jobs]), indent=2))
@@ -252,7 +296,11 @@ def run(args):
             verify_run(Path(item["path"]), item)
         state = dict(jobs=jobs, known_runs=known, collected_e1=[], queue_status="initializing",
                      analysis_commit=freeze_analysis(args.repo_dir, root / "analysis-source"))
-    state["pid"] = __import__("os").getpid()
+    if state.get('not_before') not in (None, args.not_before.isoformat() if args.not_before else None):
+        raise ValueError('saved start time differs; inspect state before resuming')
+    state['not_before'] = args.not_before.isoformat() if args.not_before else None
+    state['account_priority'] = list(accounts)
+    state["pid"] = os.getpid()
     save(state_path, state)
     signature = None
     while True:
@@ -261,7 +309,8 @@ def run(args):
                 if job["status"] in ("PREPARED", "VERIFIED"):
                     continue
                 ref = job["ref"] + (f"/{job['version']}" if job.get("version") else "")
-                text = cli("kernels", "status", ref)
+                config_dir = accounts.get(job['ref'].split('/')[0])
+                text = cli("kernels", "status", ref, config_dir=config_dir)
                 status = kernel_status(text)
                 job["status"] = status
                 if status == "RUNNING":
@@ -271,13 +320,13 @@ def run(args):
                     save(state_path, state)
                     try:
                         cli("kernels", "output", ref, "-p", root / "raw" / job["ref"].split("/")[-1],
-                            "--force", log=root / "logs" / f"failed-{job['ref'].split('/')[-1]}.log", timeout=1800)
+                            "--force", log=root / "logs" / f"failed-{job['ref'].split('/')[-1]}.log", timeout=1800, config_dir=config_dir)
                     except (subprocess.SubprocessError, OSError):
                         pass
                     raise RuntimeError(f"{ref}: {text}")
                 if status == "COMPLETE":
                     output = root / "raw" / job["ref"].split("/")[-1]
-                    cli("kernels", "output", ref, "-p", output, "--force", log=root / "logs" / f"download-{output.name}.log", timeout=1800)
+                    cli("kernels", "output", ref, "-p", output, "--force", log=root / "logs" / f"download-{output.name}.log", timeout=1800, config_dir=config_dir)
                     batch = output / "main-batch"
                     snapshot = json.loads((batch / "batch.json").read_text(encoding="utf-8"))
                     if snapshot["source_zip_sha256"] != job["source_zip_sha256"] or snapshot["tasks"] != job["tasks"]:
@@ -311,11 +360,18 @@ def run(args):
                 save(state_path, state)
                 (root / "progress.txt").write_text("Đã dừng gửi lượt mới; các lượt đang chạy đã được thu kết quả.\n", encoding="utf-8")
                 break
-            quota = next(row for row in csv.DictReader(cli("quota", "--csv").splitlines()) if row["resource"] == "GPU")
-            remaining = float(quota["remaining"].rstrip("h"))
-            state.update(quota=quota, queue_status="running" if any(j["status"] in ACTIVE for j in state["jobs"]) else "waiting_for_quota")
+            quotas = {owner: next(row for row in csv.DictReader(cli('quota', '--csv', config_dir=directory).splitlines())
+                                  if row['resource'] == 'GPU')
+                      for owner, directory in (accounts or {'default': None}).items()}
+            state.pop('error', None)
+            before_start = args.not_before is not None and time.time() < args.not_before.timestamp()
+            state.update(quotas=quotas, queue_status='waiting_for_start' if before_start else
+                         ('running' if any(j['status'] in ACTIVE for j in state['jobs']) else 'waiting_for_quota'))
+            if not accounts:
+                state['quota'] = quotas['default']
             refresh_budgets(state["jobs"], state["known_runs"])
-            selected = [] if stopping else select_jobs(state["jobs"], remaining, time.time())
+            selected = [] if stopping or before_start else (eligible_jobs(state['jobs'], quotas, time.time(), accounts, args.not_before)
+                       if accounts else select_jobs(state['jobs'], float(quotas['default']['remaining'].rstrip('h')), time.time()))
             for job in selected:
                 folder = Path(job["package"])
                 metadata = json.loads((folder / "kernel-metadata.json").read_text(encoding="utf-8"))
@@ -324,16 +380,20 @@ def run(args):
                     raise ValueError(f"{folder}: package changed while waiting")
                 job["status"] = "SUBMITTING"
                 save(state_path, state)
-                text = cli("kernels", "push", "-p", job["package"], "--accelerator", "NvidiaTeslaT4", timeout=300)
+                text = cli("kernels", "push", "-p", job["package"], "--accelerator", "NvidiaTeslaT4", timeout=300,
+                           config_dir=accounts.get(job['ref'].split('/')[0]))
                 match = re.search(r"Kernel version (\d+) successfully pushed", text)
                 if not match or job["ref"] not in text:
                     raise RuntimeError("submission outcome uncertain: " + text)
                 job.update(status="QUEUED", version=int(match.group(1)), submitted_utc=datetime.now(timezone.utc).isoformat())
                 save(state_path, state)
+            if selected:
+                state['queue_status'] = 'running'
             state["updated_utc"] = datetime.now(timezone.utc).isoformat()
             save(state_path, state)
             lines = [f"Trạng thái: {state['queue_status']}", f"Đã xác minh: {len(state['known_runs'])}/32 lượt huấn luyện",
-                     f"Quota GPU còn lại: {quota['remaining']}",
+                     'Quota GPU còn lại: ' + ', '.join(f"{owner}: {quota['remaining']}" for owner, quota in quotas.items()),
+                     'Bắt đầu gửi từ: ' + (state['not_before'] or 'ngay khi đủ quota'),
                      "Cập nhật (giờ Việt Nam): " + datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M"),
                      "Các lượt đã gửi tiếp tục chạy trên Kaggle. Máy này cần bật để gửi lượt mới và tải kết quả."]
             (root / "progress.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -342,8 +402,13 @@ def run(args):
                 save(state_path, state)
                 (root / "progress.txt").write_text("Đã dừng gửi lượt mới; các lượt đang chạy đã được thu kết quả.\n", encoding="utf-8")
                 break
-            for _ in range(1 if any(j["status"] in ACTIVE for j in state["jobs"]) else 5):
+            delay = 60 if any(j['status'] in ACTIVE for j in state['jobs']) else 300
+            if before_start:
+                delay = max(1, min(delay, args.not_before.timestamp() - time.time()))
+            for _ in range(int(delay // 60)):
                 time.sleep(60)
+            if delay % 60:
+                time.sleep(delay % 60)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             message = str(error.output or error)
             if not any(j["status"] == "SUBMITTING" for j in state["jobs"]) and not any(code in message for code in ("401", "403")):
@@ -372,6 +437,8 @@ def main():
     parser.add_argument("--repo-dir", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--skip", nargs="*", type=int, default=[0])
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument('--accounts', type=Path, help='Local JSON mapping account names to credential directories, in submission priority order')
+    parser.add_argument('--not-before', type=datetime.fromisoformat, help='Earliest submission timestamp, including UTC offset')
     run(parser.parse_args())
 
 

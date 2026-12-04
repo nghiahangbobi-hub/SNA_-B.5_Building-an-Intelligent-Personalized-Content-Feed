@@ -1,0 +1,18 @@
+{
+  "model": "B5_lightgcn",
+  "seed_for_selection": 0,
+  "selected_on": "validation_ndcg@10",
+  "candidate_epochs": [
+    5,
+    20,
+    50
+  ],
+  "chosen_epochs": 50,
+  "batch_size": 32768,
+  "validation_ndcg@10": {
+    "5": 0.26318952655222044,
+    "20": 0.27278465831970705,
+    "50": 0.2770333318928578
+  },
+  "test_labels_used_for_selection": false
+}

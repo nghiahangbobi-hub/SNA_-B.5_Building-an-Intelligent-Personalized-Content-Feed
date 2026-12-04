@@ -90,6 +90,39 @@ def test_neural_baseline_cli(tmp_path, model):
     assert manifest["source_end"] == "2019-11-15T00:00:00"
 
 
+
+
+
+def test_b6_e1_random_partition_and_static_control(tmp_path):
+    train, dev, news, _ = synthetic_inputs(tmp_path / "inputs")
+    glove = tmp_path / "glove.txt"
+    glove.write_text("title" + " 0.1" * 300 + "\n", encoding="utf-8")
+    scores = {}
+    for protocol in ("gts_clean", "gts_static", "random"):
+        output = tmp_path / protocol
+        process = subprocess.run([
+            sys.executable, "-m", "scripts.run_neural_baselines", "--model", "B6_nrms_glove",
+            "--protocol", protocol, "--split", "test", "--output-dir", str(output), "--epochs", "1",
+            "--train-behaviors", str(train), "--dev-behaviors", str(dev),
+            "--news", str(news), "--data-kind", "synthetic", "--glove", str(glove),
+        ], capture_output=True, text=True)
+        assert process.returncode == 0, process.stderr
+        scores[protocol] = read_csv(output / "candidate_scores.csv")
+        manifest = json.loads((output / "metrics/manifest.json").read_text(encoding="utf-8"))
+        assert manifest["protocol"] == protocol
+        if protocol == "random":
+            assert len(scores[protocol]) == 4
+            assert manifest["intentional_leakage"]
+        elif protocol == "gts_static":
+            assert not manifest["intentional_leakage"]
+    for clean, static in zip(scores["gts_clean"], scores["gts_static"], strict=True):
+        assert {k: v for k, v in clean.items() if k != "scores"} == {
+            k: v for k, v in static.items() if k != "scores"
+        }
+        np.testing.assert_allclose(json.loads(clean["scores"]), json.loads(static["scores"]),
+                                   rtol=1e-6, atol=1e-8)
+
+
 def test_entire_pipeline_twice_including_external_cli_and_handoff(tmp_path):
     train, dev, news, cache = synthetic_inputs(tmp_path / "inputs")
     signatures = []

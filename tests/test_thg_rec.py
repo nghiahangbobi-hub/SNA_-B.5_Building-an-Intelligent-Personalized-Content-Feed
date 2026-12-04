@@ -21,7 +21,7 @@ from src.models.thg_rec import (
 # tests/ is not a package; pytest puts it on sys.path. Importing through `tests.` breaks when
 # site-packages ships its own `tests` package (Kaggle image).
 from test_thg_graph import CUTOFF, EVAL, SOURCE, CONTENT, news_line, entity
-from src.graphs.mind_graph import build_snapshots
+from src.graphs.mind_graph import GRAPH_CONFIGS, build_snapshots
 
 GRAPHS = ("G0", "G1", "G2", "G3", "G5")
 
@@ -214,6 +214,39 @@ def test_cli_writes_scores_provenance_and_shared_metrics(inputs, tmp_path, graph
     manifest = json.loads((output / "metrics/manifest.json").read_text(encoding="utf-8"))
     assert manifest["status"] == "completed" and manifest["split"] == split
     assert manifest["source_end"] == ("2019-11-14T00:00:00" if split == "validation" else "2019-11-15T00:00:00")
+
+
+
+
+
+@pytest.mark.parametrize("graph,protocol", [
+    ("G1", "gts_static"), ("G1", "random"),
+    ("G5_without_R1", "gts_clean"), ("G5_without_R3", "gts_clean"), ("G5_without_R4", "gts_clean"),
+])
+def test_e1_and_e4_cli(inputs, tmp_path, graph, protocol):
+    output = tmp_path / "run"
+    process = run_cli(inputs, output, "--graph", graph, "--split", "test", "--epochs", "1",
+                      "--protocol", protocol, "--embedding-cache", str(inputs["cache"]))
+    assert process.returncode == 0, process.stderr
+    manifest = json.loads((output / "metrics/manifest.json").read_text(encoding="utf-8"))
+    summary = json.loads((output / "graph_summary.json").read_text(encoding="utf-8"))
+    assert manifest["protocol"] == protocol
+    if protocol == "random":
+        assert manifest["split_stats"]["impressions"] == 5
+        assert summary["cutoff"] is None
+        assert not manifest["model_declaration"]["model_config"]["e1"]["evaluation_labels_in_scoring"]
+    elif protocol == "gts_static":
+        assert manifest["intentional_leakage"]
+        assert summary["diagnostics"]["scoring_eval_impressions"] == 3
+        clean_output = output / "paired_clean"
+        clean_manifest = json.loads((clean_output / "metrics/manifest.json").read_text(encoding="utf-8"))
+        clean_summary = json.loads((clean_output / "graph_summary.json").read_text(encoding="utf-8"))
+        assert clean_manifest["protocol"] == "gts_clean"
+        assert clean_summary["train"] == summary["train"]
+        assert clean_summary["score"]["edges"] != summary["score"]["edges"]
+    else:
+        removed = graph.rsplit("_", 1)[1]
+        assert set(summary["relations"]) == set(GRAPH_CONFIGS["G5"]) - {removed}
 
 
 def test_cli_is_repeatable_for_a_seed(inputs, tmp_path):

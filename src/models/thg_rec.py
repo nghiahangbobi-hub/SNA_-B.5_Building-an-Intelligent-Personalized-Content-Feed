@@ -105,11 +105,7 @@ class GraphTensors:
         if not train:
             raise ValueError("G0 has no graph; build the model without GraphTensors")
         self.edge_types = tuple(train)
-        self.adjacency = {
-            phase: {edge_key(e): SparseOperator(mean_adjacency(edges[e], self.counts[e[0]], self.counts[e[2]]))
-                    for e in self.edge_types}
-            for phase, edges in (("train", train), ("score", score))
-        }
+        self.adjacency = {phase: self._operators(edges) for phase, edges in (("train", train), ("score", score))}
         self.user_history = None
         if "user" in self.node_types:
             self.user_history = SparseOperator(
@@ -130,6 +126,17 @@ class GraphTensors:
             mentions = snapshots.train[("entity", "mentioned_in", "news")]
             self.news_entities = SparseOperator(
                 mean_adjacency(mentions, self.counts["entity"], self.counts["news"]))
+
+    def _operators(self, edges):
+        return {
+            edge_key(edge): SparseOperator(mean_adjacency(edges[edge], self.counts[edge[0]], self.counts[edge[2]]))
+            for edge in self.edge_types
+        }
+
+    def replace_scoring_edges(self, snapshots, device):
+        """Replace the score operators while preserving the learned model and train operators."""
+        edges = select_edges(snapshots.score, self.graph)
+        self.adjacency["score"] = {key: operator.to(device) for key, operator in self._operators(edges).items()}
 
     def to(self, device) -> "GraphTensors":
         self.adjacency = {phase: {k: a.to(device) for k, a in ops.items()}

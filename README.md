@@ -1,6 +1,7 @@
 # SNA_-B.5_Building-an-Intelligent-Personalized-Content-Feed
 - [PHUC-01–05: Evaluation, Baselines & Results](docs/phuc/REPORT_PHUC.md)
 - [B5–B8: LightGCN, NRMS và Late Fusion](docs/neural-baselines.md)
+- [Tổng hợp E1–E5 và các kết quả còn thiếu](docs/follow-up-experiments.md)
 
 ## Tái lập thí nghiệm
 

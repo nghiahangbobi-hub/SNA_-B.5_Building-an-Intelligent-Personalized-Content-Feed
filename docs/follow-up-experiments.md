@@ -1,0 +1,192 @@
+# Tổng hợp kết quả E1–E5 và tiến độ thực nghiệm
+
+<!-- consolidated-results-start -->
+## Tổng hợp thực nghiệm cập nhật ngày 04/12/2026
+
+Đã đối chiếu 35 lượt model–seed E2/E3 đã lưu và 9 lượt B1/B5 bổ sung với manifest tương ứng. Mỗi lượt clean test có 73.152 impression. B1/B5 bổ sung và E4 pilot chạy trên máy cá nhân. E1 cấu hình chính chạy trên Kaggle T4 và hoàn tất ngày 04/12/2026. E2/E3 ban đầu và dữ liệu E5 đến từ output Kaggle đã lưu.
+
+### E2 và E3. Bảng so sánh test hiện có
+
+Các ô có ± là trung bình và độ lệch chuẩn mẫu qua 5 seed. Các ô một seed giữ giá trị đo của seed 0. B7/B8 lấy từ tài liệu kết quả của tác giả và có độ chính xác thập phân theo tài liệu đó. B6 trong bảng dùng kết quả 5 epoch đã có đủ 5 seed.
+
+| Mô hình | Số seed đã có | AUC | MRR | nDCG@5 | nDCG@10 | Nguồn |
+|---|---|---|---|---|---|---|
+| B1 Random | 5 | 0.50027 ± 0.00112 | 0.21898 ± 0.00099 | 0.22344 ± 0.00112 | 0.28629 ± 0.00083 | [CSV 5 seed](../results/e2_e3/b1_by_seed.csv) |
+| B2 Popularity tích lũy | 1 (seed 0) | 0.53175 | 0.23820 | 0.24604 | 0.30982 | [CSV Phúc](../results/phuc/metrics.csv) |
+| B2 Popularity 24h | 1 (seed 0) | 0.53548 | 0.23951 | 0.24798 | 0.31246 | [CSV Phúc](../results/phuc/metrics.csv) |
+| B3 Category | 1 (seed 0) | 0.60463 | 0.29369 | 0.31955 | 0.37869 | [CSV Phúc](../results/phuc/metrics.csv) |
+| B4 MiniLM | 1 (seed 0) | 0.63495 | 0.30791 | 0.33658 | 0.39558 | [CSV Phúc](../results/phuc/metrics.csv) |
+| B5 LightGCN (50 epoch) | 5 | 0.53317 ± 0.00017 | 0.23829 ± 0.00008 | 0.24669 ± 0.00015 | 0.31059 ± 0.00009 | [CSV 5 seed](../results/e2_e3/b5_by_seed.csv) |
+| B6 NRMS-GloVe (5 epoch) | 5 | 0.65928 ± 0.00345 | 0.31604 ± 0.00211 | 0.34695 ± 0.00256 | 0.41041 ± 0.00234 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
+| B7 NRMS-PLM (1 epoch) | 1 (seed 0) | 0.62573 | 0.29408 | 0.32149 | 0.38486 | [Tài liệu B5–B8](neural-baselines.md) |
+| B8 Late Fusion | 1 (seed 0) | 0.63373 | 0.30667 | 0.33508 | 0.39411 | [Tài liệu B5–B8](neural-baselines.md) |
+| G0 content-only | 5 | 0.64636 ± 0.00097 | 0.30768 ± 0.00171 | 0.33526 ± 0.00198 | 0.39862 ± 0.00142 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
+| G0 cập nhật History | 5 | 0.64734 ± 0.00100 | 0.30820 ± 0.00155 | 0.33587 ± 0.00182 | 0.39938 ± 0.00132 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
+| G1 user–tin | 5 | 0.65243 ± 0.00577 | 0.31336 ± 0.00420 | 0.34310 ± 0.00522 | 0.40724 ± 0.00423 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
+| G2 tin–tin | 5 | 0.65765 ± 0.00865 | 0.31581 ± 0.00526 | 0.34588 ± 0.00669 | 0.40953 ± 0.00646 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
+| G3 tin–thực thể | 5 | 0.67511 ± 0.00394 | 0.32701 ± 0.00199 | 0.36027 ± 0.00303 | 0.42257 ± 0.00289 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
+| G5 THG-Rec | 5 | 0.67011 ± 0.00507 | 0.32794 ± 0.00378 | 0.36059 ± 0.00496 | 0.42307 ± 0.00456 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
+
+B1 đã bổ sung seed 1–4 trong lượt chạy ngày 03/12/2026. B5 đã có đủ 5 seed ở 50 epoch, chọn trên validation trong ba mức 5/20/50. B7 còn thiếu kết quả huấn luyện nhiều seed. B2, B3, B4 và B8 cho điểm tất định khi giữ nguyên dữ liệu và cache, nên độ lệch chuẩn do seed cần được diễn giải theo tính chất mô hình. Hiện chỉ có phép đo seed 0 được lưu cho các mô hình này.
+
+G5 đạt nDCG@10 trung bình cao nhất trong bảng hiện có. G3 đạt AUC cao nhất (0,67511 so với 0,67011 của G5). Bảng kiểm định ghép cặp cho nDCG@10 đã có các cặp sau.
+
+| So sánh | Δ nDCG@10 | p sau Holm |
+|---|---|---|
+| G5 − G0_updated | +0.02369 | 2.47e-183 |
+| G5 − B6 | +0.01266 | 4.8e-47 |
+| G5 − G1 | +0.01583 | 1.86e-141 |
+| G5 − G2 | +0.01354 | 1.74e-86 |
+| G5 − G3 | +0.00050 | 0.43 |
+
+Kiểm định trên metric từng impression sau khi lấy trung bình qua năm seed, hiệu chỉnh Holm trên 12 so sánh AUC/nDCG@10. Các khoảng tin cậy của bảng này sử dụng đơn vị impression. Các khoảng tin cậy E5 ở phía dưới sử dụng cụm user. Chênh lệch G5 − G3 về nDCG@10 chưa đạt ý nghĩa thống kê với p = 0,430. Chênh lệch AUC là −0,00501, nghiêng về G3. [Kết quả kiểm định](../results/e2_e3/paired_tests.csv)
+
+
+B5 đã chạy đủ 5 seed ở 50 epoch, được chọn trên validation với seed 0 trong lưới 5/20/50 epoch và batch size 32.768. nDCG@10 validation lần lượt là 0,26319, 0,27278 và 0,27703. Mức được chọn nằm ở biên trên của lưới đã thử. Các lượt test giữ nguyên cấu hình đã chọn.
+
+So sánh G5 với B5 trên trung bình qua 5 seed cho Δ nDCG@10 = +0.11248, CI 95% theo cụm user [0.11002, 0.11494]. P-value theo impression nhỏ hơn giới hạn biểu diễn số thực, được lưu là 0 trong CSV. Hiệu chỉnh Holm của lượt bổ sung này áp dụng riêng cho 4 metric G5–B5. [Kiểm định G5–B5](../results/e2_e3/g5_vs_b5_paired.csv) · [Chọn số epoch B5](../results/e2_e3/b5_epoch_selection.json)
+
+### E1. Bảng protocol đã tổng hợp
+
+Hai lượt E1 cấu hình chính đã được gửi lên Kaggle ngày 03/12/2026. Mỗi lượt chạy static và random với seed 0, giữ 256 chiều và batch size 64. G1 dùng 6 epoch và G5 dùng 9 epoch. Cả hai job đã hoàn tất và output đã được đối chiếu checksum, số impression và cấu hình thực tế. [Job G1](https://www.kaggle.com/code/nhocmecode/sna-e1-main-g1-seed-0-20261203) · [Job G5](https://www.kaggle.com/code/nhocmecode/sna-e1-main-g5-seed-0-20261203)
+
+Bảng hiển thị nDCG@10. GTS clean và static chấm cùng 73.152 impression. Random chấm 23.013 impression. Với G1/G5, static và paired clean dùng cùng mô hình đã huấn luyện. B6 static tái sử dụng scores clean.
+
+| Mô hình | Thiết lập | GTS clean | GTS static | Random | Nguồn |
+|---|---|---|---|---|---|
+| B2 | seed 0, đếm click | 0.30982 | 0.37230 | 0.37419 | [CSV Phúc](../results/phuc/metrics.csv) |
+| B6 | seed 0, 5 epoch, 400 chiều | 0.41278 | 0.41278 | 0.48560 | [CSV](../results/e1/b6_random.csv) |
+| G1 | seed 0, 6 epoch, 256 chiều | 0.40396 | 0.40522 | 0.47545 | [CSV](../results/e1/main/G1/overall.csv) |
+| G5 | seed 0, 9 epoch, 256 chiều | 0.42468 | 0.42967 | 0.47444 | [CSV](../results/e1/main/G5/overall.csv) |
+
+G1/G5 trong bảng này dùng cấu hình chính 256 chiều, 16 attention head và batch 64. G1 chạy 6 epoch và G5 chạy 9 epoch, seed 0. Mỗi mô hình có một lượt huấn luyện temporal để chấm cả clean/static và một lượt huấn luyện random riêng. Nguồn số liệu clean là paired_clean của cùng mô hình được chấm static. Các kết quả pilot một epoch vẫn được lưu ở phần chi tiết phía dưới.
+
+
+#### Đối chiếu ghép cặp E1 cấu hình chính
+
+| Mô hình | Δ static − clean, 73.152 impression | CI 95% theo user | Δ random − clean, 7.401 impression chung | CI 95% theo user |
+|---|---|---|---|---|
+| G1 | +0.00126 | [0.00043, 0.00209] | +0.06755 | [0.06176, 0.07334] |
+| G5 | +0.00499 | [0.00397, 0.00601] | +0.05284 | [0.04725, 0.05843] |
+
+Khoảng tin cậy tính theo cụm user và có điều kiện trên seed 0. Random thay đổi cả dữ liệu huấn luyện, kích thước phân vùng và quan hệ thời gian. Phép so sánh trên 7.401 impression chung cố định tập chấm. [G1 static](../results/e1/main/G1/paired_static.csv) · [G1 random](../results/e1/main/G1/random_overlap.csv) · [G5 static](../results/e1/main/G5/paired_static.csv) · [G5 random](../results/e1/main/G5/random_overlap.csv)
+
+G1/G5 đều tăng nDCG@10 khi đưa click tương lai vào đồ thị static. B6 giữ nguyên điểm vì scores được tái sử dụng cho đối chứng static. Với random split, mức tăng còn phụ thuộc mô hình và phân vùng, nên kết luận H4 cần ghi rõ điều kiện thực nghiệm.
+
+### Các số liệu còn thiếu theo proposal
+
+| Hạng mục | Bằng chứng đã có | Kết quả còn thiếu |
+|---|---|---|
+| E0 và SNA | EDA theo ngày/6 giờ, R1–R5, ba snapshot và SNA tổng hợp | Bảng SNA riêng cho G1/G2/G3/G5 trên node set dùng bởi mô hình |
+| E2 bắt buộc | B1/B5/B6/G5 có 5 seed; B2–B4 có kết quả tất định | B1/B5/B6/G5 đã đủ 5 seed; ghi chính sách seed của baseline tất định |
+| E2 mở rộng | B7/B8 có điểm seed 0 | B7 đủ 5 seed; B8 cần được ghi rõ là baseline tất định |
+| E3 bắt buộc | G0/G1/G2/G3/G5 có đủ 5 seed và kiểm định | Các cấu hình bắt buộc đã có bảng số liệu |
+| E1 bắt buộc | B2/B6/G1/G5 có ba protocol test; G1/G5 đã chạy cấu hình chính, seed 0 | Seed 1–4 để đo độ ổn định E1 neural; validation nếu trình bày đủ hai split như runner B2 |
+| E4 nên có | Bỏ R1/R3/R4 với 3 seed ở cấu hình pilot | Xác nhận cấu hình chính; bỏ R2+R5; ablation A1 user gate, A3 fusion gate, A4 encoder và A5 loss |
+| E5 bắt buộc | History, cold/warm, clicked category; Recall@10; khoảng tin cậy theo user | Đã có các nhóm yêu cầu; có thể bổ sung hiệu chỉnh so sánh nhóm và CI cho Recall@10 khi mở rộng phân tích |
+| Mở rộng tùy chọn | Đã có code lõi THG-Rec | B9 GLORY, G4/R6, HGT, E6 rolling window và E7 Topic/Intent chưa có bảng kết quả |
+
+G5 vượt B6 và G0 cập nhật History trên dữ liệu hiện có, hỗ trợ H1 trong phạm vi các lượt đã chạy. B7 mới có một epoch và một seed nên so sánh với content-only được tối ưu đầy đủ còn hạn chế. H2 có kết quả khác nhau theo metric, với G3 dẫn AUC và chênh lệch nDCG@10 nhỏ. E5 cho thấy mức tăng nDCG@10 so với G0 cập nhật History lớn hơn ở user History dài so với ngắn. Với tin cold/warm, Recall@10 tăng ở cả hai nhóm, mức tăng warm lớn hơn. H4 có bằng chứng tăng điểm do static graph ở cả G1 và G5 cấu hình chính trên seed 0; độ ổn định qua seed còn cần được đo.
+
+Các mục E4 và mở rộng được đánh dấu theo mức ưu tiên trong proposal. Phần còn lại của tài liệu trình bày cách chạy và kết quả chi tiết E1/E4/E5.
+<!-- consolidated-results-end -->
+
+Các lệnh chạy từ thư mục gốc repo. Dùng MIND-small và cache MiniLM theo [README](../README.md). B6 cần GloVe 6B 300d. Các ví dụ dùng một GPU và ghi ra thư mục mới.
+
+## E1. So sánh theo protocol
+
+- **Clean GTS** dùng train 09–14/11 và test 15/11, với cạnh click trước 00:00 ngày test.
+- **Random** chia impression tỷ lệ 80/10/10 bằng cùng thuật toán của E1 B2. Khóa `--split-seed 0` giống nhau giữa mọi mô hình. Test huấn luyện trên random train + validation, giữ nhãn random test cho evaluator. Chênh lệch so với clean GTS bao gồm ảnh hưởng của tập impression khác.
+- **Static GTS** giữ phân vùng train/test của clean GTS. Khi huấn luyện, G1 và G5 dùng Ghist. Khi chấm, mỗi mô hình chấm hai lần với cùng trọng số. Lần static đưa click 09–15/11 vào R1/R4, kể cả nhãn test, trên cùng tập node của clean GTS. Lượt clean nằm trong `paired_clean/`. Dùng hai thư mục này để đo mức tăng do cạnh click tương lai.
+- **B6 làm đối chứng nội dung**. Với cùng trọng số và candidate, static GTS dùng đúng scores của clean GTS vì B6 chỉ đọc title và History. Dùng `--reuse-clean-run` với output B6 clean để đối chiếu hash của dự đoán và dữ liệu rồi chấm lại. `--protocol gts_static` cũng có thể chạy B6 từ đầu với cùng thiết lập.
+
+```powershell
+python -m scripts.run_neural_baselines --model B6_nrms_glove --protocol gts_static --split test --seed 0 --reuse-clean-run results/e3_thg/thg-seed-0-output/outputs/thg/B6-test-s0-e5 --output-dir outputs/e1/B6-static-s0
+python -m scripts.run_neural_baselines --model B6_nrms_glove --protocol random --split test --seed 0 --split-seed 0 --epochs 5 --glove data/cache/glove.6B.300d.txt --device cuda --output-dir outputs/e1/B6-random-s0
+python -m scripts.run_thg_rec --graph G1 --protocol random --split test --seed 0 --split-seed 0 --epochs 6 --embedding-cache data/cache/minilm --device cuda --output-dir outputs/e1/G1-random-s0
+python -m scripts.run_thg_rec --graph G1 --protocol gts_static --split test --seed 0 --epochs 6 --embedding-cache data/cache/minilm --device cuda --output-dir outputs/e1/G1-static-s0
+```
+
+Với THG-Rec đầy đủ, thay G1 bằng G5, đặt 9 epoch theo cấu hình đã chọn trên validation và đổi thư mục output. Trước khi báo cáo, xem `metrics/manifest.json` để xác nhận protocol, seed, số impression và nguồn click.
+
+### Kiểm tra trên MIND-small test
+
+Đối chứng B6 tái sử dụng cùng dự đoán seed 0 trên 73.152 impression. AUC giữ ở 0,66332 và nDCG@10 ở 0,41278. [Bảng đối chứng](../results/e1/b6_static_control.csv)
+
+B6 random chạy đủ 5 epoch với cùng seed, cấu hình và GloVe của B6 clean. Trên 23.013 impression random, B6 đạt AUC 0,73905 và nDCG@10 0,48560. Trên 7.401 impression chung với clean, nDCG@10 tăng +0,07384 với khoảng tin cậy 95% [0,06754, 0,08014]. [Bảng B6 random](../results/e1/b6_random.csv) · [Bảng đối chiếu cùng impression](../results/e1/b6_random_overlap.csv)
+
+Pilot G1 dùng seed 0, một epoch, 64 chiều, 4 attention head và batch size 1.024. Trên cùng 73.152 impression, đổi từ score graph clean sang static làm AUC tăng 0,00861 và nDCG@10 tăng 0,00601. Khoảng tin cậy 95% ghép cặp theo cụm user cho mức tăng nDCG@10 là [0,00524, 0,00678]. [Bảng G1 pilot](../results/e1/g1_static_pilot.csv)
+
+G5 dùng cùng thiết lập pilot. Chuyển từ clean sang static làm AUC tăng từ 0,57679 lên 0,59333 và nDCG@10 từ 0,34770 lên 0,35798. Mức tăng nDCG@10 là +0,01028, khoảng tin cậy 95% [0,00924, 0,01133]. [Bảng G5 pilot](../results/e1/g5_static_pilot.csv)
+
+G1 random với cùng cấu hình pilot đạt AUC 0,66245 và nDCG@10 0,41137 trên 23.013 impression. Chênh lệch nDCG@10 so với GTS clean là +0,05470 trên hai tập test khác nhau. [Bảng G1 random](../results/e1/g1_random_pilot.csv)
+
+Trên 7.401 impression có mặt trong cả hai tập test, nDCG@10 của G1 random cao hơn +0,06557, khoảng tin cậy 95% [0,05992, 0,07123]. So sánh này cố định impression khi chấm. Hai mô hình vẫn được huấn luyện trên hai phân vùng khác nhau về thời gian và kích thước. [Bảng đối chiếu cùng impression](../results/e1/g1_random_overlap_pilot.csv)
+
+G5 random đạt nDCG@10 0,39111 trên 23.013 impression. Trên 7.401 impression chung, G5 random cao hơn clean +0,05952, khoảng tin cậy 95% [0,05415, 0,06489]. [Bảng G5 random](../results/e1/g5_random_pilot.csv) · [Bảng đối chiếu cùng impression](../results/e1/g5_random_overlap_pilot.csv)
+
+Audit R1 cho thấy clean GTS có cạnh trực tiếp cho 199/111.383 lượt click test (0,18%). Static GTS có cạnh cho cả 111.383 lượt click và 23.862/2.629.615 ứng viên không click (0,91%). Bảng này đo mức độ lộ nhãn ở đầu vào đồ thị. Bảng G1 pilot ở trên đo ảnh hưởng đến xếp hạng. [Bảng audit R1](../results/e1/static_r1_exposure.csv)
+
+```powershell
+python -m scripts.audit_e1_r1 --output outputs/e1/static-r1-audit.csv
+```
+
+## E4. Bỏ từng nhóm quan hệ
+
+Dùng cùng cache MiniLM, backbone, seed, số epoch và batch size của G5 tham chiếu. Đối chiếu `model_config.text.cache_files` trong provenance. Nếu tạo lại cache và hash thay đổi, chạy G5 tham chiếu bằng cùng cache với các lượt ablation. `G5_without_R1` bỏ cạnh R1 và đường truyền qua node user. `G5_without_R3` bỏ cả hai loại cạnh phân loại cùng các node category/subcategory. `G5_without_R4` bỏ hai hướng co-click. Các cấu hình đều giữ R2/R5 và đặc trưng thực thể của G5.
+
+```powershell
+foreach ($seed in 0..2) {
+    foreach ($graph in 'G5_without_R1','G5_without_R3','G5_without_R4') {
+        python -m scripts.run_thg_rec --graph $graph --split test --seed $seed --epochs 9 --batch-size 64 --embedding-cache data/cache/minilm --device cuda --output-dir "outputs/e4/$graph-s$seed"
+        if ($LASTEXITCODE -ne 0) { throw "Failed to run $graph with seed $seed" }
+    }
+}
+$ablations = Get-ChildItem outputs/e4 -Directory | Select-Object -ExpandProperty FullName
+$references = foreach ($seed in 0..2) {
+    "results/e3_thg/thg-seed-$seed-output/outputs/thg/G5-plm-test-s$seed"
+}
+python -m scripts.summarize_thg @references @ablations --output-dir outputs/e4-summary
+```
+
+### Pilot E4 trên MIND-small
+
+Cache MiniLM được tái tạo trên máy với revision và quy tắc xử lý của E3. Mọi lượt pilot dùng chung hai file cache có hash giống nhau.
+
+Cả bốn cấu hình chạy các seed 0–2 với một epoch, 64 chiều, 4 attention head, batch size 1.024 và cùng cache MiniLM. G5 tham chiếu được huấn luyện theo đúng cấu hình pilot. Mỗi lượt chấm trên cùng 73.152 impression.
+
+| Đồ thị | AUC trung bình | nDCG@10 trung bình | Δ nDCG@10 so với G5 | Số seed cải thiện nDCG@10 |
+| --- | ---: | ---: | ---: | ---: |
+| G5 | 0,58529 | 0,34966 | 0,00000 | — |
+| G5 bỏ R1 | 0,60097 | 0,36435 | +0,01469 | 3/3 |
+| G5 bỏ R3 | 0,59643 | 0,35511 | +0,00546 | 2/3 |
+| G5 bỏ R4 | 0,59555 | 0,35893 | +0,00927 | 3/3 |
+
+Bỏ R1 cho mức tăng trung bình lớn nhất đối với cả AUC và nDCG@10. Kết quả mô tả ba seed của cấu hình pilot. Cấu hình chính 9 epoch, 256 chiều và batch size 64 cần lượt chạy riêng để kiểm tra khả năng lặp lại. [Bảng E4 tổng hợp](../results/e4/pilot/summary.csv) · [Kết quả từng seed](../results/e4/pilot/by_seed.csv)
+
+## E5. Kết quả thực tế từ năm seed
+
+Chạy lại bảng phân tích từ output E2/E3 đã tải xuống.
+
+```powershell
+python -m scripts.summarize_e5 --runs-dir results/e3_thg --output results/e5/cohort_deltas.csv
+```
+
+Mỗi dòng là chênh lệch metric của G5 so với G0 cập nhật History, G3 hoặc B6. Điểm của mỗi impression được lấy trung bình qua năm seed. Khoảng tin cậy 95% ghép cặp theo impression và tính sai số theo cụm user. Khoảng tin cậy có điều kiện trên năm seed đã chạy và chưa hiệu chỉnh cho nhiều phép so sánh nhóm.
+
+Nhóm category gồm các impression có ít nhất một tin được click thuộc category đó. Một impression có thể xuất hiện ở nhiều nhóm. Metric được tính trên toàn bộ danh sách ứng viên của impression.
+
+| Nhóm | Số impression | Δ nDCG@10 G5 − G0 cập nhật | Khoảng tin cậy 95% |
+| --- | ---: | ---: | ---: |
+| Entertainment | 2.714 | +0,0905 | [0,0828, 0,0983] |
+| Sports | 22.614 | +0,0901 | [0,0871, 0,0930] |
+| Finance | 3.789 | +0,0245 | [0,0187, 0,0304] |
+| Lifestyle | 17.122 | +0,0223 | [0,0195, 0,0252] |
+| News | 21.816 | +0,0085 | [0,0060, 0,0110] |
+| History ngắn | 17.974 | +0,0131 | [0,0098, 0,0164] |
+| History dài | 17.930 | +0,0313 | [0,0282, 0,0344] |
+
+So với G3, G5 tăng nDCG@10 ở nhóm History dài (+0,0089, khoảng tin cậy [0,0064, 0,0114]) và giảm ở nhóm History ngắn (−0,0061, khoảng tin cậy [−0,0086, −0,0037]). Hai nhóm có hiệu ứng khác hướng dù chênh lệch nDCG@10 toàn tập giữa G5 và G3 nhỏ.
+
+Bảng đầy đủ gồm 252 dòng cho AUC, MRR, nDCG@5 và nDCG@10. [CSV kết quả E5](../results/e5/cohort_deltas.csv)
+

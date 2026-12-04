@@ -7,8 +7,8 @@ Proposal 3.4 and 6.2. One node set, two edge sets:
   the graph the model trains on.
 * ``score``: Ghist plus clicks of impressions strictly before the cutoff (R1 and R4).
 
-Evaluation rows contribute their user, static History and candidate IDs. Candidates join
-the graph through content edges only. Evaluation labels are never read in this module.
+Under clean GTS, evaluation rows contribute their user, static History and candidate IDs.
+The separate static E1 API deliberately adds evaluation clicks to the score edge set.
 """
 
 from collections import Counter, defaultdict
@@ -44,6 +44,12 @@ GRAPH_CONFIGS: dict[str, tuple[str, ...]] = {
     "G3": ("R2", "R5"),
     "G5": RELATIONS,
 }
+
+E3_GRAPHS = tuple(GRAPH_CONFIGS)
+GRAPH_CONFIGS.update({
+    f"G5_without_{removed}": tuple(relation for relation in RELATIONS if relation != removed)
+    for removed in ("R1", "R3", "R4")
+})
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,7 +150,7 @@ def read_entity_embeddings(paths: Iterable[str | Path], wanted: Iterable[str]) -
 
 @dataclass(frozen=True)
 class GraphSnapshots:
-    cutoff: datetime
+    cutoff: datetime | None
     nodes: dict[str, tuple[str, ...]]
     indices: dict[str, dict[str, int]]
     train: dict[EdgeType, np.ndarray]  # int64 (2, E): source row 0, destination row 1
@@ -191,18 +197,46 @@ def build_snapshots(source_rows: Sequence, eval_rows: Sequence, content: dict[st
                     cutoff: datetime, r4_top_k: int = 10,
                     min_entity_confidence: float = 0.0) -> GraphSnapshots:
     """Build Ghist (train) and Ghist + pre-cutoff clicks (score) over one node set."""
-    if r4_top_k < 1:
-        raise ValueError("r4_top_k must be positive")
-    if not 0 <= min_entity_confidence <= 1:
-        raise ValueError("min_entity_confidence must be in [0, 1]")
-    if not source_rows or not eval_rows:
-        raise ValueError("graph needs nonempty source and evaluation rows")
+    _check_temporal_boundary(source_rows, eval_rows, cutoff)
+    return _build_snapshots(source_rows, eval_rows, content, cutoff=cutoff, click_rows=source_rows,
+                            r4_top_k=r4_top_k, min_entity_confidence=min_entity_confidence)
+
+
+def build_e1_snapshots(source_rows, eval_rows, content, *, protocol, cutoff, all_rows,
+                       r4_top_k=10, min_entity_confidence=0.0):
+    """Use the random fit partition or deliberately leak clicks into the static score graph."""
+    if {row.key for row in source_rows} & {row.key for row in eval_rows}:
+        raise ValueError("E1 training and evaluation impressions must be disjoint")
+    if protocol == "random" and cutoff is None:
+        click_rows = source_rows
+    elif protocol == "gts_static" and cutoff is not None:
+        _check_temporal_boundary(source_rows, eval_rows, cutoff)
+        if not {row.key for row in eval_rows} <= {row.key for row in all_rows}:
+            raise ValueError("static E1 requires the full evaluation split as a scoring graph source")
+        click_rows = all_rows
+    else:
+        raise ValueError("invalid E1 scoring graph protocol/cutoff")
+    return _build_snapshots(source_rows, eval_rows, content, cutoff=cutoff, click_rows=click_rows,
+                            r4_top_k=r4_top_k, min_entity_confidence=min_entity_confidence)
+
+
+def _check_temporal_boundary(source_rows, eval_rows, cutoff):
     for row in source_rows:
         if row.timestamp >= cutoff:
             raise ValueError(f"{row.source}/{row.impression_id}: source row is not before cutoff {cutoff}")
     for row in eval_rows:
         if row.timestamp < cutoff:
             raise ValueError(f"{row.source}/{row.impression_id}: evaluation row precedes cutoff {cutoff}")
+
+
+def _build_snapshots(source_rows, eval_rows, content, *, cutoff, click_rows, r4_top_k,
+                     min_entity_confidence):
+    if r4_top_k < 1:
+        raise ValueError("r4_top_k must be positive")
+    if not 0 <= min_entity_confidence <= 1:
+        raise ValueError("min_entity_confidence must be in [0, 1]")
+    if not source_rows or not eval_rows:
+        raise ValueError("graph needs nonempty source and evaluation rows")
 
     # Static History: the earliest row of each user, as in E0 and B5.
     earliest = {}
@@ -269,14 +303,20 @@ def build_snapshots(source_rows: Sequence, eval_rows: Sequence, content: dict[st
     hist_users = [u for u, history in enumerate(user_history) for _ in history]
     hist_news = [n for history in user_history for n in history]
 
-    # Clicks of source impressions (all strictly before the cutoff, checked above).
     click_users, click_news = [], []
-    events: dict[int, list[tuple[tuple, list[int]]]] = defaultdict(list)
-    for row in source_rows:
-        positives = [news_index[n] for n, label in zip(row.candidate_ids, row.labels) if label == 1]
-        user = user_index[row.user_id]
-        click_users.extend([user] * len(positives))
-        click_news.extend(positives)
+    skipped_clicks = 0
+    events: dict[int, list[tuple[tuple, list[int | None]]]] = defaultdict(list)
+    for row in click_rows:
+        # The static experiment projects future clicks onto the same node set as clean GTS.
+        positives = [news_index.get(n) for n, label in zip(row.candidate_ids, row.labels) if label == 1]
+        user = user_index.get(row.user_id)
+        if user is None:
+            skipped_clicks += len(positives)
+            continue
+        known = [news_id for news_id in positives if news_id is not None]
+        skipped_clicks += len(positives) - len(known)
+        click_users.extend([user] * len(known))
+        click_news.extend(known)
         if positives:
             events[user].append(((row.timestamp, row.source, row.impression_id), positives))
 
@@ -313,6 +353,11 @@ def build_snapshots(source_rows: Sequence, eval_rows: Sequence, content: dict[st
         raise AssertionError("snapshot edge types differ from RELATION_EDGE_TYPES")
     diagnostics = {"r4_multi_click_breaks": breaks, "source_impressions": len(source_rows),
                    "eval_impressions": len(eval_rows), "source_clicks": len(click_news)}
+    if click_rows is not source_rows:
+        evaluation_keys = {row.key for row in eval_rows}
+        diagnostics.update(scoring_click_impressions=len(click_rows),
+                           scoring_eval_impressions=sum(row.key in evaluation_keys for row in click_rows),
+                           scoring_clicks_outside_node_set=skipped_clicks)
     return GraphSnapshots(cutoff, nodes, indices, train, score, user_history, diagnostics)
 
 
@@ -336,7 +381,7 @@ def summarize_snapshots(snapshots: GraphSnapshots, eval_rows: Sequence, graph: s
     """Node/edge counts and evaluation coverage of one graph configuration (label-free)."""
     types = active_node_types(graph)
     counts = {node_type: len(snapshots.nodes[node_type]) for node_type in types}
-    result = {"graph": graph, "relations": list(GRAPH_CONFIGS[graph]), "cutoff": snapshots.cutoff.isoformat(),
+    result = {"graph": graph, "relations": list(GRAPH_CONFIGS[graph]), "cutoff": snapshots.cutoff.isoformat() if snapshots.cutoff else None,
               "nodes": counts}
     for phase, edges in (("train", snapshots.train), ("score", snapshots.score)):
         selected = select_edges(edges, graph)

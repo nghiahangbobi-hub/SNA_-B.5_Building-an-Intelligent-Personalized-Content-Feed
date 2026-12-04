@@ -1,0 +1,40 @@
+[
+  {
+    "graph": "G1",
+    "seed": 0,
+    "epochs": 6,
+    "dimension": 256,
+    "batch_size": 64,
+    "protocols": [
+      "gts_static",
+      "random"
+    ],
+    "kernel": "nhocmecode/sna-e1-main-g1-seed-0-20261203",
+    "url": "https://www.kaggle.com/code/nhocmecode/sna-e1-main-g1-seed-0-20261203",
+    "submitted_date": "2026-12-03",
+    "status": "COMPLETE",
+    "script_sha256": "d8821bbe733691b4345c88ade05ff9d0c68213033a5fb35b380806481df9c0ef",
+    "download_verified": true,
+    "completed_date": "2026-12-04",
+    "result_directory": "results/e1/main/G1"
+  },
+  {
+    "graph": "G5",
+    "seed": 0,
+    "epochs": 9,
+    "dimension": 256,
+    "batch_size": 64,
+    "protocols": [
+      "gts_static",
+      "random"
+    ],
+    "kernel": "nhocmecode/sna-e1-main-g5-seed-0-20261203",
+    "url": "https://www.kaggle.com/code/nhocmecode/sna-e1-main-g5-seed-0-20261203",
+    "submitted_date": "2026-12-03",
+    "status": "COMPLETE",
+    "script_sha256": "fa50b3b32697380f9f60feae11f8983718af44b221261823020a391dd0cb6fe5",
+    "download_verified": true,
+    "result_directory": "results/e1/main/G5",
+    "completed_date": "2026-12-04"
+  }
+]

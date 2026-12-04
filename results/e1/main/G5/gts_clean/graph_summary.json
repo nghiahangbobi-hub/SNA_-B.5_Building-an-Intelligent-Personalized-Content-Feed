@@ -1,0 +1,79 @@
+{
+  "graph": "G5",
+  "relations": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "cutoff": "2019-11-15T00:00:00",
+  "nodes": {
+    "user": 94057,
+    "news": 65238,
+    "entity": 32472,
+    "subcategory": 291,
+    "category": 18
+  },
+  "train": {
+    "edges": {
+      "user__clicked__news": 2012565,
+      "news__clicked_by__user": 2012565,
+      "news__mentions__entity": 155581,
+      "entity__mentioned_in__news": 155581,
+      "news__in__subcategory": 65238,
+      "subcategory__contains__news": 65238,
+      "subcategory__sub_of__category": 291,
+      "category__parent_of__subcategory": 291,
+      "news__co_click_next__news": 200185,
+      "news__co_click_prev__news": 200185,
+      "entity__co_occurs__entity": 277110
+    },
+    "isolated_nodes": {
+      "user": 2122,
+      "news": 0,
+      "entity": 0,
+      "subcategory": 0,
+      "category": 0
+    },
+    "eval_users_with_edges": 48593,
+    "eval_candidates_with_edges": 5369
+  },
+  "score": {
+    "edges": {
+      "user__clicked__news": 2246001,
+      "news__clicked_by__user": 2246001,
+      "news__mentions__entity": 155581,
+      "entity__mentioned_in__news": 155581,
+      "news__in__subcategory": 65238,
+      "subcategory__contains__news": 65238,
+      "subcategory__sub_of__category": 291,
+      "category__parent_of__subcategory": 291,
+      "news__co_click_next__news": 215289,
+      "news__co_click_prev__news": 215289,
+      "entity__co_occurs__entity": 277110
+    },
+    "isolated_nodes": {
+      "user": 1230,
+      "news": 0,
+      "entity": 0,
+      "subcategory": 0,
+      "category": 0
+    },
+    "eval_users_with_edges": 48770,
+    "eval_candidates_with_edges": 5369
+  },
+  "coverage": {
+    "eval_users": 50000,
+    "eval_user_node_rate": 1.0,
+    "eval_candidates": 5369,
+    "eval_candidate_node_rate": 1.0,
+    "eval_users_with_history": 48593
+  },
+  "diagnostics": {
+    "r4_multi_click_breaks": 43077,
+    "source_impressions": 156965,
+    "eval_impressions": 73152,
+    "source_clicks": 236344
+  }
+}

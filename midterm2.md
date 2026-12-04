@@ -457,7 +457,7 @@ Global temporal split như mục 4.2: chọn tham số trên 14/11, huấn luy�
 Hai điểm còn phải sửa:
 
 - Điểm hòa đang xếp theo thứ tự ứng viên gốc của MIND, vốn mang một chút tín hiệu (khi History rỗng, B3/B4 cho mọi tin cùng điểm nhưng vẫn hơn B1 0,006 nDCG@10). Sẽ đổi sang phá hòa ngẫu nhiên theo seed.
-- Kiểm định thống kê (paired test + Holm, bootstrap CI) chưa cài đặt.
+- Đã có paired t-test + Holm cho E2/E3 và CI theo cụm user cho E5. Bootstrap CI chưa có artifact.
 
 B2–B4 là tất định nên với chúng chỉ cần bootstrap CI, không cần nhiều seed.
 
@@ -526,18 +526,24 @@ B1–B9 như bảng ở mục 5. Xem kết quả B1–B8 ở mục 8.2 và 8.5, 
 
 ### A.4 Trạng thái thực nghiệm và việc tiếp theo
 
-| Hạng mục | Mức | Trạng thái | Việc tiếp theo |
-|---|---|---|---|
-| E0: EDA, R1–R5, 3 đồ thị Ghist, SNA | Bắt buộc | Xong | Thêm History của user chỉ có ở test (88%, cũng trước 09/11) vào đồ thị test để node user không bị cô lập; SNA riêng cho G1–G4 |
-| Bộ đánh giá, E5 (hạ tầng) | Bắt buộc | Xong | Phá hòa ngẫu nhiên; nhóm tin ở mức ứng viên; nhóm theo category của tin được click |
-| B1–B4 | Bắt buộc | Xong (seed 0) | Bootstrap CI |
-| B5 LightGCN, B6 NRMS | Bắt buộc | Xong (seed 0) | Validation và test ở mục 8.5. |
-| THG-Rec bản cơ bản, E3 | Bắt buộc | Chưa có kết quả | Bản tối giản trước (tính z_G một lần mỗi snapshot), sau đó E3 với G0–G3, G5 (hạn 10/11) |
-| E1 leakage | Bắt buộc | 1/4 mô hình (B2) | Chạy cho B6, G1, THG-Rec |
-| E2 (5 seed, p-value) | Bắt buộc | Chưa | Cài paired test + Holm |
-| B7 NRMS-PLM, B8 Late Fusion | Nên có | Xong (seed 0) | E4 và snapshot ngày vẫn theo kế hoạch. |
+Cập nhật ngày 04/12/2026 từ các artifact đang lưu. [Bảng tổng hợp và nguồn số liệu](docs/follow-up-experiments.md)
 
-*Bảng A.6. Trạng thái so với Bảng A.1 (mức ưu tiên) và A.1 Timeline.*
+| Hạng mục | Mức | Trạng thái | Kết quả còn cần bổ sung |
+|---|---|---|---|
+| E0, quan hệ và SNA | Bắt buộc | Có EDA và SNA ba snapshot tổng hợp | SNA theo từng cấu hình mô hình G1/G2/G3/G5 |
+| Bộ đánh giá | Bắt buộc | Có metric chung, manifest và kiểm tra alignment | Giữ policy phá hòa trong mô tả protocol |
+| B1–B4 | Bắt buộc | B1 đủ 5 seed; B2–B4 có seed 0 | Ghi tính tất định của B2–B4 |
+| B5 LightGCN | Bắt buộc | Đủ 5 seed ở 50 epoch, chọn trên validation | Đã có artifact và kiểm định ghép cặp G5–B5 |
+| B6 NRMS-GloVe | Bắt buộc | Có test 5 epoch qua 5 seed | Đã đưa vào bảng E2 |
+| THG-Rec và E3 | Bắt buộc | Có G0/G1/G2/G3/G5 qua 5 seed | Đã tổng hợp mean ± std và kiểm định Holm |
+| E1 leakage | Bắt buộc | B2/B6/G1/G5 có ba protocol test; G1/G5 cấu hình chính đã xong seed 0 | Thêm seed để đo độ ổn định; validation nếu cần bảng đủ hai split |
+| E2 so sánh chính | Bắt buộc | B1/B5/B6/G5 đủ 5 seed; có kiểm định với B5/B6 | Ghi rõ baseline tất định và giới hạn B7 một epoch |
+| E5 theo nhóm | Bắt buộc | Có 5 seed, category tin được click, CI theo user và Recall@10 cold/warm | Hiệu chỉnh so sánh nhóm khi kết luận kiểm định |
+| B7/B8 | Nên có | Có seed 0 | B7 thêm seed; B8 ghi là tất định |
+| E4 ablation | Nên có | Bỏ R1/R3/R4 qua 3 seed ở cấu hình pilot | Cấu hình chính, bỏ R2+R5, các ablation user/fusion/encoder/loss |
+| E6/E7, G4/R6, B9, HGT | Có thì tốt | Chưa có bảng kết quả | Thực hiện khi mở rộng phạm vi thực nghiệm |
+
+*Bảng A.6. Trạng thái đối chiếu proposal. Các mục 8.2–8.5 giữ số liệu lịch sử của những lượt chạy trước, bảng tổng hợp liên kết ở trên chứa kết quả cập nhật.*
 
 ---
 

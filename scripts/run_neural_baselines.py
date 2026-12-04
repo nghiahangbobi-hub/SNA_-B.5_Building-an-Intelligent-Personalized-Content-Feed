@@ -1,4 +1,4 @@
-"""Train and score B5 through B8 on the existing clean GTS benchmark."""
+"""Train and score neural baselines on GTS; run the B6 controls for E1."""
 
 import argparse
 import csv
@@ -10,6 +10,7 @@ import subprocess
 import torch
 
 from scripts.evaluate_predictions import evaluate_external
+from scripts.neural_e1 import E1_PROTOCOLS, e1_config, evaluate_neural_e1, experiment_rows, replay_static_b6
 from scripts.run_baselines import fingerprint
 from src.baselines.b2_popularity import ClickIndex
 from src.baselines.b4_semantic_plm import EmbeddingStore, load_content_config
@@ -17,26 +18,28 @@ from src.baselines.b5_lightgcn import fit_lightgcn
 from src.baselines.b6_nrms_glove import fit_nrms, glove_inputs
 from src.baselines.b7_nrms_plm import fit_nrms_plm
 from src.baselines.b8_late_fusion import late_fusion
-from src.data_loader.mind_reader import read_behaviors, read_news
-from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
+from src.data_loader.mind_reader import read_news
 
 
 MODELS = ("B5_lightgcn", "B6_nrms_glove", "B7_nrms_plm", "B8_late_fusion")
 
 
 def run(args):
+    if args.reuse_clean_run:
+        return replay_static_b6(args)
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
-    partitions = global_temporal_split(
-        read_behaviors(args.train_behaviors, source="MINDsmall_train"),
-        read_behaviors(args.dev_behaviors, source="MINDsmall_dev"),
-    )
+    data = experiment_rows(args)
+    source, rows, cutoff = data.source, data.evaluation, data.cutoff
     validation = args.split == "validation"
-    source = partitions.train if validation else partitions.final_train()
-    cutoff = VALIDATION_START if validation else TEST_START
-    rows = getattr(partitions, args.split)
     config = {"torch": str(torch.__version__), "device": str(device)}
-    training_data = f"MIND impressions before {cutoff.isoformat()} ({'train' if validation else 'train + validation'})"
+    if args.protocol == "gts_clean":
+        training_data = f"MIND impressions before {cutoff.isoformat()} ({'train' if validation else 'train + validation'})"
+    else:
+        training_data = data.describe_training()
+        config["e1"] = e1_config(args, data, static_graph=False)
+        if args.protocol == "gts_static":
+            config["e1"]["scoring"] = "B6 has no graph; same model and inputs as clean GTS."
     training = {
         "seed": args.seed, "device": device, "epochs": args.epochs,
     }
@@ -115,6 +118,9 @@ def run(args):
     }
     provenance = output / "model_provenance.json"
     provenance.write_text(json.dumps(declaration, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    if args.protocol != "gts_clean":
+        return evaluate_neural_e1(args, data, predictions_path=predictions_path, output=output,
+                                  provenance_path=provenance, model=args.model)
     return evaluate_external(
         predictions_path=predictions_path, model=args.model, seed=args.seed,
         provenance_path=provenance, split=args.split, output_dir=output / "metrics",
@@ -128,6 +134,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--split", choices=("validation", "test"), required=True)
+    parser.add_argument("--protocol", choices=E1_PROTOCOLS, default="gts_clean")
+    parser.add_argument("--split-seed", type=int, default=0, help="E1 random partition seed")
+    parser.add_argument("--reuse-clean-run", type=Path,
+                        help="For static E1 B6, score an audited clean output without refitting")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--train-behaviors", type=Path, default=Path("data/raw/train/behaviors.tsv"))
     parser.add_argument("--dev-behaviors", type=Path, default=Path("data/raw/dev/behaviors.tsv"))
@@ -143,9 +153,15 @@ def main():
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--learning-rate", type=float)
     args = parser.parse_args()
+    if args.protocol != "gts_clean" and args.model != "B6_nrms_glove":
+        parser.error("E1 neural baseline protocols require --model B6_nrms_glove")
+    if args.split_seed < 0:
+        parser.error("--split-seed must be nonnegative")
     if args.output_dir.exists():
         parser.error("--output-dir must be new")
-    if args.model == "B6_nrms_glove" and (args.glove is None or not args.glove.is_file()):
+    if args.reuse_clean_run and args.protocol != "gts_static":
+        parser.error("--reuse-clean-run requires --protocol gts_static")
+    if args.model == "B6_nrms_glove" and not args.reuse_clean_run and (args.glove is None or not args.glove.is_file()):
         parser.error("B6 requires --glove pointing to a 300d GloVe text file")
     if args.model in ("B7_nrms_plm", "B8_late_fusion") and (
         args.embedding_cache is None or not args.embedding_cache.is_dir()

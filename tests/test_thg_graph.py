@@ -9,7 +9,7 @@ import pytest
 
 from src.data_loader.mind_reader import Behavior
 from src.graphs.mind_graph import (
-    GRAPH_CONFIGS, NewsContent, active_node_types, build_snapshots, parse_entity_field,
+    GRAPH_CONFIGS, NewsContent, active_node_types, build_e1_snapshots, build_snapshots, parse_entity_field,
     read_entity_embeddings, read_news_content, select_edges, summarize_snapshots,
 )
 
@@ -59,6 +59,32 @@ def pairs(snapshot_edges, edge_type, snapshots):
 @pytest.fixture
 def snapshots():
     return build_snapshots(SOURCE, EVAL, CONTENT, cutoff=CUTOFF)
+
+
+
+def test_e1_static_changes_only_score_edges_and_projects_unknown_nodes(snapshots):
+    unknown = behavior("7", "U-future", 15, "N1", "N4-1 N6-0", source="dev")
+    static = build_e1_snapshots(SOURCE, EVAL, CONTENT, protocol="gts_static", cutoff=CUTOFF,
+                                all_rows=[*SOURCE, *EVAL, unknown])
+    assert static.nodes == snapshots.nodes and static.user_history == snapshots.user_history
+    for relation in snapshots.train:
+        np.testing.assert_array_equal(static.train[relation], snapshots.train[relation])
+    clicked = ("user", "clicked", "news")
+    assert pairs(static.score, clicked, static) - pairs(snapshots.score, clicked, snapshots) == {
+        ("U3", "N6"), ("U1", "N4"),
+    }
+    assert static.diagnostics["scoring_eval_impressions"] == 2
+    assert static.diagnostics["scoring_clicks_outside_node_set"] == 1
+
+
+def test_e1_random_admits_future_fit_rows_but_excludes_eval_clicks():
+    random_graph = build_e1_snapshots([SOURCE[0], EVAL[1]], [SOURCE[1]], CONTENT, protocol="random",
+                                     cutoff=None, all_rows=None)
+    clicked = ("user", "clicked", "news")
+    assert ("U1", "N4") in pairs(random_graph.score, clicked, random_graph)
+    assert ("U1", "N5") not in pairs(random_graph.score, clicked, random_graph)
+    with pytest.raises(ValueError, match="disjoint"):
+        build_e1_snapshots(SOURCE, [SOURCE[0]], CONTENT, protocol="random", cutoff=None, all_rows=None)
 
 
 def test_training_graph_has_history_only_and_score_graph_adds_pre_cutoff_clicks(snapshots):

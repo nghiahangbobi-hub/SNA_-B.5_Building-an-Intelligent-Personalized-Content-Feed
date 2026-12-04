@@ -3,7 +3,7 @@ results/sna_models/** -text whitespace=cr-at-eol
 results/reproducibility/** -text whitespace=cr-at-eol
 results/e1/main/** -text whitespace=cr-at-eol
 results/e4/main/** -text whitespace=cr-at-eol
-# Matplotlib emits significant separators and trailing spaces in SVG path data.
+# Preserve Matplotlib-generated SVG path formatting verbatim.
 results/sna_models/figures/*.svg -whitespace
 
 # Preserve the original SNA source fingerprint; keep new tools stable across platforms.

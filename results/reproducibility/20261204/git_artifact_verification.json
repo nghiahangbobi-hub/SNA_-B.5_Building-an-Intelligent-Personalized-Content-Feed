@@ -1,0 +1,30 @@
+{
+  "commit": "84dc209ab72b7e59c9cba51732ed82ce42dc2ceb",
+  "method": "Verify raw Git archive blobs, independent of working-tree newline conversion",
+  "successful_checks": 22,
+  "files": [
+    "results/sna_models/summary.csv",
+    "results/sna_models/degree_distribution.csv",
+    "results/sna_models/model_graphs.json",
+    "scripts/analyze_model_graphs.py",
+    "results/sna_models/figures/degree_ccdf.png",
+    "results/sna_models/figures/degree_ccdf.svg",
+    "results/sna_models/degree_distribution.csv",
+    "results/sna_models/summary.csv",
+    "scripts/plot_model_graphs.py",
+    "results/reproducibility/20261204/A2_split_statistics.csv",
+    "results/reproducibility/20261204/e0_archive_comparison.csv",
+    "results/reproducibility/20261204/e0_graph_manifest.csv",
+    "results/reproducibility/20261204/pytest.log",
+    "results/reproducibility/20261204/requirements-frozen.txt",
+    "scripts/summarize_e1_main.py",
+    "scripts/summarize_e4.py",
+    "results/e1/main/G1/gts_clean/metrics/overall.csv",
+    "results/e1/main/G1/gts_static/metrics/overall.csv",
+    "results/e1/main/G1/random/metrics/overall.csv",
+    "results/e1/main/G5/gts_clean/metrics/overall.csv",
+    "results/e1/main/G5/gts_static/metrics/overall.csv",
+    "results/e1/main/G5/random/metrics/overall.csv"
+  ],
+  "scope": "SNA artifacts and code, figure inputs/outputs/code, reproducibility artifacts, collector source, and versioned E1 metric artifacts. Compact E1 exports omit predictions and per-impression files."
+}

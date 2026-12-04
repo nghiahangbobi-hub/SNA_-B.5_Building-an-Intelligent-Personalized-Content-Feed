@@ -88,7 +88,8 @@
     "e0_archive_comparison.csv": "0c14188cf2b47844c27ca9c1cab7c7fae7d71f2648b152db543879262f7acb2a",
     "e0_graph_manifest.csv": "93d692448910c8e4d71eba6828802f8c6d217dafc3e8a17140f80ed25f282070",
     "pytest.log": "3210639490f641e1a0aa7846e036e52d256495ec3a3fa6f80e87259ad2a1a68d",
-    "requirements-frozen.txt": "808bd09f7ed8e491d815ab08d5d08eac38b377f03c82936b86c9671acb066b3e"
+    "requirements-frozen.txt": "808bd09f7ed8e491d815ab08d5d08eac38b377f03c82936b86c9671acb066b3e",
+    "git_artifact_verification.json": "33f5760088d5e0f22e1ba28d442bc5b4dfaa8ecad49334defabd462b14f44a0d"
   },
   "post_test_github_checkout": "7cd20bbaa10fa7e576a7d07643866aef1a5f6cad",
   "post_test_checkout_source_comparison": "git diff c01269f 7cd20bb -- src scripts tests configs requirements.txt: empty; clean GitHub checkout",
@@ -107,5 +108,10 @@
     "ablation_runs": 9,
     "matched_existing_summary_rows": 48,
     "checks": "pilot three-seed means, sample stds and paired seed deltas reproduce the stored tables within 1e-12 relative / 1e-14 absolute tolerance; raw artifact checksums and shared controls verified"
+  },
+  "git_artifact_byte_verification": {
+    "report": "git_artifact_verification.json",
+    "tested_commit": "84dc209ab72b7e59c9cba51732ed82ce42dc2ceb",
+    "successful_checks": 22
   }
 }

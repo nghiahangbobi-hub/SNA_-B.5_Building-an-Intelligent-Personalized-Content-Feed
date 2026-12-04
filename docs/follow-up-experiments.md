@@ -206,6 +206,14 @@ python -m scripts.summarize_thg @references @ablations --output-dir outputs/e4-s
 
 ### Pilot E4 trên MIND-small
 
+Có thể đối chiếu từng ablation với G5 cùng seed bằng công cụ dưới đây. Hai đường dẫn phải chứa output đầy đủ, gồm `per_impression/`, thay vì chỉ các file metric thu gọn trên GitHub.
+
+```powershell
+python -m scripts.summarize_e4 --references outputs/e1/G5-static-s0/paired_clean --ablations outputs/e4/G5_without_R1-s0 --output-dir outputs/e4-main-summary-s0
+```
+
+Để tổng hợp ba seed, truyền ba đường dẫn G5 sau `--references` và các lượt ablation sau `--ablations`. Công cụ kiểm tra seed, siêu tham số, PyTorch, hash dữ liệu, MiniLM và vector thực thể. Bảng `paired_user.csv` có CI theo user của từng seed; `summary.csv` lưu trung bình và độ lệch chuẩn mẫu qua seed. Một seed không có độ lệch chuẩn mẫu.
+
 Cache MiniLM được tái tạo trên máy với revision và quy tắc xử lý của E3. Mọi lượt pilot dùng chung hai file cache có hash giống nhau.
 
 Cả bốn cấu hình chạy các seed 0–2 với một epoch, 64 chiều, 4 attention head, batch size 1.024 và cùng cache MiniLM. G5 tham chiếu được huấn luyện theo đúng cấu hình pilot. Mỗi lượt chấm trên cùng 73.152 impression.

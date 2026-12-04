@@ -100,5 +100,12 @@
     ],
     "matched_existing_summary_rows": 40,
     "checks": "all shared CSV fields match the previously verified E1 summaries within 1e-13 relative / 1e-14 absolute tolerance"
+  },
+  "e4_collector_verification": {
+    "source_sha256": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+    "reference_runs": 3,
+    "ablation_runs": 9,
+    "matched_existing_summary_rows": 48,
+    "checks": "pilot three-seed means, sample stds and paired seed deltas reproduce the stored tables within 1e-12 relative / 1e-14 absolute tolerance; raw artifact checksums and shared controls verified"
   }
 }

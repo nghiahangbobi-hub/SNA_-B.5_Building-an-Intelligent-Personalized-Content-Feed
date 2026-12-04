@@ -18,7 +18,7 @@ Mã nguồn:
 | R1 | user – tin | History của mọi user; thêm click của impression trước mốc cắt khi chấm điểm |
 | R2 | tin – thực thể | Entity trong title và abstract (lọc theo `--min-entity-confidence`, mặc định 0) |
 | R3 | tin – subcategory – category | Từ metadata; subcategory có id `category::subcategory` như E0 |
-| R4 | tin – tin | Hai click liên tiếp của cùng user: History trước, rồi các impression có đúng một click theo thời gian. Impression có từ hai click trở lên là điểm ngắt. Giữ top-10 tin kế tiếp theo số lần |
+| R4 | tin – tin | Hai click liên tiếp của cùng user: History trước, rồi các impression có đúng một click theo thời gian; timestamp trùng được xếp theo chuỗi ID impression. Impression có từ hai click trở lên là điểm ngắt. Giữ top-10 tin kế tiếp theo số lần |
 | R5 | thực thể – thực thể | Hai entity cùng xuất hiện trong một tin |
 
 Mỗi quan hệ truyền tin theo cả hai chiều, mỗi chiều có ma trận trọng số riêng. R5 dùng chung một ma trận cho cả hai chiều.
@@ -52,7 +52,7 @@ G4 cần R6 (user–user), thuộc mức "có thì tốt", nên chưa cài.
 **Khác với đồ thị E0 (`results/e0_eda/`):** cần báo Nhiệm ba điểm.
 
 1. **User test có node.** Đồ thị thêm History của user chỉ xuất hiện ở ngày đánh giá, nên coverage user là 1.
-2. **R4 ngắt chuỗi.** Ở impression có nhiều click, R4 ngắt chuỗi tại đó. `scripts/run_e0_eda.py` đã được sửa cùng chính sách ngày 04/12/2026; bản ZIP E0 lịch sử được giữ nguyên. Lượt tái lập còn lệch bản ZIP 1–2 cạnh, xem [đối chiếu E0](follow-up-experiments.md#kiểm-tra-tái-lập-trên-môi-trường-mới).
+2. **R4 ngắt chuỗi.** Ở impression có nhiều click, R4 ngắt chuỗi tại đó. `scripts/run_e0_eda.py` đã được sửa cùng chính sách ngày 04/12/2026. Mặc định dùng cùng quy tắc timestamp/ID với THG-Rec; `--r4-tie-policy timestamp_group` tái tạo đúng mọi cạnh và trọng số của ba đồ thị trong ZIP E0 lịch sử. Xem [đối chiếu hai chế độ E0](follow-up-experiments.md#kiểm-tra-tái-lập-trên-môi-trường-mới).
 3. **Tập tin giới hạn theo pha.** Tin trong đồ thị giới hạn theo pha, không lấy toàn bộ `news.tsv`.
 
 ## Mô hình (d = 256)

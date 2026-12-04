@@ -1,0 +1,7 @@
+{
+  "r4_tie_policy": "impression_id",
+  "history_order": "static History first, retaining its sequence",
+  "click_order": "datetime then lexicographic impression_id",
+  "multi_positive_event": "break the consecutive-click chain",
+  "r4_top_k_per_source": 10
+}

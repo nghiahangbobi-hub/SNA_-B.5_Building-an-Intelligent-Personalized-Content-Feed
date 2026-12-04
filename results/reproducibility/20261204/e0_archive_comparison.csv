@@ -1,4 +1,4 @@
-graph,archived_edges,reproduced_edges,delta_edges
-Ghist,1422581,1422581,0
-Ghist_click_0913,1622271,1622272,1
-Ghist_click_0914,1672064,1672066,2
+graph,archived_edges,reproduced_edges,delta_edges,timestamp_group_edges,timestamp_group_delta
+Ghist,1422581,1422581,0,1422581,0
+Ghist_click_0913,1622271,1622272,1,1622271,0
+Ghist_click_0914,1672064,1672066,2,1672064,0

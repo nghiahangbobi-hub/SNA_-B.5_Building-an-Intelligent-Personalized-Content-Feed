@@ -1,0 +1,4 @@
+﻿Graph,Click label cutoff,Edge file,# edges
+Ghist,History only; train earliest histories,graphs/Ghist_edges.csv,1422581
+Ghist_click_0913,Train clicks dated 2019-11-09 through 2019-11-13,graphs/Ghist_click_0913_edges.csv,1622271
+Ghist_click_0914,Train clicks dated 2019-11-09 through 2019-11-14,graphs/Ghist_click_0914_edges.csv,1672064

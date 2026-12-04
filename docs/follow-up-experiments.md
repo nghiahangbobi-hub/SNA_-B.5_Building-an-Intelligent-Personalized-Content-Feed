@@ -32,13 +32,21 @@ python -m scripts.plot_model_graphs --output-dir outputs/sna-figures
 
 ### Kiểm tra tái lập trên môi trường mới
 
-Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **257 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
+Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **259 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
 
 Đã thêm quy tắc `.gitattributes` giữ nguyên byte các artifact SNA, E1 cấu hình chính, E4 cấu hình chính và kiểm tra tái lập. Việc này tránh Git đổi kiểu xuống dòng và làm lệch SHA-256 giữa Windows với Linux. Đã kiểm tra lại trực tiếp từ dữ liệu lưu trong Git: các hash bảng, biểu đồ, source của công cụ tổng hợp và metric E1 đều khớp. [Biên bản kiểm tra byte trong Git](../results/reproducibility/20261204/git_artifact_verification.json)
 
 Chạy lại E0 trên dữ liệu thật tái tạo đúng kích thước train/validation/test. Đã sửa E0 để impression có nhiều click ngắt chuỗi R4 do không biết thứ tự click, nhất quán với chính sách THG-Rec. Test hồi quy xác nhận không nối hai tin ở hai phía impression đó. Thay đổi này cần được đối chiếu với phần E0 của Nhiệm khi ghép báo cáo.
 
-Số cạnh Ghist khớp bản ZIP lịch sử (1.422.581). Hai snapshot 09–13/11 và 09–14/11 chạy lại có 1.622.272 và 1.672.066 cạnh, còn lệch +1 và +2 cạnh so với ZIP. Chưa xác định đầy đủ nguyên nhân phần chênh nhỏ còn lại từ provenance bản cũ; giữ nguyên ZIP lịch sử và lưu [bảng đối chiếu](../results/reproducibility/20261204/e0_archive_comparison.csv). Lượt E0 này bỏ qua SNA vì SNA của 8 scoring graph đã được tính riêng ở trên.
+Mặc định `--r4-tie-policy impression_id` xử lý timestamp trùng bằng thứ tự chuỗi ID impression, cùng quy tắc R4 của THG-Rec. Ghist có 1.422.581 cạnh. Hai snapshot 09–13/11 và 09–14/11 có 1.622.272 và 1.672.066 cạnh, cao hơn ZIP lịch sử 1 và 2 cạnh.
+
+Đã khoanh vùng khác biệt bằng 17 nhóm user/timestamp có nhiều impression. Chế độ `timestamp_group` gộp các impression đồng thời thành một event, ngắt chuỗi nếu event có nhiều positive. Chạy lại từ clone mới với chế độ này tái tạo **đúng mọi cạnh và trọng số của cả ba đồ thị trong ZIP, tổng cộng 4.716.916 cạnh**. Các CSV đồ thị của chế độ mặc định cũng khớp byte với lượt chạy mặc định trước khi thêm lựa chọn. Đây là phép tái tạo một quy tắc tương thích với output; provenance code gốc của ZIP chưa được lưu.
+
+```powershell
+python -m scripts.run_e0_eda --train-dir data/raw/train --dev-dir data/raw/dev --skip-sna --r4-tie-policy timestamp_group --output-dir outputs/e0-archive-reconstruction
+```
+
+Dùng script hiện tại trong repo cho lệnh này. Mỗi output có `graph_policy.json` ghi rõ quy tắc. [Bảng đối chiếu hai chế độ](../results/reproducibility/20261204/e0_archive_comparison.csv) · [Kiểm tra toàn bộ cạnh và trọng số](../results/reproducibility/20261204/e0_archive_reconstruction.json). Hai lượt E0 bỏ qua SNA vì SNA của 8 scoring graph đã được tính riêng ở trên.
 
 ### E2 và E3. Bảng so sánh test hiện có
 

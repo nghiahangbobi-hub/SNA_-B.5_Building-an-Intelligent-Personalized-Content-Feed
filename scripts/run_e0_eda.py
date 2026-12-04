@@ -34,6 +34,7 @@ TRAIN_URL = f"{BASE_URL}/MINDsmall_train.zip"
 DEV_URL = f"{BASE_URL}/MINDsmall_dev.zip"
 DATE_START = pd.Timestamp("2019-11-09")
 DATE_END = pd.Timestamp("2019-11-15")
+R4_TIE_POLICIES = ("impression_id", "timestamp_group")
 
 
 def parse_space_ids(value: object) -> List[str]:
@@ -323,7 +324,10 @@ def limit_top10_per_source(counts: Counter) -> List[dict]:
 
 
 def build_relations_and_graphs(beh_train: pd.DataFrame, beh_dev: pd.DataFrame,
-                               news: pd.DataFrame, out_dir: Path) -> Dict[str, int]:
+                               news: pd.DataFrame, out_dir: Path, *,
+                               r4_tie_policy: str = "impression_id") -> Dict[str, int]:
+    if r4_tie_policy not in R4_TIE_POLICIES:
+        raise ValueError(f"Unknown R4 tie policy: {r4_tie_policy}")
     rel_dir = out_dir / "relations"
     graph_dir = out_dir / "graphs"
     rel_dir.mkdir(parents=True, exist_ok=True)
@@ -421,23 +425,35 @@ def build_relations_and_graphs(beh_train: pd.DataFrame, beh_dev: pd.DataFrame,
         write_csv(rel_dir / f"R1_clicked_Ghist_click_{cutoff}.csv", common_cols, r1_rows)
         clicks_by_cutoff[cutoff] = {"pairs": r1_pairs}
 
-        # For R4, append a news click only when an impression has exactly one positive click.
+        # For R4, append a news click only when an event has exactly one positive click.
         # Multiple positives have no known order, so they break the consecutive-click chain.
         event_seq: Dict[str, List[Tuple[pd.Timestamp, str, Optional[str]]]] = defaultdict(list)
         for uid, seq in hist_sequences.items():
             for i, nid in enumerate(seq):
                 # Initial-history sequence order is known but exact historical timestamps are not.
                 event_seq[uid].append((pd.Timestamp("1900-01-01") + pd.Timedelta(seconds=i), f"hist_{i:08d}", nid))
-        ambiguous_multi_click_impressions = 0
+        ambiguous_events = 0
         subset = train_valid[train_valid["date"] <= date_end]
-        for row in subset.itertuples(index=False):
-            positives = [nid for nid, label in parse_impressions(getattr(row, "impressions")) if label == 1]
+        click_events = [
+            (str(row.user_id), row.datetime, str(row.impression_id),
+             [nid for nid, label in parse_impressions(row.impressions) if label == 1])
+            for row in subset.itertuples(index=False)
+        ]
+        if r4_tie_policy == "timestamp_group":
+            # Reconstruct archived E0 R4 by treating simultaneous impressions as one event.
+            # The matching output is evidence of a compatible policy, not recovered source provenance.
+            simultaneous: Dict[Tuple[str, pd.Timestamp], List[str]] = defaultdict(list)
+            for uid, stamp, _, positives in click_events:
+                simultaneous[uid, stamp].extend(positives)
+            click_events = [(uid, stamp, "timestamp_group", positives)
+                            for (uid, stamp), positives in simultaneous.items()]
+        for uid, stamp, event_id, positives in click_events:
             # R1 still incorporates all positives; this block only creates ordered R4 transitions.
             if len(positives) == 1:
-                event_seq[str(getattr(row, "user_id"))].append((getattr(row, "datetime"), str(getattr(row, "impression_id")), positives[0]))
+                event_seq[uid].append((stamp, event_id, positives[0]))
             elif len(positives) > 1:
-                event_seq[str(getattr(row, "user_id"))].append((getattr(row, "datetime"), str(getattr(row, "impression_id")), None))
-                ambiguous_multi_click_impressions += 1
+                event_seq[uid].append((stamp, event_id, None))
+                ambiguous_events += 1
         r4_counts: Counter = Counter()
         for uid, items in event_seq.items():
             # Historical sequence is forced first; impression events sorted by time after it.
@@ -449,7 +465,8 @@ def build_relations_and_graphs(beh_train: pd.DataFrame, beh_dev: pd.DataFrame,
                     r4_counts[(a, b)] += 1
         r4_rows = limit_top10_per_source(r4_counts)
         write_csv(rel_dir / f"R4_co_click_Ghist_click_{cutoff}.csv", common_cols, r4_rows)
-        print(f"[INFO] R4 cutoff {cutoff}: bỏ qua thứ tự trong {ambiguous_multi_click_impressions:,} impression có >1 click (không có timestamp thứ tự click trong impression).")
+        event_unit = "impression" if r4_tie_policy == "impression_id" else "nhóm user/timestamp"
+        print(f"[INFO] R4 cutoff {cutoff}: ngắt chuỗi tại {ambiguous_events:,} {event_unit} có >1 click; tie policy={r4_tie_policy}.")
 
     # Common content edges are shared; assemble three snapshot edge lists.
     common_relation_paths = [r2_path, r3in_path, r3sub_path, r5_path]
@@ -488,6 +505,14 @@ def build_relations_and_graphs(beh_train: pd.DataFrame, beh_dev: pd.DataFrame,
         {"Graph": "Ghist_click_0914", "Click label cutoff": "Train clicks dated 2019-11-09 through 2019-11-14", "Edge file": "graphs/Ghist_click_0914_edges.csv", "# edges": graph_edge_counts["Ghist_click_0914"]},
     ])
     manifest.to_csv(out_dir / "graph_manifest.csv", index=False, encoding="utf-8-sig")
+    (out_dir / "graph_policy.json").write_text(json.dumps({
+        "r4_tie_policy": r4_tie_policy,
+        "history_order": "static History first, retaining its sequence",
+        "click_order": ("datetime then lexicographic impression_id" if r4_tie_policy == "impression_id"
+                        else "group positives by user and timestamp, then sort timestamps"),
+        "multi_positive_event": "break the consecutive-click chain",
+        "r4_top_k_per_source": 10,
+    }, indent=2) + "\n", encoding="utf-8")
     return {"R2": len(mention_edges), "R3_news_subcategory": len(r3_in), "R3_subcategory_category": len(r3_sub_of), "R5": r5_count, **graph_edge_counts}
 
 
@@ -630,6 +655,8 @@ def main() -> int:
     parser.add_argument("--output-dir", default="outputs", help="Where tables, relations and graphs are saved")
     parser.add_argument("--download", action="store_true", help="Download official MIND-small train/dev ZIPs (accept dataset terms first)")
     parser.add_argument("--skip-sna", action="store_true", help="Skip graph SNA summary")
+    parser.add_argument("--r4-tie-policy", choices=R4_TIE_POLICIES, default="impression_id",
+                        help="impression_id matches THG-Rec ties; timestamp_group reconstructs archived E0 R4")
     parser.add_argument("--skip-community", action="store_true", help="Skip Louvain modularity and NMI to reduce runtime/memory")
     args = parser.parse_args()
 
@@ -681,7 +708,8 @@ def main() -> int:
     print(history_summary.to_string(index=False))
 
     print("\n[GRAPH] Dựng R1-R5 và 3 snapshot ...")
-    graph_counts = build_relations_and_graphs(beh_train, beh_dev, news_all, out_dir)
+    graph_counts = build_relations_and_graphs(beh_train, beh_dev, news_all, out_dir,
+                                              r4_tie_policy=args.r4_tie_policy)
     print("[GRAPH] Files generated; edge row counts:")
     for k, v in graph_counts.items():
         print(f"  {k}: {v:,}")

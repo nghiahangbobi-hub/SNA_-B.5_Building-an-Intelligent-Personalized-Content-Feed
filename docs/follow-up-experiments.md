@@ -153,6 +153,8 @@ Bỏ `--dry-run` để thực thi với thông tin đăng nhập Kaggle đã c�
 
 Cập nhật [kế hoạch ngày 05/12/2026](../results/run_tracking/dual_account_plan_20261205.json): dùng đồng thời `dienquochuy` và `nhocmecode`, mỗi tài khoản nhận 6 gói / 12 lượt huấn luyện khác nhau. Hàng đợi một tài khoản cũ đã dừng gửi; hàng đợi chung giữ nguyên 8 lượt đã xác minh. **Không gửi lượt mới trước 07:00 ngày 05/12/2026, giờ Việt Nam.** Kiểm tra quota thực tế tại thời điểm gửi, ưu tiên gửi `dienquochuy` trước, sau đó gửi `nhocmecode` để chạy song song. Nếu tài khoản ưu tiên chưa đủ quota cho lượt đầu, cả hàng đợi tiếp tục chờ. Các gói trên `dienquochuy` đọc bản cache riêng tư có cùng SHA-256 với bản tham chiếu; mã huấn luyện, dữ liệu và seed giữ nguyên.
 
+Đã kiểm tra tiến trình điều phối lúc 00:45 ngày 05/12: `waiting_for_start`, 12 gói vẫn `PREPARED`, chưa gửi thêm lượt; cả hai tài khoản đã đọc được quota và không có lỗi. Bước tổng hợp khởi động đối chiếu được 3 cặp E1 và 1 ablation E4 có sẵn. [Bằng chứng khởi động](../results/run_tracking/dual_account_startup_20261205.json) · [Kiểm tra 276 test](../results/run_tracking/dual_account_validation_20261205.json). Đây là bản chụp lúc kiểm tra, không phải trạng thái trực tiếp của các lượt sau 07:00.
+
 Tham số `--accounts` nhận đường dẫn JSON cục bộ ánh xạ username → thư mục chứa `kaggle.json`, theo thứ tự ưu tiên gửi. Không lưu khóa đăng nhập vào repository. Mỗi lệnh Kaggle dùng môi trường riêng và kiểm tra username khớp chủ sở hữu gói, tránh dùng nhầm tài khoản. `--not-before` bắt buộc có múi giờ; quota và trạng thái mỗi tài khoản nằm trong `quotas` của state.
 
 ```powershell

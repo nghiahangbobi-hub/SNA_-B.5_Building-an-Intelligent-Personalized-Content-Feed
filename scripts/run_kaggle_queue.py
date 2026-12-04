@@ -132,6 +132,14 @@ def case_key(run):
     return f"{run['graph']}|{run['protocol']}|{run['seed']}"
 
 
+def kernel_status(text):
+    status = next((s for s in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED",
+                              "RUNNING", "QUEUED", "NEW_SCRIPT") if s in text), None)
+    if status is None:
+        raise ValueError(text)
+    return "QUEUED" if status == "NEW_SCRIPT" else status
+
+
 def freeze_analysis(repo, destination):
     raw = subprocess.check_output(["git", "archive", "--format=zip", "HEAD", "src", "scripts", "configs"], cwd=repo)
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -254,13 +262,11 @@ def run(args):
                     continue
                 ref = job["ref"] + (f"/{job['version']}" if job.get("version") else "")
                 text = cli("kernels", "status", ref)
-                status = next((s for s in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "RUNNING", "QUEUED") if s in text), None)
-                if not status:
-                    raise RuntimeError(text)
+                status = kernel_status(text)
                 job["status"] = status
                 if status == "RUNNING":
                     job.setdefault("running_since", time.time())
-                if status in ("ERROR", "CANCEL_ACKNOWLEDGED"):
+                if status in ("ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
                     state["queue_status"] = "failed"
                     save(state_path, state)
                     try:

@@ -32,7 +32,7 @@ python -m scripts.plot_model_graphs --output-dir outputs/sna-figures
 
 ### Kiểm tra tái lập trên môi trường mới
 
-Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **268 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
+Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **270 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
 
 Đã thêm quy tắc `.gitattributes` giữ nguyên byte các artifact SNA, E1 cấu hình chính, E4 cấu hình chính và kiểm tra tái lập. Việc này tránh Git đổi kiểu xuống dòng và làm lệch SHA-256 giữa Windows với Linux. Đã kiểm tra lại trực tiếp từ dữ liệu lưu trong Git: các hash bảng, biểu đồ, source của công cụ tổng hợp và metric E1 đều khớp. [Biên bản kiểm tra byte trong Git](../results/reproducibility/20261204/git_artifact_verification.json)
 

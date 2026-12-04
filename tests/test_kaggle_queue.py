@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from scripts.run_kaggle_queue import CACHE, refresh_budgets, reservation, select_jobs, verify_run
+from scripts.run_kaggle_queue import CACHE, kernel_status, refresh_budgets, reservation, select_jobs, verify_run
 
 
 def job(name, status, budget, started=None):
@@ -78,3 +78,10 @@ def test_e1_and_clean_manifest_runtime_schemas(tmp_path, numpy_version):
             verify_run(tmp_path, task)
     else:
         assert verify_run(tmp_path, task)["protocol"] == "gts_static"
+
+
+@pytest.mark.parametrize("state", ["NEW_SCRIPT", "QUEUED"])
+def test_initial_remote_states_reserve_a_full_session(state):
+    status = kernel_status(f'owner/package has status "KernelWorkerStatus.{state}"')
+    pending = job("starting", status, 3.4)
+    assert reservation(pending, 100_000) == 3.4

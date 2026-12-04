@@ -135,6 +135,14 @@ python -m scripts.run_thg_rec --graph G1 --protocol gts_static --split test --se
 
 Với THG-Rec đầy đủ, thay G1 bằng G5, đặt 9 epoch theo cấu hình đã chọn trên validation và đổi thư mục output. Trước khi báo cáo, xem `metrics/manifest.json` để xác nhận protocol, seed, số impression và nguồn click.
 
+Thu gọn một seed E1 sau khi cả hai lượt static và random hoàn tất:
+
+```powershell
+python -m scripts.summarize_e1_main --graph G1 --seed 1 --static-run outputs/e1/G1-static-s1 --random-run outputs/e1/G1-random-s1 --reference results/e1/main/G1/gts_clean --output-dir results/e1/main/G1/seed-1
+```
+
+Lệnh kiểm tra checksum các artifact, cache MiniLM, cấu hình chính và số impression trước khi lưu metric, provenance, CI theo user và bảng 7.401 impression chung. Thư mục đích phải mới. Kết quả của một seed chưa đo được độ biến thiên giữa các lần huấn luyện.
+
 ### Kiểm tra trên MIND-small test
 
 Đối chứng B6 tái sử dụng cùng dự đoán seed 0 trên 73.152 impression. AUC giữ ở 0,66332 và nDCG@10 ở 0,41278. [Bảng đối chứng](../results/e1/b6_static_control.csv)

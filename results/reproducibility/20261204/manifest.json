@@ -89,5 +89,16 @@
     "e0_graph_manifest.csv": "93d692448910c8e4d71eba6828802f8c6d217dafc3e8a17140f80ed25f282070",
     "pytest.log": "3210639490f641e1a0aa7846e036e52d256495ec3a3fa6f80e87259ad2a1a68d",
     "requirements-frozen.txt": "808bd09f7ed8e491d815ab08d5d08eac38b377f03c82936b86c9671acb066b3e"
+  },
+  "post_test_github_checkout": "7cd20bbaa10fa7e576a7d07643866aef1a5f6cad",
+  "post_test_checkout_source_comparison": "git diff c01269f 7cd20bb -- src scripts tests configs requirements.txt: empty; clean GitHub checkout",
+  "e1_collector_verification": {
+    "source_sha256": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+    "runs": [
+      "G1 seed 0",
+      "G5 seed 0"
+    ],
+    "matched_existing_summary_rows": 40,
+    "checks": "all shared CSV fields match the previously verified E1 summaries within 1e-13 relative / 1e-14 absolute tolerance"
   }
 }

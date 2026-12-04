@@ -23,6 +23,13 @@ Giá trị modularity mô tả từng cấu hình với node và quan hệ riên
 python -m scripts.analyze_model_graphs --output-dir outputs/sna-models
 ~~~
 
+Đã xuất [biểu đồ PNG](../results/sna_models/figures/degree_ccdf.png) và [SVG](../results/sna_models/figures/degree_ccdf.svg) cho báo cáo. Biểu đồ biểu diễn tỷ lệ node có bậc ít nhất k, dùng mẫu số gồm toàn bộ node. Bậc 0 không nằm trên trục log nên tỷ lệ node cô lập được ghi riêng. Mỗi ô so sánh validation với test của cùng cấu hình.
+
+~~~powershell
+pip install -r requirements-plots.txt
+python -m scripts.plot_model_graphs --output-dir outputs/sna-figures
+~~~
+
 ### Kiểm tra tái lập trên môi trường mới
 
 Ngày 04/12/2026, đã tạo Git clone và môi trường Python mới, cài PyTorch 2.10.0 CPU cùng `requirements.txt`. Toàn bộ **257 test và 42 subtest đạt**, `pip check` không có xung đột. File môi trường, log kiểm tra và hash mã nguồn đã lưu tại [results/reproducibility/20261204](../results/reproducibility/20261204/manifest.json).
@@ -134,6 +141,20 @@ python -m scripts.run_thg_rec --graph G1 --protocol gts_static --split test --se
 ```
 
 Với THG-Rec đầy đủ, thay G1 bằng G5, đặt 9 epoch theo cấu hình đã chọn trên validation và đổi thư mục output. Trước khi báo cáo, xem `metrics/manifest.json` để xác nhận protocol, seed, số impression và nguồn click.
+
+Để bổ sung đủ seed 1–4 cho G1/G5 bằng một GPU, chạy tuần tự như dưới đây. Đây là kế hoạch các lượt cần chạy; không phải bằng chứng các lượt đã hoàn tất. Giữ cùng cache với seed 0 và khóa split seed ở 0.
+
+```powershell
+foreach ($graph in 'G1','G5') {
+    $epochs = if ($graph -eq 'G1') { 6 } else { 9 }
+    foreach ($seed in 1..4) {
+        foreach ($protocol in 'gts_static','random') {
+            python -m scripts.run_thg_rec --graph $graph --protocol $protocol --split test --seed $seed --split-seed 0 --epochs $epochs --dimension 256 --heads 16 --batch-size 64 --embedding-cache data/cache/minilm --device cuda --output-dir "outputs/e1/$graph-$protocol-s$seed"
+            if ($LASTEXITCODE -ne 0) { throw "Failed: $graph $protocol seed $seed" }
+        }
+    }
+}
+```
 
 Thu gọn một seed E1 sau khi cả hai lượt static và random hoàn tất:
 

@@ -1,0 +1,65 @@
+{
+  "plot": "degree complementary cumulative distribution P(D >= k), k >= 1",
+  "denominator": "all active model nodes, including isolates",
+  "phase": "score",
+  "matplotlib": "3.11.2",
+  "checks": {
+    "validation/G1": {
+      "nodes": 101282,
+      "isolated_nodes": 12800,
+      "ccdf_at_one": 0.8736201891747793,
+      "max_degree": 4747
+    },
+    "test/G1": {
+      "nodes": 159295,
+      "isolated_nodes": 14942,
+      "ccdf_at_one": 0.9061991901817383,
+      "max_degree": 9663
+    },
+    "validation/G2": {
+      "nodes": 51282,
+      "isolated_nodes": 15255,
+      "ccdf_at_one": 0.7025272025272026,
+      "max_degree": 728
+    },
+    "test/G2": {
+      "nodes": 65238,
+      "isolated_nodes": 16880,
+      "ccdf_at_one": 0.7412550967227689,
+      "max_degree": 980
+    },
+    "validation/G3": {
+      "nodes": 79043,
+      "isolated_nodes": 6795,
+      "ccdf_at_one": 0.9140341333198385,
+      "max_degree": 3692
+    },
+    "test/G3": {
+      "nodes": 97710,
+      "isolated_nodes": 8184,
+      "ccdf_at_one": 0.9162419404359841,
+      "max_degree": 4331
+    },
+    "validation/G5": {
+      "nodes": 129343,
+      "isolated_nodes": 94,
+      "ccdf_at_one": 0.9992732501952174,
+      "max_degree": 6565
+    },
+    "test/G5": {
+      "nodes": 192076,
+      "isolated_nodes": 1230,
+      "ccdf_at_one": 0.9935962848039318,
+      "max_degree": 10646
+    }
+  },
+  "inputs": {
+    "degree_distribution.csv": "48c9659d5b6fad455d8b43483507fc9d78815e66b52a05e10b4bb523d714242e",
+    "summary.csv": "6324d3e0e111edbd9aa764e44570484c41285e7c7b84bf26f0c2f21c10e35937"
+  },
+  "script_sha256": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+  "artifacts": {
+    "degree_ccdf.png": "18e9cc5e7e32f33a6589a014420f15b28c2a7c31978bcbe06abc2ac148803770",
+    "degree_ccdf.svg": "54a4e2a0866cffe9e0d97f8288bb19d94c5756a246502205be43597398112029"
+  }
+}

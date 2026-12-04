@@ -30,6 +30,10 @@ Mỗi quan hệ truyền tin theo cả hai chiều, mỗi chiều có ma trận 
 | G2 | R4 | tin |
 | G3 | R2 + R5 | tin, thực thể |
 | G5 | R1–R5 | user, tin, thực thể, subcategory, category |
+| G5_without_R1 | R2, R3, R4, R5 | tin, thực thể, subcategory, category |
+| G5_without_R3 | R1, R2, R4, R5 | user, tin, thực thể |
+| G5_without_R4 | R1, R2, R3, R5 | user, tin, thực thể, subcategory, category |
+| G5_without_R2_R5 | R1, R3, R4 | user, tin, subcategory, category |
 
 G4 cần R6 (user–user), thuộc mức "có thì tốt", nên chưa cài.
 
@@ -48,7 +52,7 @@ G4 cần R6 (user–user), thuộc mức "có thì tốt", nên chưa cài.
 **Khác với đồ thị E0 (`results/e0_eda/`):** cần báo Nhiệm ba điểm.
 
 1. **User test có node.** Đồ thị thêm History của user chỉ xuất hiện ở ngày đánh giá, nên coverage user là 1.
-2. **R4 ngắt chuỗi.** Ở impression có nhiều click, R4 ngắt chuỗi tại đó. E0 bỏ impression đó nhưng vẫn nối click trước với click sau.
+2. **R4 ngắt chuỗi.** Ở impression có nhiều click, R4 ngắt chuỗi tại đó. `scripts/run_e0_eda.py` đã được sửa cùng chính sách ngày 04/12/2026; bản ZIP E0 lịch sử được giữ nguyên. Lượt tái lập còn lệch bản ZIP 1–2 cạnh, xem [đối chiếu E0](follow-up-experiments.md#kiểm-tra-tái-lập-trên-môi-trường-mới).
 3. **Tập tin giới hạn theo pha.** Tin trong đồ thị giới hạn theo pha, không lấy toàn bộ `news.tsv`.
 
 ## Mô hình (d = 256)
@@ -57,14 +61,14 @@ G4 cần R6 (user–user), thuộc mức "có thì tốt", nên chưa cài.
    - **PLM:** embedding MiniLM đóng băng từ cache của B4, đi qua Linear 384 → 256.
    - **GloVe (chỉ G0):** news encoder kiểu NRMS trên title, gồm MHSA 16 × 16 và additive attention, tối đa 30 token. Vocabulary học trên phân vùng huấn luyện, như B6.
 2. **Feature node:**
-   - **Tin:** Linear([z_T; trung bình TransE của các entity]). Phần TransE chỉ có ở G3 và G5.
+   - **Tin:** Linear([z_T; trung bình TransE của các entity]). Phần TransE có ở G3, G5 và các ablation còn giữ R2; bỏ R2+R5 thì bỏ cả đặc trưng thực thể.
    - **Thực thể:** Linear(TransE 100 chiều). Entity thiếu vector dùng một vector học được.
    - **Subcategory và category:** embedding học được.
    - **User:** trung bình z_T của 50 tin cuối trong History. Feature này không dùng user ID, nên chấm được cả user chỉ có ở ngày test.
 3. **GNN theo quan hệ (R-GCN), 2 lớp:**
    `h' = LayerNorm(h + ReLU(W0_type h + Σ_r mean_{w ∈ N_r(v)} W_r h_w))`. W0 và LayerNorm riêng cho từng loại node.
 4. **Cổng hợp nhất tin:** `h_n = z_T + σ(W_g[z_T; z_G]) ⊙ z_G`.
-5. **User encoder:** `u_loc` là MHSA + additive attention trên `h_n` của 50 tin cuối trong History của impression, như B6/B7. Ở G1 và G5 có thêm cổng `u = u_loc + σ(W[u_loc; z_G(u)]) ⊙ z_G(u)`. G0, G2, G3 không có node user, nên `u = u_loc`.
+5. **User encoder:** `u_loc` là MHSA + additive attention trên `h_n` của 50 tin cuối trong History của impression, như B6/B7. Cấu hình có R1 có thêm cổng `u = u_loc + σ(W[u_loc; z_G(u)]) ⊙ z_G(u)`. Cấu hình không có node user dùng `u = u_loc`.
 6. **Chấm điểm và loss:**
    - Điểm là `s = uᵀh_c`.
    - Mỗi click đi kèm K = 4 tin không click lấy từ cùng impression. Nếu thiếu thì lấy lặp, như B6.

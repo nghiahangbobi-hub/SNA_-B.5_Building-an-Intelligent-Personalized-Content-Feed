@@ -536,11 +536,11 @@ Cập nhật ngày 04/12/2026 từ các artifact đang lưu. [Bảng tổng hợ
 | B5 LightGCN | Bắt buộc | Đủ 5 seed ở 50 epoch, chọn trên validation | Đã có artifact và kiểm định ghép cặp G5–B5 |
 | B6 NRMS-GloVe | Bắt buộc | Có test 5 epoch qua 5 seed | Đã đưa vào bảng E2 |
 | THG-Rec và E3 | Bắt buộc | Có G0/G1/G2/G3/G5 qua 5 seed | Đã tổng hợp mean ± std và kiểm định Holm |
-| E1 leakage | Bắt buộc | B2/B6/G1/G5 có ba protocol test; G1/G5 cấu hình chính đã xong seed 0 | Thêm seed để đo độ ổn định; validation nếu cần bảng đủ hai split |
+| E1 leakage | Bắt buộc | G1 clean/static có 3 seed, random 2 seed; G5 có seed 0 | Hoàn tất G1/G5 5 seed qua hàng đợi Kaggle; static G1 trung bình 3 seed có CI chứa 0 |
 | E2 so sánh chính | Bắt buộc | B1/B5/B6/G5 đủ 5 seed; có kiểm định với B5/B6 | Ghi rõ baseline tất định và giới hạn B7 một epoch |
 | E5 theo nhóm | Bắt buộc | Có 5 seed, category tin được click, CI theo user và Recall@10 cold/warm | Hiệu chỉnh so sánh nhóm khi kết luận kiểm định |
 | B7/B8 | Nên có | Có seed 0 | B7 thêm seed; B8 ghi là tất định |
-| E4 ablation | Nên có | Bỏ R1/R3/R4 qua 3 seed ở cấu hình pilot | Cấu hình chính, bỏ R2+R5, các ablation user/fusion/encoder/loss |
+| E4 ablation | Nên có | Pilot 3 seed; bỏ R1 cấu hình chính seed 0 giảm nDCG@10 0,00495 | Hoàn tất 3 seed cho R1/R3/R4/R2+R5; các ablation user/fusion/encoder/loss |
 | E6/E7, G4/R6, B9, HGT | Có thì tốt | Chưa có bảng kết quả | Thực hiện khi mở rộng phạm vi thực nghiệm |
 
 *Bảng A.6. Trạng thái đối chiếu proposal. Các mục 8.2–8.5 giữ số liệu lịch sử của những lượt chạy trước, bảng tổng hợp liên kết ở trên chứa kết quả cập nhật.*

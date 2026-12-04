@@ -1,0 +1,350 @@
+[
+  {
+    "slug": "sna-main-batch-01-20261204",
+    "tasks": [
+      {
+        "graph": "G1",
+        "protocol": "gts_static",
+        "seed": 3,
+        "epochs": 6,
+        "gpu": 0,
+        "estimated_hours": 1.623
+      },
+      {
+        "graph": "G1",
+        "protocol": "gts_static",
+        "seed": 4,
+        "epochs": 6,
+        "gpu": 1,
+        "estimated_hours": 1.623
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "d3b50f518cd15a12880c09a1bf06cbf0a53f2606824c8d0166949dbbf77a2deb",
+    "budget_hours": 1.623
+  },
+  {
+    "slug": "sna-main-batch-02-20261204",
+    "tasks": [
+      {
+        "graph": "G1",
+        "protocol": "random",
+        "seed": 2,
+        "epochs": 6,
+        "gpu": 0,
+        "estimated_hours": 2.162
+      },
+      {
+        "graph": "G1",
+        "protocol": "random",
+        "seed": 3,
+        "epochs": 6,
+        "gpu": 1,
+        "estimated_hours": 2.162
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "29c59ba1e2c1357766bf991dcb9a7e2fb3f518e0f65e026f9bb547464f27e14e",
+    "budget_hours": 2.162
+  },
+  {
+    "slug": "sna-main-batch-03-20261204",
+    "tasks": [
+      {
+        "graph": "G1",
+        "protocol": "random",
+        "seed": 4,
+        "epochs": 6,
+        "gpu": 0,
+        "estimated_hours": 2.162
+      },
+      {
+        "graph": "G5_without_R2_R5",
+        "protocol": "gts_clean",
+        "seed": 0,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.361
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "b73ba10681c660b350acd2e8c9bd420f3147b57f168491e1ddbb3f1f9415f58b",
+    "budget_hours": 3.361
+  },
+  {
+    "slug": "sna-main-batch-04-20261204",
+    "tasks": [
+      {
+        "graph": "G5",
+        "protocol": "gts_static",
+        "seed": 1,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 3.536
+      },
+      {
+        "graph": "G5",
+        "protocol": "gts_static",
+        "seed": 2,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.536
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "fc0fab7636215b6443185dd0ff39065ff3d747ca6f2b56041aba3df4acc55618",
+    "budget_hours": 3.536
+  },
+  {
+    "slug": "sna-main-batch-05-20261204",
+    "tasks": [
+      {
+        "graph": "G5",
+        "protocol": "gts_static",
+        "seed": 3,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 3.536
+      },
+      {
+        "graph": "G5",
+        "protocol": "gts_static",
+        "seed": 4,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.536
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "3381817eede6d2541d8e23940738892418ef9537b40d3b29950e1f3537d76587",
+    "budget_hours": 3.536
+  },
+  {
+    "slug": "sna-main-batch-06-20261204",
+    "tasks": [
+      {
+        "graph": "G5",
+        "protocol": "random",
+        "seed": 1,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 4.576
+      },
+      {
+        "graph": "G5",
+        "protocol": "random",
+        "seed": 2,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 4.576
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "7ad3c514f7bcfdabc398bd5bdd57e5f387c3cccaee9f37531a59c2fb069a33de",
+    "budget_hours": 4.576
+  },
+  {
+    "slug": "sna-main-batch-07-20261204",
+    "tasks": [
+      {
+        "graph": "G5",
+        "protocol": "random",
+        "seed": 3,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 4.576
+      },
+      {
+        "graph": "G5",
+        "protocol": "random",
+        "seed": 4,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 4.576
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "2d60392a1d9e54f76816e5944e5f3a563a231547fd55173fe21348fed3e4bb60",
+    "budget_hours": 4.576
+  },
+  {
+    "slug": "sna-main-batch-08-20261204",
+    "tasks": [
+      {
+        "graph": "G5_without_R1",
+        "protocol": "gts_clean",
+        "seed": 1,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 2.095
+      },
+      {
+        "graph": "G5_without_R1",
+        "protocol": "gts_clean",
+        "seed": 2,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 2.095
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "e2743ba2a54a561b4f4450c4e9023306e8de87cb6a82ea8119c9d80c96d5ef8d",
+    "budget_hours": 2.095
+  },
+  {
+    "slug": "sna-main-batch-09-20261204",
+    "tasks": [
+      {
+        "graph": "G5_without_R3",
+        "protocol": "gts_clean",
+        "seed": 0,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 3.361
+      },
+      {
+        "graph": "G5_without_R3",
+        "protocol": "gts_clean",
+        "seed": 1,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.361
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "8a1e81f19f50e934ce006587500bc952dc6a0899a15818851ba03ed25030b402",
+    "budget_hours": 3.361
+  },
+  {
+    "slug": "sna-main-batch-10-20261204",
+    "tasks": [
+      {
+        "graph": "G5_without_R3",
+        "protocol": "gts_clean",
+        "seed": 2,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 3.361
+      },
+      {
+        "graph": "G5_without_R4",
+        "protocol": "gts_clean",
+        "seed": 0,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.361
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "118ffb1717f138dfcc52caa2bc568bb14a57c33e6e14bec7f2d6984f9dc9e663",
+    "budget_hours": 3.361
+  },
+  {
+    "slug": "sna-main-batch-11-20261204",
+    "tasks": [
+      {
+        "graph": "G5_without_R4",
+        "protocol": "gts_clean",
+        "seed": 1,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 3.361
+      },
+      {
+        "graph": "G5_without_R4",
+        "protocol": "gts_clean",
+        "seed": 2,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.361
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "10829b3da18f3bc0e56d645548e67b62a9c4d5f9869560c27ef97cf1d22aac86",
+    "budget_hours": 3.361
+  },
+  {
+    "slug": "sna-main-batch-12-20261204",
+    "tasks": [
+      {
+        "graph": "G5_without_R2_R5",
+        "protocol": "gts_clean",
+        "seed": 1,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 3.361
+      },
+      {
+        "graph": "G5_without_R2_R5",
+        "protocol": "gts_clean",
+        "seed": 2,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.361
+      }
+    ],
+    "status": "prepared_not_submitted",
+    "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+    "runtime_guard": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3"
+    },
+    "kernel_script_sha256": "460648a2647bd87927216c2eb3b7003564ba148e745d76392f7a347896c50777",
+    "budget_hours": 3.361
+  }
+]

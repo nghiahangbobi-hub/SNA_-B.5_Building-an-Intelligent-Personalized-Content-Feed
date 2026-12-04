@@ -93,28 +93,30 @@ So sánh G5 với B5 trên trung bình qua 5 seed cho Δ nDCG@10 = +0.11248, CI 
 
 Hai lượt E1 cấu hình chính đã được gửi lên Kaggle ngày 03/12/2026. Mỗi lượt chạy static và random với seed 0, giữ 256 chiều và batch size 64. G1 dùng 6 epoch và G5 dùng 9 epoch. Cả hai job đã hoàn tất và output đã được đối chiếu checksum, số impression và cấu hình thực tế. [Job G1](https://www.kaggle.com/code/nhocmecode/sna-e1-main-g1-seed-0-20261203) · [Job G5](https://www.kaggle.com/code/nhocmecode/sna-e1-main-g5-seed-0-20261203)
 
+Ngày 04/12 đã bổ sung G1 seed 1 đủ ba protocol và G1 seed 2 cho clean/static. Mỗi lượt temporal dùng cùng trọng số để chấm cả clean và static. Các file đã được kiểm tra checksum, cấu hình, cache và alignment. [G1 seed 1](https://www.kaggle.com/code/nhocmecode/sna-e1-main-g1-seed-1-20261204) · [G1 seed 2 và E4 R1 seed 0](https://www.kaggle.com/code/nhocmecode/sna-main-batch-00-20261204)
+
 Bảng hiển thị nDCG@10. GTS clean và static chấm cùng 73.152 impression. Random chấm 23.013 impression. Với G1/G5, static và paired clean dùng cùng mô hình đã huấn luyện. B6 static tái sử dụng scores clean.
 
 | Mô hình | Thiết lập | GTS clean | GTS static | Random | Nguồn |
 |---|---|---|---|---|---|
 | B2 | seed 0, đếm click | 0.30982 | 0.37230 | 0.37419 | [CSV Phúc](../results/phuc/metrics.csv) |
 | B6 | seed 0, 5 epoch, 400 chiều | 0.41278 | 0.41278 | 0.48560 | [CSV](../results/e1/b6_random.csv) |
-| G1 | seed 0, 6 epoch, 256 chiều | 0.40396 | 0.40522 | 0.47545 | [CSV](../results/e1/main/G1/overall.csv) |
+| G1 | 6 epoch, 256 chiều; clean/static 3 seed, random 2 seed | 0.40785 ± 0.00361 | 0.40824 ± 0.00278 | 0.47663 ± 0.00167 | [CSV tổng hợp](../results/e1/main/summary.csv) |
 | G5 | seed 0, 9 epoch, 256 chiều | 0.42468 | 0.42967 | 0.47444 | [CSV](../results/e1/main/G5/overall.csv) |
 
-G1/G5 trong bảng này dùng cấu hình chính 256 chiều, 16 attention head và batch 64. G1 chạy 6 epoch và G5 chạy 9 epoch, seed 0. Mỗi mô hình có một lượt huấn luyện temporal để chấm cả clean/static và một lượt huấn luyện random riêng. Nguồn số liệu clean là paired_clean của cùng mô hình được chấm static. Các kết quả pilot một epoch vẫn được lưu ở phần chi tiết phía dưới.
+G1/G5 dùng cấu hình chính 256 chiều, 16 attention head và batch 64. G1 chạy 6 epoch, G5 chạy 9 epoch. Các ô ± là trung bình và độ lệch chuẩn mẫu của những seed đã có ở từng protocol. G1 clean/static có seed 0–2, random có seed 0–1; G5 hiện có seed 0. Nguồn clean là paired_clean của cùng mô hình được chấm static. Các kết quả pilot một epoch được lưu ở phần chi tiết phía dưới.
 
 
 #### Đối chiếu ghép cặp E1 cấu hình chính
 
 | Mô hình | Δ static − clean, 73.152 impression | CI 95% theo user | Δ random − clean, 7.401 impression chung | CI 95% theo user |
 |---|---|---|---|---|
-| G1 | +0.00126 | [0.00043, 0.00209] | +0.06755 | [0.06176, 0.07334] |
+| G1 (static 3 seed, random 2 seed) | +0.00039 | [−0.00023, 0.00100] | +0.06893 | [0.06378, 0.07408] |
 | G5 | +0.00499 | [0.00397, 0.00601] | +0.05284 | [0.04725, 0.05843] |
 
-Khoảng tin cậy tính theo cụm user và có điều kiện trên seed 0. Random thay đổi cả dữ liệu huấn luyện, kích thước phân vùng và quan hệ thời gian. Phép so sánh trên 7.401 impression chung cố định tập chấm. [G1 static](../results/e1/main/G1/paired_static.csv) · [G1 random](../results/e1/main/G1/random_overlap.csv) · [G5 static](../results/e1/main/G5/paired_static.csv) · [G5 random](../results/e1/main/G5/random_overlap.csv)
+Khoảng tin cậy được tính sau khi lấy trung bình metric từng impression qua các seed tương ứng, rồi gom sai số theo cụm user. CI có điều kiện trên các mô hình đã huấn luyện; độ lệch chuẩn chênh lệch giữa seed được lưu riêng. Với G1 random, chỉ lấy cặp clean/random của seed 0–1. Random thay đổi dữ liệu huấn luyện, kích thước phân vùng và quan hệ thời gian. Phép so sánh trên 7.401 impression chung cố định tập chấm. [Bảng ghép cặp tổng hợp](../results/e1/main/paired_summary.csv) · [Kết quả từng seed](../results/e1/main/by_seed.csv)
 
-G1/G5 đều tăng nDCG@10 khi đưa click tương lai vào đồ thị static. B6 giữ nguyên điểm vì scores được tái sử dụng cho đối chứng static. Với random split, mức tăng còn phụ thuộc mô hình và phân vùng, nên kết luận H4 cần ghi rõ điều kiện thực nghiệm.
+Static của G1 tăng lần lượt +0.00126, +0.00030 và −0.00039 ở seed 0–2. CI theo user của trung bình ba seed chứa 0, nên mức tăng quan sát ở seed 0 chưa ổn định. G5 seed 0 tăng +0.00499; các seed còn lại đang được bổ sung. B6 giữ nguyên scores ở đối chứng static. Random của G1 tăng trên cả hai seed ở tập impression chung; kết luận H4 cần ghi rõ tác động đồng thời của phân vùng huấn luyện và thời gian.
 
 ### Các số liệu còn thiếu theo proposal
 
@@ -124,12 +126,12 @@ G1/G5 đều tăng nDCG@10 khi đưa click tương lai vào đồ thị static. 
 | E2 bắt buộc | B1/B5/B6/G5 có 5 seed; B2–B4 có kết quả tất định | B1/B5/B6/G5 đã đủ 5 seed; ghi chính sách seed của baseline tất định |
 | E2 mở rộng | B7/B8 có điểm seed 0 | B7 đủ 5 seed; B8 cần được ghi rõ là baseline tất định |
 | E3 bắt buộc | G0/G1/G2/G3/G5 có đủ 5 seed và kiểm định | Các cấu hình bắt buộc đã có bảng số liệu |
-| E1 bắt buộc | B2/B6/G1/G5 có ba protocol test; G1/G5 đã chạy cấu hình chính, seed 0 | Seed 1–4 để đo độ ổn định E1 neural; validation nếu trình bày đủ hai split như runner B2 |
-| E4 nên có | Bỏ R1/R3/R4 với 3 seed ở cấu hình pilot | Xác nhận cấu hình chính; bỏ R2+R5; ablation A1 user gate, A3 fusion gate, A4 encoder và A5 loss |
+| E1 bắt buộc | G1 clean/static có 3 seed, random có 2; G5 có seed 0 | G1 random seed 2 và seed 3–4; G5 seed 1–4 đang trong hàng đợi; validation nếu cần đủ hai split |
+| E4 nên có | Pilot bỏ R1/R3/R4 qua 3 seed; cấu hình chính bỏ R1 đã xong seed 0 | R1 seed 1–2 và R3/R4/R2+R5 seed 0–2 đang trong hàng đợi; user/fusion/encoder/loss là các ablation mở rộng |
 | E5 bắt buộc | History, cold/warm, clicked category; Recall@10; khoảng tin cậy theo user | Đã có các nhóm yêu cầu; có thể bổ sung hiệu chỉnh so sánh nhóm và CI cho Recall@10 khi mở rộng phân tích |
 | Mở rộng tùy chọn | Đã có code lõi THG-Rec | B9 GLORY, G4/R6, HGT, E6 rolling window và E7 Topic/Intent chưa có bảng kết quả |
 
-G5 vượt B6 và G0 cập nhật History trên dữ liệu hiện có, hỗ trợ H1 trong phạm vi các lượt đã chạy. B7 mới có một epoch và một seed nên so sánh với content-only được tối ưu đầy đủ còn hạn chế. H2 có kết quả khác nhau theo metric, với G3 dẫn AUC và chênh lệch nDCG@10 nhỏ. E5 cho thấy mức tăng nDCG@10 so với G0 cập nhật History lớn hơn ở user History dài so với ngắn. Với tin cold/warm, Recall@10 tăng ở cả hai nhóm, mức tăng warm lớn hơn. H4 có bằng chứng tăng điểm do static graph ở cả G1 và G5 cấu hình chính trên seed 0; độ ổn định qua seed còn cần được đo.
+G5 vượt B6 và G0 cập nhật History trên dữ liệu hiện có, hỗ trợ H1 trong phạm vi các lượt đã chạy. B7 mới có một epoch và một seed nên so sánh với content-only được tối ưu đầy đủ còn hạn chế. H2 có kết quả khác nhau theo metric, với G3 dẫn AUC và chênh lệch nDCG@10 nhỏ. E5 cho thấy mức tăng nDCG@10 so với G0 cập nhật History lớn hơn ở user History dài so với ngắn. Với tin cold/warm, Recall@10 tăng ở cả hai nhóm, mức tăng warm lớn hơn. E1 cho thấy mức tăng static của G1 chưa ổn định qua ba seed; random G1 tăng ở hai seed trên tập impression chung. G5 static hiện có bằng chứng từ seed 0. E4 bỏ R1 ở cấu hình chính seed 0 giảm điểm so với G5, nên chưa lặp lại chiều cải thiện của pilot.
 
 Các mục E4 và mở rộng được đánh dấu theo mức ưu tiên trong proposal. Phần còn lại của tài liệu trình bày cách chạy và kết quả chi tiết E1/E4/E5.
 <!-- consolidated-results-end -->
@@ -139,6 +141,8 @@ Các lệnh chạy từ thư mục gốc repo. Dùng MIND-small và cache MiniLM
 ## Hàng đợi chạy theo quota Kaggle
 
 `scripts.run_kaggle_queue` nhận các gói Kaggle đã chuẩn bị và JSON các lượt hoàn tất đã xác minh. Mỗi gói có hai tác vụ trên hai GPU riêng. Hàng đợi giữ tối đa hai phiên Kaggle, trừ trước ngân sách của phiên đang chạy và chừa biên quota. Thời gian đo từ các lượt hoàn tất được dùng để cập nhật ngân sách của gói chưa gửi.
+
+Bản chụp ngày 04/12/2026: hàng đợi đã bật, xác minh **8/32 lượt huấn luyện cấu hình chính**, còn **24 lượt trong 12 gói**. Bốn lượt mới ở đợt này gồm G1 temporal/random seed 1, G1 temporal seed 2 và G5 bỏ R1 seed 0. Quota còn 0,02 giờ; API báo mốc làm mới 07:00 ngày 05/12/2026, giờ Việt Nam. Quy trình đang chờ quota đủ để gửi lượt tiếp theo. [Trạng thái lúc chốt](../results/run_tracking/20261204.json) · [Kế hoạch các lượt còn lại](../results/run_tracking/remaining_main_plan.json)
 
 ```powershell
 pip install -r requirements-kaggle.txt
@@ -227,7 +231,7 @@ $references = foreach ($seed in 0..2) {
 python -m scripts.summarize_thg @references @ablations --output-dir outputs/e4-summary
 ```
 
-### Pilot E4 trên MIND-small
+### Tổng hợp đầu ra E4
 
 Có thể đối chiếu từng ablation với G5 cùng seed bằng công cụ dưới đây. Hai đường dẫn phải chứa output đầy đủ, gồm `per_impression/`, thay vì chỉ các file metric thu gọn trên GitHub.
 
@@ -236,6 +240,19 @@ python -m scripts.summarize_e4 --references outputs/e1/G5-static-s0/paired_clean
 ```
 
 Để tổng hợp ba seed, truyền ba đường dẫn G5 sau `--references` và các lượt ablation sau `--ablations`. Công cụ kiểm tra seed, siêu tham số, PyTorch, hash dữ liệu, MiniLM và vector thực thể. Bảng `paired_user.csv` có CI theo user của từng seed; `summary.csv` lưu trung bình và độ lệch chuẩn mẫu qua seed. Một seed không có độ lệch chuẩn mẫu.
+
+### E4 cấu hình chính: bỏ R1, seed 0
+
+Chạy 9 epoch, 256 chiều, 16 head và batch 64 trên Kaggle T4. G5 tham chiếu là paired_clean seed 0 của E1, cùng cache MiniLM, vector thực thể và siêu tham số với ablation. Mỗi lượt chấm cùng 73.152 impression.
+
+| Cấu hình | Seed | AUC | MRR | nDCG@5 | nDCG@10 | Δ nDCG@10 |
+|---|---:|---:|---:|---:|---:|---:|
+| G5 tham chiếu | 0 | 0.67143 | 0.32900 | 0.36257 | 0.42468 | — |
+| G5 bỏ R1 | 0 | 0.67001 | 0.32405 | 0.35743 | 0.41973 | −0.00495 |
+
+CI 95% theo user cho chênh lệch nDCG@10 là [−0.00637, −0.00352], có điều kiện trên cặp mô hình seed 0. Một seed chưa có độ lệch chuẩn mẫu giữa các lần huấn luyện. Kết quả này khác chiều pilot; cần hoàn tất seed 1–2 trước khi kết luận về R1. [Bảng E4 cấu hình chính](../results/e4/main/summary.csv) · [CI theo user](../results/e4/main/paired_user.csv) · [Kiểm tra cấu hình tham chiếu](../results/e4/main/manifest.json)
+
+### Pilot E4 trên MIND-small
 
 Cache MiniLM được tái tạo trên máy với revision và quy tắc xử lý của E3. Mọi lượt pilot dùng chung hai file cache có hash giống nhau.
 
@@ -248,7 +265,7 @@ Cả bốn cấu hình chạy các seed 0–2 với một epoch, 64 chiều, 4 a
 | G5 bỏ R3 | 0,59643 | 0,35511 | +0,00546 | 2/3 |
 | G5 bỏ R4 | 0,59555 | 0,35893 | +0,00927 | 3/3 |
 
-Bỏ R1 cho mức tăng trung bình lớn nhất đối với cả AUC và nDCG@10. Kết quả mô tả ba seed của cấu hình pilot. Cấu hình chính 9 epoch, 256 chiều và batch size 64 cần lượt chạy riêng để kiểm tra khả năng lặp lại. [Bảng E4 tổng hợp](../results/e4/pilot/summary.csv) · [Kết quả từng seed](../results/e4/pilot/by_seed.csv)
+Bỏ R1 cho mức tăng trung bình lớn nhất đối với cả AUC và nDCG@10 trong pilot. Kết quả mô tả ba seed của cấu hình một epoch. Các lượt cấu hình chính được theo dõi ở bảng phía trên. [Bảng E4 pilot](../results/e4/pilot/summary.csv) · [Kết quả từng seed](../results/e4/pilot/by_seed.csv)
 
 ## E5. Kết quả thực tế từ năm seed
 

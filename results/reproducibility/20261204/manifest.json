@@ -274,6 +274,12 @@
       "G5 seed 0"
     ],
     "dry_run_packages": 12,
-    "dry_run_training_tasks": 24
-  }
+    "dry_run_training_tasks": 24,
+    "actual_main_training_fits_verified": 8,
+    "live_startup_state": "waiting_for_quota",
+    "live_startup_verified_e1_pairs": 3,
+    "live_startup_verified_e4_ablations": 1
+  },
+  "post_test_github_checkout": "fd996c59205b7f85aa0f32bdbac93695bb1caefb",
+  "post_test_checkout_source_comparison": "git diff 5336f55 fd996c5 -- src scripts tests configs requirements.txt requirements-plots.txt requirements-kaggle.txt .gitattributes: empty; clean GitHub checkout"
 }

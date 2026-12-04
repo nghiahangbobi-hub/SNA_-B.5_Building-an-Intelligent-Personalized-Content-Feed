@@ -1,0 +1,249 @@
+{
+  "status": "completed",
+  "experiment": "E1",
+  "protocol": "random",
+  "model": "THG-Rec_G1_plm",
+  "seed": 1,
+  "split": "test",
+  "data_kind": "MIND-small",
+  "intentional_leakage": true,
+  "model_declaration": {
+    "model": "THG-Rec_G1_plm",
+    "seed": 1,
+    "training_data": "Whole-impression random split; fit partition only (train plus validation for test).",
+    "code_revision": "74a43d3dcba31e20c3a15a11e98e96ece4e6c699",
+    "model_config": {
+      "graph": "G1",
+      "relations": [
+        "R1"
+      ],
+      "encoder": "plm",
+      "dimension": 256,
+      "heads": 16,
+      "layers": 2,
+      "dropout": 0.2,
+      "history_size": 50,
+      "negative_ratio": 4,
+      "loss": "softmax_cross_entropy",
+      "batch_size": 64,
+      "learning_rate": 0.0001,
+      "optimizer": "adam",
+      "epochs": 6,
+      "chosen_epoch": 6,
+      "epoch_selection": "fixed_epochs_no_test_labels",
+      "r4_top_k": 10,
+      "min_entity_confidence": 0.0,
+      "training_graph": "Ghist: History of every user + content relations",
+      "scoring_graph": "Ghist + clicks of random fit partition; evaluation labels excluded",
+      "user_history": "current_impression_last_history_size",
+      "training_examples": 305359,
+      "skipped_clicks_without_history": 7446,
+      "graph_operators": {
+        "graph": "G1",
+        "node_types": [
+          "user",
+          "news"
+        ],
+        "nodes": {
+          "user": 94057,
+          "news": 65238
+        },
+        "edges": {
+          "train": {
+            "user__clicked__news": 2012565,
+            "news__clicked_by__user": 2012565
+          },
+          "score": {
+            "user__clicked__news": 2322194,
+            "news__clicked_by__user": 2322194
+          }
+        },
+        "entities_with_transe": null
+      },
+      "entity_embeddings": null,
+      "text": {
+        "embedding_policy": {
+          "seed": 0,
+          "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+          "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "text": "title_dot_abstract_strip_outer",
+          "max_seq_length": 256,
+          "normalize_news": true,
+          "dimension": 384,
+          "device": "cpu",
+          "batch_size": 64
+        },
+        "cache_files": {
+          "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5",
+          "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6"
+        },
+        "news_without_text": 0
+      },
+      "torch": "2.11.0+cu130",
+      "device": "cuda",
+      "code_dirty": false,
+      "epoch_log": [
+        {
+          "epoch": 1,
+          "train_loss": 1.4138059966072554,
+          "seconds": 1065.2
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.3263778507159922,
+          "seconds": 1065.0
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.2948329335161346,
+          "seconds": 1064.9
+        },
+        {
+          "epoch": 4,
+          "train_loss": 1.274263920373309,
+          "seconds": 1064.7
+        },
+        {
+          "epoch": 5,
+          "train_loss": 1.2554539219606653,
+          "seconds": 1064.4
+        },
+        {
+          "epoch": 6,
+          "train_loss": 1.2422106459249695,
+          "seconds": 1064.3
+        }
+      ],
+      "source_files": {
+        "src/graphs/mind_graph.py": "f1ffd032cd2412bf06424bf93665d68abe279ec57cd5bd9563e1b08026d1e9ab",
+        "src/models/thg_rec.py": "feaa57bf9aaf06ec4ddcccaf728aa54e8b819769771323f4c8589f251fbb14f8",
+        "scripts/run_thg_rec.py": "7921d9878544a228a8e326d009689662171c074d5ee1270497a5a7eaa580b95d",
+        "src/baselines/b6_nrms_glove.py": "ffe5d1e2e44db337a92e3ca2f65bad07ad01f09e4331b07f133b17df1e62b90e",
+        "src/baselines/b4_semantic_plm.py": "b824a1b0a931a4ccdff60357944fbd60ea7e3cf92e90f022f6d5e1b515c68464"
+      },
+      "e1": {
+        "protocol": "random",
+        "split_seed": 0,
+        "split_algorithm": "sort by SHA-256(UTF-8 compact JSON [seed,source,impression_id]), then (source,impression_id); floor(8*N/10), floor(N/10), remainder",
+        "temporal_leakage_expected": true,
+        "evaluation_labels_in_scoring": false
+      }
+    }
+  },
+  "evaluation_config": {
+    "metrics": [
+      "auc",
+      "mrr",
+      "ndcg@5",
+      "ndcg@10"
+    ],
+    "aggregation": "impression_macro",
+    "ranking_ties": "candidate_order",
+    "undefined_metric": "null_and_count",
+    "invalid_prediction": "error",
+    "history_quantiles": [
+      0.25,
+      0.75
+    ],
+    "history_quantile_method": "linear",
+    "history_fit_split": "train",
+    "cold_warm_grouping": "impression_composition",
+    "category_grouping": "impression_presence_overlapping",
+    "metadata_click_boundary": "strict_before_cutoff"
+  },
+  "split_stats": {
+    "impressions": 23013,
+    "clicks": 34922,
+    "candidates": 863574,
+    "min_time": "2019-11-09T00:01:13",
+    "max_time": "2019-11-15T23:56:06"
+  },
+  "source_stats": {
+    "impressions": 207104,
+    "clicks": 312805,
+    "candidates": 7720868,
+    "min_time": "2019-11-09T00:00:19",
+    "max_time": "2019-11-15T23:58:03"
+  },
+  "evaluation_impressions_in_training": 0,
+  "inputs": [
+    {
+      "path": "data/raw/train/behaviors.tsv",
+      "bytes": 92019716,
+      "sha256": "a424547c8fa17c9ea4879c2110221c2b2f2709f4f7615ede0b0d8e4765158658"
+    },
+    {
+      "path": "data/raw/dev/behaviors.tsv",
+      "bytes": 42838544,
+      "sha256": "b6c460e33b1a8693252ded6e626da7d3ccf78920eea2ec11889020bb7d8443ef"
+    },
+    {
+      "path": "data/raw/train/news.tsv",
+      "bytes": 41202121,
+      "sha256": "cd49d7da275e9c405f627d75a0de9d4ec6ad43ff8a8db5d23a447591676e09d6"
+    },
+    {
+      "path": "data/raw/dev/news.tsv",
+      "bytes": 33519092,
+      "sha256": "e5d144667558c449d16084fe6bfa01940c2f5d5785ea9f9110292bc3b94eb822"
+    },
+    {
+      "path": "configs/eval_config.yaml",
+      "bytes": 478,
+      "sha256": "c617461966c18041104492e414e793babca4931f6cc936634570065e20a066e8"
+    },
+    {
+      "path": "/kaggle/working/e1-main-g1-s1/random/candidate_scores.csv",
+      "bytes": 28730984,
+      "sha256": "4e348b595f424debff2eadfcea5238c32a15b40b883070d08e16210cf7c99973"
+    },
+    {
+      "path": "/kaggle/working/e1-main-g1-s1/random/model_provenance.json",
+      "bytes": 3750,
+      "sha256": "d5a775e80aa0c55b6f0b881598dbe3f75a1c8b13b635f6bd722a51976899eb55"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/kaggle/working/e1-main-g1-s1/random/metrics/overall.csv",
+      "bytes": 207,
+      "sha256": "a604808930ebcdf4265f7b75f724e9a96b378881f99f41b0febde89ee98a8b3d"
+    },
+    {
+      "path": "/kaggle/working/e1-main-g1-s1/random/per_impression/per_impression.csv",
+      "bytes": 56034731,
+      "sha256": "cd9d6b8c73acb315e2a89931f9ff230a8838193c46d409bf18b9dbfda02a9579"
+    }
+  ],
+  "e1_code_sha256": "76736989520566f1fb14d1f14a73364b72c2c2a3f6eed0f96623737a6114557d",
+  "overall": [
+    {
+      "metric": "auc",
+      "mean": 0.7330750830615796,
+      "n_impressions": 23013,
+      "n_valid": 23013,
+      "n_undefined": 0
+    },
+    {
+      "metric": "mrr",
+      "mean": 0.3806374018162173,
+      "n_impressions": 23013,
+      "n_valid": 23013,
+      "n_undefined": 0
+    },
+    {
+      "metric": "ndcg@5",
+      "mean": 0.41983695731783116,
+      "n_impressions": 23013,
+      "n_valid": 23013,
+      "n_undefined": 0
+    },
+    {
+      "metric": "ndcg@10",
+      "mean": 0.4778163400653614,
+      "n_impressions": 23013,
+      "n_valid": 23013,
+      "n_undefined": 0
+    }
+  ]
+}

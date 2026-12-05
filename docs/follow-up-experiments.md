@@ -165,6 +165,20 @@ python -m scripts.run_kaggle_queue --packages-dir outputs/dual-packages --seed-r
 
 Máy điều phối cần bật và có mạng để gửi lượt mới hoặc tải kết quả. Các lượt đã gửi thực thi trên Kaggle. Hàng đợi lưu kết quả tổng hợp vào thư mục state; các bảng GitHub phản ánh những lượt đã được đối chiếu ở lần cập nhật tài liệu. Nếu một lượt lỗi hoặc lệch cấu hình/checksum, state chuyển sang `needs_attention` để kiểm tra trước khi gửi tiếp. Khi mất kết nối tạm thời, quy trình chờ rồi thử lại. File `stop-after-active` trong thư mục state yêu cầu thu nốt các lượt đang chạy và dừng gửi mới.
 
+### Theo dõi trực tiếp và xem log
+
+Mở một cửa sổ riêng để xem trạng thái từng phiên, tác vụ/seed, quota của từng tài khoản, thời điểm bản cập nhật và tình trạng tiến trình điều phối:
+
+```powershell
+python -m scripts.watch_kaggle_queue --state-dir outputs/dual-queue
+```
+
+Bảng đọc lại mỗi 10 giây; bộ điều phối hỏi Kaggle khoảng một phút/lần khi có phiên hoạt động. Bảng cảnh báo nếu tiến trình điều phối đã dừng hoặc dữ liệu quá ba phút chưa cập nhật; nó không coi trạng thái cũ là bằng chứng Kaggle vẫn đang chạy. Thêm `--once` để xem một bản chụp. Đóng cửa sổ theo dõi không dừng hàng đợi hoặc các phiên Kaggle.
+
+Các tệp được tạo trong thư mục state: `live-monitor.txt` là bản xem hiện tại; `links.txt` có liên kết Kaggle từng phiên và vị trí log đã tải; `activity.log` là nhật ký thay đổi dễ đọc; `observations.jsonl` là cùng các quan sát ở dạng có cấu trúc. Quan sát đầu tiên được ghi rõ là bản chụp lúc bắt đầu xem, không phải thời điểm sự kiện thực sự xảy ra. Các lần lỗi cũ của phiên đã gửi lại được ghi riêng với trạng thái hiện tại.
+
+Log huấn luyện từng epoch đang được các gói hiện tại ghi vào tệp trên Kaggle; bộ điều phối tải các tệp đó khi phiên kết thúc. Vì vậy cửa sổ xem phân biệt rõ **trạng thái phiên đang chạy** với **log huấn luyện đã hoàn tất và tải về**, không hiển thị tiến độ epoch giả. Log đầu ra từng tác vụ nằm ở `raw/<tên-phiên>/main-batch/<graph>-<protocol>-s<seed>.log`; log tải và tổng hợp ở `logs/`. Các nhật ký quan sát không chứa thông tin đăng nhập và không chỉnh sửa trạng thái điều phối.
+
 ## E1. So sánh theo protocol
 
 - **Clean GTS** dùng train 09–14/11 và test 15/11, với cạnh click trước 00:00 ngày test.

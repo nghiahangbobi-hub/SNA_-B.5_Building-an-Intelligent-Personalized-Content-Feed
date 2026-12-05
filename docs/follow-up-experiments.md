@@ -101,22 +101,22 @@ Bảng hiển thị nDCG@10. GTS clean và static chấm cùng 73.152 impression
 |---|---|---|---|---|---|
 | B2 | seed 0, đếm click | 0.30982 | 0.37230 | 0.37419 | [CSV Phúc](../results/phuc/metrics.csv) |
 | B6 | seed 0, 5 epoch, 400 chiều | 0.41278 | 0.41278 | 0.48560 | [CSV](../results/e1/b6_random.csv) |
-| G1 | 6 epoch, 256 chiều; clean/static 3 seed, random 2 seed | 0.40785 ± 0.00361 | 0.40824 ± 0.00278 | 0.47663 ± 0.00167 | [CSV tổng hợp](../results/e1/main/summary.csv) |
+| G1 | 6 epoch, 256 chiều; clean/static 3 seed, random 4 seed | 0.40785 ± 0.00361 | 0.40824 ± 0.00278 | 0.47615 ± 0.00155 | [CSV tổng hợp](../results/e1/main/summary.csv) |
 | G5 | seed 0, 9 epoch, 256 chiều | 0.42468 | 0.42967 | 0.47444 | [CSV](../results/e1/main/G5/overall.csv) |
 
-G1/G5 dùng cấu hình chính 256 chiều, 16 attention head và batch 64. G1 chạy 6 epoch, G5 chạy 9 epoch. Các ô ± là trung bình và độ lệch chuẩn mẫu của những seed đã có ở từng protocol. G1 clean/static có seed 0–2, random có seed 0–1; G5 hiện có seed 0. Nguồn clean là paired_clean của cùng mô hình được chấm static. Các kết quả pilot một epoch được lưu ở phần chi tiết phía dưới.
+G1/G5 dùng cấu hình chính 256 chiều, 16 attention head và batch 64. G1 chạy 6 epoch, G5 chạy 9 epoch. Các ô ± là trung bình và độ lệch chuẩn mẫu của những seed đã có ở từng protocol. G1 clean/static có seed 0–2, random có seed 0–3; G5 hiện có seed 0. Nguồn clean là paired_clean của cùng mô hình được chấm static. Các kết quả pilot một epoch được lưu ở phần chi tiết phía dưới.
 
 
 #### Đối chiếu ghép cặp E1 cấu hình chính
 
 | Mô hình | Δ static − clean, 73.152 impression | CI 95% theo user | Δ random − clean, 7.401 impression chung | CI 95% theo user |
 |---|---|---|---|---|
-| G1 (static 3 seed, random 2 seed) | +0.00039 | [−0.00023, 0.00100] | +0.06893 | [0.06378, 0.07408] |
+| G1 (ghép cặp static và random: 3 seed) | +0.00039 | [−0.00023, 0.00100] | +0.06650 | [0.06171, 0.07129] |
 | G5 | +0.00499 | [0.00397, 0.00601] | +0.05284 | [0.04725, 0.05843] |
 
-Khoảng tin cậy được tính sau khi lấy trung bình metric từng impression qua các seed tương ứng, rồi gom sai số theo cụm user. CI có điều kiện trên các mô hình đã huấn luyện; độ lệch chuẩn chênh lệch giữa seed được lưu riêng. Với G1 random, chỉ lấy cặp clean/random của seed 0–1. Random thay đổi dữ liệu huấn luyện, kích thước phân vùng và quan hệ thời gian. Phép so sánh trên 7.401 impression chung cố định tập chấm. [Bảng ghép cặp tổng hợp](../results/e1/main/paired_summary.csv) · [Kết quả từng seed](../results/e1/main/by_seed.csv)
+Khoảng tin cậy được tính sau khi lấy trung bình metric từng impression qua các seed tương ứng, rồi gom sai số theo cụm user. CI có điều kiện trên các mô hình đã huấn luyện; độ lệch chuẩn chênh lệch giữa seed được lưu riêng. Với G1 random, chỉ lấy cặp clean/random của seed 0–2; random seed 3 đã vào bảng điểm tổng thể nhưng chưa có temporal seed 3 để ghép cặp. Random thay đổi dữ liệu huấn luyện, kích thước phân vùng và quan hệ thời gian. Phép so sánh trên 7.401 impression chung cố định tập chấm. [Bảng ghép cặp tổng hợp](../results/e1/main/paired_summary.csv) · [Kết quả từng seed](../results/e1/main/by_seed.csv)
 
-Static của G1 tăng lần lượt +0.00126, +0.00030 và −0.00039 ở seed 0–2. CI theo user của trung bình ba seed chứa 0, nên mức tăng quan sát ở seed 0 chưa ổn định. G5 seed 0 tăng +0.00499; các seed còn lại đang được bổ sung. B6 giữ nguyên scores ở đối chứng static. Random của G1 tăng trên cả hai seed ở tập impression chung; kết luận H4 cần ghi rõ tác động đồng thời của phân vùng huấn luyện và thời gian.
+Static của G1 tăng lần lượt +0.00126, +0.00030 và −0.00039 ở seed 0–2. CI theo user của trung bình ba seed chứa 0, nên mức tăng quan sát ở seed 0 chưa ổn định. G5 seed 0 tăng +0.00499; các seed còn lại đang được bổ sung. B6 giữ nguyên scores ở đối chứng static. Random của G1 tăng trên cả ba seed đã ghép cặp ở tập impression chung; kết luận H4 cần ghi rõ tác động đồng thời của phân vùng huấn luyện và thời gian.
 
 ### Các số liệu còn thiếu theo proposal
 
@@ -126,7 +126,7 @@ Static của G1 tăng lần lượt +0.00126, +0.00030 và −0.00039 ở seed 0
 | E2 bắt buộc | B1/B5/B6/G5 có 5 seed; B2–B4 có kết quả tất định | B1/B5/B6/G5 đã đủ 5 seed; ghi chính sách seed của baseline tất định |
 | E2 mở rộng | B7/B8 có điểm seed 0 | B7 đủ 5 seed; B8 cần được ghi rõ là baseline tất định |
 | E3 bắt buộc | G0/G1/G2/G3/G5 có đủ 5 seed và kiểm định | Các cấu hình bắt buộc đã có bảng số liệu |
-| E1 bắt buộc | G1 clean/static có 3 seed, random có 2; G5 có seed 0 | G1 random seed 2 và seed 3–4; G5 seed 1–4 đang trong hàng đợi; validation nếu cần đủ hai split |
+| E1 bắt buộc | G1 clean/static có 3 seed, random có 4; G5 có seed 0 | G1 temporal seed 3–4 và random seed 4; G5 seed 1–4 đang trong hàng đợi; validation nếu cần đủ hai split |
 | E4 nên có | Pilot bỏ R1/R3/R4 qua 3 seed; cấu hình chính bỏ R1 đã xong seed 0 | R1 seed 1–2 và R3/R4/R2+R5 seed 0–2 đang trong hàng đợi; user/fusion/encoder/loss là các ablation mở rộng |
 | E5 bắt buộc | History, cold/warm, clicked category; Recall@10; khoảng tin cậy theo user | Đã có các nhóm yêu cầu; có thể bổ sung hiệu chỉnh so sánh nhóm và CI cho Recall@10 khi mở rộng phân tích |
 | Mở rộng tùy chọn | Đã có code lõi THG-Rec | B9 GLORY, G4/R6, HGT, E6 rolling window và E7 Topic/Intent chưa có bảng kết quả |
@@ -154,6 +154,8 @@ Bỏ `--dry-run` để thực thi với thông tin đăng nhập Kaggle đã c�
 Cập nhật [kế hoạch ngày 05/12/2026](../results/run_tracking/dual_account_plan_20261205.json): dùng đồng thời `dienquochuy` và `nhocmecode`, mỗi tài khoản nhận 6 gói / 12 lượt huấn luyện khác nhau. Hàng đợi một tài khoản cũ đã dừng gửi; hàng đợi chung giữ nguyên 8 lượt đã xác minh. **Không gửi lượt mới trước 07:00 ngày 05/12/2026, giờ Việt Nam.** Kiểm tra quota thực tế tại thời điểm gửi, ưu tiên gửi `dienquochuy` trước, sau đó gửi `nhocmecode` để chạy song song. Nếu tài khoản ưu tiên chưa đủ quota cho lượt đầu, cả hàng đợi tiếp tục chờ. Các gói trên `dienquochuy` đọc bản cache riêng tư có cùng SHA-256 với bản tham chiếu; mã huấn luyện, dữ liệu và seed giữ nguyên.
 
 Đã kiểm tra tiến trình điều phối lúc 00:45 ngày 05/12: `waiting_for_start`, 12 gói vẫn `PREPARED`, chưa gửi thêm lượt; cả hai tài khoản đã đọc được quota và không có lỗi. Bước tổng hợp khởi động đối chiếu được 3 cặp E1 và 1 ablation E4 có sẵn. [Bằng chứng khởi động](../results/run_tracking/dual_account_startup_20261205.json) · [Kiểm tra 276 test](../results/run_tracking/dual_account_validation_20261205.json). Đây là bản chụp lúc kiểm tra, không phải trạng thái trực tiếp của các lượt sau 07:00.
+
+Cập nhật sau 09:00 ngày 05/12: đã gửi các gói đầu tiên từ 07:00. Gói 02 (`nhocmecode`) hoàn tất thêm random G1 seed 2–3, nâng tổng số lượt đã xác minh lên **10/32**, còn **22 lượt**. Hai gói 01/04 (`dienquochuy`) ở phiên bản 1 dừng trước huấn luyện vì bản cache chuyển sang tài khoản này thiếu `manifest.json`; đã bổ sung nguyên bản manifest và kiểm tra toàn bộ 65.238 bài báo bằng `EmbeddingStore.load` trước khi gửi lại phiên bản 2. Các tệp nhúng và ID giữ nguyên SHA-256. Hàng đợi đã tiếp tục trên hai tài khoản. [Bản chụp tiến độ và khôi phục](../results/run_tracking/20261205.json). Bảng kết quả phía trên chỉ gồm lượt hoàn tất đã xác minh.
 
 Tham số `--accounts` nhận đường dẫn JSON cục bộ ánh xạ username → thư mục chứa `kaggle.json`, theo thứ tự ưu tiên gửi. Không lưu khóa đăng nhập vào repository. Mỗi lệnh Kaggle dùng môi trường riêng và kiểm tra username khớp chủ sở hữu gói, tránh dùng nhầm tài khoản. `--not-before` bắt buộc có múi giờ; quota và trạng thái mỗi tài khoản nằm trong `quotas` của state.
 

@@ -1,0 +1,7 @@
+{
+  "graph": "G1",
+  "seed": 3,
+  "protocol": "random",
+  "scope": "Standalone random fit; matching temporal seed 3 is still pending.",
+  "source_manifest_sha256": "3fafdc567ff7f8611c12c647c31b6c1bb30ed2be2800572721b890a032d32e11"
+}

@@ -1,0 +1,309 @@
+{
+  "recorded_local": "2026-12-05T09:12:40.968661+07:00",
+  "code_revision": "9f4e0e9914a77b21d4877e096250ed716089427f",
+  "scope": "Main E1/E4 runs on two Kaggle accounts",
+  "expected_main_training_fits": 32,
+  "verified_main_training_fits": 10,
+  "remaining_main_training_fits": 22,
+  "new_completed_cases": [
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 2,
+      "epochs": 6,
+      "kaggle_ref": "nhocmecode/sna-main-batch-02-20261204/1"
+    },
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 3,
+      "epochs": 6,
+      "kaggle_ref": "nhocmecode/sna-main-batch-02-20261204/1"
+    }
+  ],
+  "queue": {
+    "pid": 15416,
+    "status": "running",
+    "account_priority": [
+      "dienquochuy",
+      "nhocmecode"
+    ],
+    "not_before": "2026-12-05T07:00:00+07:00",
+    "quotas": {
+      "dienquochuy": {
+        "resource": "GPU",
+        "used": "0.10h",
+        "remaining": "29.90h",
+        "total": "30.00h",
+        "refreshAt": "2026-12-12T00:00:00+00:00"
+      },
+      "nhocmecode": {
+        "resource": "GPU",
+        "used": "4.01h",
+        "remaining": "25.99h",
+        "total": "30.00h",
+        "refreshAt": "2026-12-12T00:00:00+00:00"
+      }
+    },
+    "jobs": [
+      {
+        "ref": "dienquochuy/sna-main-batch-01-20261204",
+        "status": "QUEUED",
+        "version": 2,
+        "submitted_utc": "2026-12-05T02:08:39.790761+00:00",
+        "failed_attempts": [
+          {
+            "version": 1,
+            "status": "ERROR",
+            "submitted_utc": "2026-12-05T00:00:06.948063+00:00",
+            "cause": "Private cache dataset v1 omitted manifest.json; v2 includes exact reference manifest; no epoch completed."
+          }
+        ]
+      },
+      {
+        "ref": "nhocmecode/sna-main-batch-02-20261204",
+        "status": "VERIFIED",
+        "version": 1,
+        "submitted_utc": "2026-12-05T00:00:14.932030+00:00"
+      },
+      {
+        "ref": "nhocmecode/sna-main-batch-03-20261204",
+        "status": "RUNNING",
+        "version": 1,
+        "submitted_utc": "2026-12-05T00:00:18.988702+00:00"
+      },
+      {
+        "ref": "dienquochuy/sna-main-batch-04-20261204",
+        "status": "RUNNING",
+        "version": 2,
+        "submitted_utc": "2026-12-05T02:08:43.220753+00:00",
+        "failed_attempts": [
+          {
+            "version": 1,
+            "status": "ERROR",
+            "submitted_utc": "2026-12-05T00:00:10.951955+00:00",
+            "cause": "Private cache dataset v1 omitted manifest.json; v2 includes exact reference manifest; no epoch completed."
+          }
+        ]
+      },
+      {
+        "ref": "nhocmecode/sna-main-batch-05-20261204",
+        "status": "RUNNING",
+        "version": 1,
+        "submitted_utc": "2026-12-05T02:08:47.166345+00:00"
+      },
+      {
+        "ref": "dienquochuy/sna-main-batch-06-20261204",
+        "status": "PREPARED"
+      },
+      {
+        "ref": "nhocmecode/sna-main-batch-07-20261204",
+        "status": "PREPARED"
+      },
+      {
+        "ref": "dienquochuy/sna-main-batch-08-20261204",
+        "status": "PREPARED"
+      },
+      {
+        "ref": "nhocmecode/sna-main-batch-09-20261204",
+        "status": "PREPARED"
+      },
+      {
+        "ref": "dienquochuy/sna-main-batch-10-20261204",
+        "status": "PREPARED"
+      },
+      {
+        "ref": "nhocmecode/sna-main-batch-11-20261204",
+        "status": "PREPARED"
+      },
+      {
+        "ref": "dienquochuy/sna-main-batch-12-20261204",
+        "status": "PREPARED"
+      }
+    ],
+    "state_file": "C:\\HOCTAP\\HOCTAP\\MXH\\Building an Intelligent Personalized Content Feed\\SourceCode\\sna-experiment-inputs\\dual-quota-queue\\state.json",
+    "progress_file": "C:\\HOCTAP\\HOCTAP\\MXH\\Building an Intelligent Personalized Content Feed\\SourceCode\\sna-experiment-inputs\\dual-quota-queue\\progress.txt",
+    "requires_local_coordinator_running": true
+  },
+  "cache_recovery": {
+    "cause": "Huy cache dataset v1 omitted manifest.json; both initial packages failed while loading cache, before training.",
+    "fixed_cache": "dienquochuy/sna-minilm-cuda-cache-20261205",
+    "version": 2,
+    "remote_status": "ready; manifest.json is listed with size 1803 bytes",
+    "preflight": {
+      "status": "passed",
+      "loader": "EmbeddingStore.load",
+      "news_count": 65238,
+      "encoded_news": 65238,
+      "files_sha256": {
+        "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6",
+        "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5",
+        "manifest.json": "f22b08bd4970cf062ddb4af90574f5497c22c5eee10c201c6f2bfdce80d8544f"
+      }
+    },
+    "retries": "Only failed dienquochuy package versions 1 were reset after preserving their outputs and statuses. Versions 2 have been submitted. Other account jobs were retained."
+  },
+  "overall_seed_counts": {
+    "G1": {
+      "gts_clean": 3,
+      "gts_static": 3,
+      "random": 4
+    },
+    "G5": {
+      "gts_clean": 1,
+      "gts_static": 1,
+      "random": 1
+    }
+  },
+  "paired_seed_counts": {
+    "G1": {
+      "static_minus_clean": 3,
+      "random_minus_clean_common": 3
+    },
+    "G5": {
+      "static_minus_clean": 1,
+      "random_minus_clean_common": 1
+    }
+  },
+  "verification": "Full raw run hashes and model settings verified by queue; published means agree with the independent queue aggregation to 1e-12; unchanged paired comparisons match prior tables to 1e-12.",
+  "pending_cases": [
+    {
+      "graph": "G1",
+      "protocol": "gts_static",
+      "seed": 3,
+      "epochs": 6
+    },
+    {
+      "graph": "G1",
+      "protocol": "gts_static",
+      "seed": 4,
+      "epochs": 6
+    },
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 4,
+      "epochs": 6
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "protocol": "gts_clean",
+      "seed": 0,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 1,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 2,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 3,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 4,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 1,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 2,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 3,
+      "epochs": 9
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 4,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R1",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R1",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R3",
+      "protocol": "gts_clean",
+      "seed": 0,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R3",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R3",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R4",
+      "protocol": "gts_clean",
+      "seed": 0,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R4",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R4",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9
+    }
+  ],
+  "artifact_sha256": {
+    "results/e1/main/summary.csv": "6713929316cd330ccf38f6efe6fa7c35d68d17c8bd8cffd6d180a7e57434cd2b",
+    "results/e1/main/by_seed.csv": "fd3de06d68765d003f897d957f99834ad10b1e2d01bea7dc97750137d394bea0",
+    "results/e1/main/paired_summary.csv": "a2bf249949e0bda1a02dcfd97523e1dae1e6d0703cc0198811ffa16c4164d4fd",
+    "results/e1/main/aggregation.json": "fefbc28bbf8f438a62eb1465b7a973a680f879d11a279d1989b00b69336fd712"
+  }
+}

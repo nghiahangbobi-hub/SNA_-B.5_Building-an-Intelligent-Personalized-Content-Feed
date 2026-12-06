@@ -82,15 +82,16 @@ def render(state, root, now, alive):
     known = len(state.get('known_runs', {}))
     updated = state.get('updated_utc')
     age = (now - datetime.fromisoformat(updated)).total_seconds() if updated else None
-    health = 'Đang hoạt động' if alive is True else 'ĐÃ DỪNG' if alive is False else 'Chưa xác định được'
+    complete = state.get('queue_status') == 'complete'
+    health = 'Đã hoàn tất' if complete else ('Đang hoạt động' if alive is True else 'ĐÃ DỪNG' if alive is False else 'Chưa xác định được')
     lines = ['THEO DÕI KAGGLE — HUY / PHÚC', '=' * 90,
              f"Bảng xem: {now.astimezone(LOCAL):%d/%m/%Y %H:%M:%S}  |  Dữ liệu hàng đợi: {local_time(updated)}",
              f"Bộ điều phối: {health} (PID {state.get('pid', '—')})  |  {state.get('queue_status', '—')}",
              f"Đã xác minh: {known}/32 lượt huấn luyện  |  Còn: {32-known}",
              f"Phiên đang chạy: {counts['RUNNING']}  |  Chờ GPU: {counts['QUEUED']}  |  Chưa gửi: {counts['PREPARED']}"]
-    if alive is False:
+    if alive is False and not complete:
         lines.append('CHÚ Ý: bộ điều phối đã dừng. Trạng thái lưu bên dưới có thể chưa phản ánh Kaggle hiện tại.')
-    if age is not None and age > 180:
+    if age is not None and age > 180 and not complete:
         lines.append(f'CHÚ Ý: chưa có bản cập nhật trong {age/60:.1f} phút; xem log tải kết quả và lỗi.')
     if state.get('error'):
         lines.extend(['LỖI HIỆN TẠI:', str(state['error'])[:1000]])

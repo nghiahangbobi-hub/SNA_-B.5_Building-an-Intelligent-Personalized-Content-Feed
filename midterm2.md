@@ -315,7 +315,7 @@ B3, B4 chưa cập nhật hồ sơ user bằng click 09–14/11, trong khi mô h
 
 *Bảng 4. E1 trên test, seed 0. \* Random split có tập test khác, chỉ dùng để tham khảo, không phải so sánh nhân quả.*
 
-Cùng mô hình, cùng 73.152 impression test, chỉ cần đếm popularity bằng dữ liệu chứa nhãn tương lai đã làm nDCG@10 tăng 20,2%, đưa B2 từ gần Random lên gần bằng B3. Trên validation, mức tăng là 14,9% (đếm trên cả 09–15/11) và 34,0% (random split). Kết quả này xác nhận vế đầu của H4. Vế “mô hình đồ thị bị thổi phồng nhiều hơn” chưa kiểm được vì E1 mới chạy với B2; sẽ chạy tiếp cho B6, G1 và THG-Rec.
+Cùng mô hình, cùng 73.152 impression test, chỉ cần đếm popularity bằng dữ liệu chứa nhãn tương lai đã làm nDCG@10 tăng 20,2%, đưa B2 từ gần Random lên gần bằng B3. Trên validation, mức tăng là 14,9% (đếm trên cả 09–15/11) và 34,0% (random split). Kết quả này xác nhận vế đầu của H4. Đây là kết quả ban đầu với B2. Bản cập nhật ngày 06/12 đã có E1 G1/G5 đủ 5 seed và E4 bốn biến thể đủ 3 seed; xem [tổng hợp mới](docs/follow-up-experiments.md).
 
 #### 8.4 Kết quả theo nhóm user (E5, sơ bộ)
 
@@ -536,11 +536,11 @@ Cập nhật ngày 04/12/2026 từ các artifact đang lưu. [Bảng tổng hợ
 | B5 LightGCN | Bắt buộc | Đủ 5 seed ở 50 epoch, chọn trên validation | Đã có artifact và kiểm định ghép cặp G5–B5 |
 | B6 NRMS-GloVe | Bắt buộc | Có test 5 epoch qua 5 seed | Đã đưa vào bảng E2 |
 | THG-Rec và E3 | Bắt buộc | Có G0/G1/G2/G3/G5 qua 5 seed | Đã tổng hợp mean ± std và kiểm định Holm |
-| E1 leakage | Bắt buộc | G1 clean/static có 3 seed, random 4 seed; G5 có seed 0 | Hoàn tất G1/G5 5 seed qua hàng đợi Kaggle; static G1 trung bình 3 seed có CI chứa 0 |
+| E1 leakage | Bắt buộc | G1/G5 đủ 5 seed cho cả ba protocol; có CI ghép cặp | Đã hoàn tất kế hoạch G1/G5; B6 random hiện seed 0, validation là phần mở rộng |
 | E2 so sánh chính | Bắt buộc | B1/B5/B6/G5 đủ 5 seed; có kiểm định với B5/B6 | Ghi rõ baseline tất định và giới hạn B7 một epoch |
 | E5 theo nhóm | Bắt buộc | Có 5 seed, category tin được click, CI theo user và Recall@10 cold/warm | Hiệu chỉnh so sánh nhóm khi kết luận kiểm định |
 | B7/B8 | Nên có | Có seed 0 | B7 thêm seed; B8 ghi là tất định |
-| E4 ablation | Nên có | Pilot 3 seed; bỏ R1 cấu hình chính seed 0 giảm nDCG@10 0,00495 | Hoàn tất 3 seed cho R1/R3/R4/R2+R5; các ablation user/fusion/encoder/loss |
+| E4 ablation | Nên có | Đủ 3 seed cấu hình chính cho R1/R3/R4/R2+R5; pilot lưu riêng | Bỏ R2+R5/R3 giảm điểm trung bình; R1/R4 gần 0; user/fusion/encoder/loss chưa chạy |
 | E6/E7, G4/R6, B9, HGT | Có thì tốt | Chưa có bảng kết quả | Thực hiện khi mở rộng phạm vi thực nghiệm |
 
 *Bảng A.6. Trạng thái đối chiếu proposal. Các mục 8.2–8.5 giữ số liệu lịch sử của những lượt chạy trước, bảng tổng hợp liên kết ở trên chứa kết quả cập nhật.*

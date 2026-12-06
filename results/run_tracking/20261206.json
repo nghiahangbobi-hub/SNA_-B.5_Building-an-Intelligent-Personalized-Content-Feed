@@ -1,0 +1,382 @@
+{
+  "recorded_local": "2026-12-06T09:57:26.148307+07:00",
+  "status": "complete",
+  "scope": "Planned main E1 G1/G5 fits, seeds 0-4; four E4 relation ablations, seeds 0-2. Optional new-method extensions and other proposal experiments are outside these 32 fits.",
+  "verified_main_training_fits": 32,
+  "expected_main_training_fits": 32,
+  "remaining_main_training_fits": 0,
+  "collected_e1_pairs": 10,
+  "collected_e4_ablations": 12,
+  "training_finished_local": "2026-12-06T02:10:27.068051+07:00",
+  "collection_finished_local": "2026-12-06T09:52:41.407248+07:00",
+  "collection_recovery": "Local coordinator was no longer running and its last snapshot was 01:51 on 06/12; final Kaggle version was COMPLETE. Resumed the same saved queue, downloaded final outputs and verified them. No fit was resubmitted during recovery.",
+  "source_code_before_publication": "4d872516573f573d3d0bde6dc2b720027512b622",
+  "frozen_analysis_commit": "f639db8256e0fa656013ea2b84cb81af4687bab3",
+  "main_batch_source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e",
+  "verification": {
+    "raw_runs": "All manifests, main model settings, epoch logs, cache hashes, split sizes and raw artifact SHA-256 checked by the queue.",
+    "e1_aggregation": "120 unique graph/protocol/seed/metric rows; all means and seed counts agree with the independent queue summary to 1e-12. Paired comparisons use identical impression/user alignment and all five seeds.",
+    "e4_aggregation": "48 ablation/seed/metric rows; each of four relations has 3 seeds and matched G5 references on seeds 0-2; collector validated controls and artifacts.",
+    "monitor_tests": {
+      "command": "python -m pytest tests/test_kaggle_monitor.py -q",
+      "passed": 6
+    },
+    "limitations": "User-clustered intervals are conditional on trained seeds. Three-seed ablation means/std are descriptive, not a claim of significance across all training randomness."
+  },
+  "known_runs": [
+    {
+      "graph": "G1",
+      "protocol": "gts_static",
+      "seed": 0,
+      "epochs": 6,
+      "observed_hours": 1.4213015119763888
+    },
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 0,
+      "epochs": 6,
+      "observed_hours": 1.8140025337108334
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 0,
+      "epochs": 9,
+      "observed_hours": 2.9879442816941664
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 0,
+      "epochs": 9,
+      "observed_hours": 3.892115008453611
+    },
+    {
+      "graph": "G1",
+      "protocol": "gts_static",
+      "seed": 1,
+      "epochs": 6,
+      "observed_hours": 1.396215466368889
+    },
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 1,
+      "epochs": 6,
+      "observed_hours": 1.7931646047919445
+    },
+    {
+      "graph": "G1",
+      "protocol": "gts_static",
+      "seed": 2,
+      "epochs": 6,
+      "observed_hours": 1.3245799302777777
+    },
+    {
+      "graph": "G5_without_R1",
+      "protocol": "gts_clean",
+      "seed": 0,
+      "epochs": 9,
+      "observed_hours": 1.7345133197222222
+    },
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 2,
+      "epochs": 6,
+      "observed_hours": 1.7458067005555555
+    },
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 3,
+      "epochs": 6,
+      "observed_hours": 1.6719648652777779
+    },
+    {
+      "graph": "G1",
+      "protocol": "random",
+      "seed": 4,
+      "epochs": 6,
+      "observed_hours": 1.653512825
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "protocol": "gts_clean",
+      "seed": 0,
+      "epochs": 9,
+      "observed_hours": 2.4556406352777778
+    },
+    {
+      "graph": "G1",
+      "protocol": "gts_static",
+      "seed": 3,
+      "epochs": 6,
+      "observed_hours": 1.3781463505555556
+    },
+    {
+      "graph": "G1",
+      "protocol": "gts_static",
+      "seed": 4,
+      "epochs": 6,
+      "observed_hours": 1.335862828888889
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 3,
+      "epochs": 9,
+      "observed_hours": 2.838152753888889
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 4,
+      "epochs": 9,
+      "observed_hours": 3.2291742133333337
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 1,
+      "epochs": 9,
+      "observed_hours": 3.254699691111111
+    },
+    {
+      "graph": "G5",
+      "protocol": "gts_static",
+      "seed": 2,
+      "epochs": 9,
+      "observed_hours": 3.093575048888889
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 3,
+      "epochs": 9,
+      "observed_hours": 4.006316039444444
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 4,
+      "epochs": 9,
+      "observed_hours": 3.893650665555555
+    },
+    {
+      "graph": "G5_without_R1",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9,
+      "observed_hours": 1.8254888544444445
+    },
+    {
+      "graph": "G5_without_R1",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9,
+      "observed_hours": 1.718155646388889
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 1,
+      "epochs": 9,
+      "observed_hours": 3.9504621299999996
+    },
+    {
+      "graph": "G5",
+      "protocol": "random",
+      "seed": 2,
+      "epochs": 9,
+      "observed_hours": 3.8652523941666668
+    },
+    {
+      "graph": "G5_without_R3",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9,
+      "observed_hours": 2.795219260277778
+    },
+    {
+      "graph": "G5_without_R4",
+      "protocol": "gts_clean",
+      "seed": 0,
+      "epochs": 9,
+      "observed_hours": 2.6691844825
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9,
+      "observed_hours": 2.6158330241666667
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9,
+      "observed_hours": 2.421149628055556
+    },
+    {
+      "graph": "G5_without_R3",
+      "protocol": "gts_clean",
+      "seed": 0,
+      "epochs": 9,
+      "observed_hours": 2.9726727022222224
+    },
+    {
+      "graph": "G5_without_R3",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9,
+      "observed_hours": 3.195972030833333
+    },
+    {
+      "graph": "G5_without_R4",
+      "protocol": "gts_clean",
+      "seed": 1,
+      "epochs": 9,
+      "observed_hours": 2.5667299086111113
+    },
+    {
+      "graph": "G5_without_R4",
+      "protocol": "gts_clean",
+      "seed": 2,
+      "epochs": 9,
+      "observed_hours": 2.5139338147222223
+    }
+  ],
+  "jobs": [
+    {
+      "ref": "dienquochuy/sna-main-batch-01-20261204",
+      "version": 2,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T02:08:39.790761+00:00",
+      "failed_attempts": [
+        {
+          "version": 1,
+          "status": "ERROR",
+          "submitted_utc": "2026-12-05T00:00:06.948063+00:00",
+          "cause": "Private cache dataset v1 omitted manifest.json; v2 includes exact reference manifest; no epoch completed."
+        }
+      ]
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-02-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T00:00:14.932030+00:00"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-03-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T00:00:18.988702+00:00"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-04-20261204",
+      "version": 2,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T02:08:43.220753+00:00",
+      "failed_attempts": [
+        {
+          "version": 1,
+          "status": "ERROR",
+          "submitted_utc": "2026-12-05T00:00:10.951955+00:00",
+          "cause": "Private cache dataset v1 omitted manifest.json; v2 includes exact reference manifest; no epoch completed."
+        }
+      ]
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-05-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T02:08:47.166345+00:00"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-06-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T03:41:20.208026+00:00"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-07-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T02:30:26.654596+00:00"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-08-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T05:30:24.278882+00:00"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-09-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T05:26:17.997373+00:00"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-10-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T07:22:30.484378+00:00"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-11-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T06:34:07.167664+00:00"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-12-20261204",
+      "version": 1,
+      "status": "VERIFIED",
+      "submitted_utc": "2026-12-05T08:35:46.743420+00:00"
+    }
+  ],
+  "final_task_timings": [
+    {
+      "task": {
+        "graph": "G5_without_R4",
+        "protocol": "gts_clean",
+        "seed": 1,
+        "epochs": 9,
+        "gpu": 0,
+        "estimated_hours": 3.361
+      },
+      "started_utc": "2026-12-05T16:36:26.840380+00:00",
+      "status": "completed",
+      "finished_utc": "2026-12-05T19:10:27.068051+00:00"
+    },
+    {
+      "task": {
+        "graph": "G5_without_R4",
+        "protocol": "gts_clean",
+        "seed": 2,
+        "epochs": 9,
+        "gpu": 1,
+        "estimated_hours": 3.361
+      },
+      "started_utc": "2026-12-05T16:36:26.840882+00:00",
+      "status": "completed",
+      "finished_utc": "2026-12-05T19:07:17.002615+00:00"
+    }
+  ],
+  "artifacts_sha256": {
+    "results/e1/main/summary.csv": "68808124b21ef0cb6c9c4d5de9729e778e763eb488a6e43eec96d6cf38e075c5",
+    "results/e1/main/by_seed.csv": "57f1c2c5c0b49295c1210c42f73611603bd6cf49e9bd31c16d9c043c6c9a7a50",
+    "results/e1/main/paired_summary.csv": "5263aba7004cd89377a77db7335047bf8501e603dcd1eb085a25bbf28f41875c",
+    "results/e1/main/aggregation.json": "303fd36011d4bd59ace22562cc53b9ebec00f78db98ac08a6d7679e74a787052",
+    "results/e4/main/summary.csv": "8e5a0423fe1dfffde487ad95289d753aaafa4e90dd81407c52ffe53e8623c6fe",
+    "results/e4/main/by_seed.csv": "4042b3b416ad7d961b8dccf1feb13241e05ff6491fcd228703a5865fa8bcdfc8",
+    "results/e4/main/paired_user.csv": "e101dae779fd4c50676eaf949483b72dc2dba2316ad8044d91f4e013403b2665",
+    "results/e4/main/manifest.json": "0fb3fbbfb8ea8788758050045455db4bc376bc432b931b92ab085e7834e2e997"
+  },
+  "live_state_file": "C:\\HOCTAP\\HOCTAP\\MXH\\Building an Intelligent Personalized Content Feed\\SourceCode\\sna-experiment-inputs\\dual-quota-queue\\state.json",
+  "progress_file": "C:\\HOCTAP\\HOCTAP\\MXH\\Building an Intelligent Personalized Content Feed\\SourceCode\\sna-experiment-inputs\\dual-quota-queue\\progress.txt"
+}

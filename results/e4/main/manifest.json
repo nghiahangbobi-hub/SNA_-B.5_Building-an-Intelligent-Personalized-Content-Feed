@@ -51,9 +51,74 @@
       "provenance_sha256": "c1f0906a213ce6ad497cf7c798b65f4b449eafcdb61cefd9d308fb51a978f30f"
     },
     {
+      "graph": "G5",
+      "seed": 1,
+      "provenance_sha256": "b296d6a88e025c73a0ab20e188be39208737c0770864ae9dfd9e323fcbd718f0"
+    },
+    {
+      "graph": "G5",
+      "seed": 2,
+      "provenance_sha256": "9abab991254a94d4aefedc5dd795202218f4eff136955c89f0a159096afc4fb7"
+    },
+    {
       "graph": "G5_without_R1",
       "seed": 0,
       "provenance_sha256": "5104d862451a3b4c5c24d91f72fc8470931413f9fa10437956668322132a596b"
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "seed": 0,
+      "provenance_sha256": "6666363bd1ed258c35d0f64e5c6336d312b0f82962bd2ab18e9a83258ac25891"
+    },
+    {
+      "graph": "G5_without_R1",
+      "seed": 1,
+      "provenance_sha256": "b9fedf3f6bfbcca23af0f2933b4207e3fc786c241c4cc8ec618af4ea99149288"
+    },
+    {
+      "graph": "G5_without_R1",
+      "seed": 2,
+      "provenance_sha256": "a99b0836a27134bec5753e3c7d6cd730803e3b25e37b7f3f282b0287cb9c1dc5"
+    },
+    {
+      "graph": "G5_without_R3",
+      "seed": 2,
+      "provenance_sha256": "b005728395914c969bbfff521e9617810854610f530c1a61cc5db16d23483d29"
+    },
+    {
+      "graph": "G5_without_R4",
+      "seed": 0,
+      "provenance_sha256": "cee2d0fdd2beac85d4cbb05715efe31e44b2fb056cce586bd93837f09e30ce7e"
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "seed": 1,
+      "provenance_sha256": "d9b816b3aa781e78ad76d445a6168f41e262fb0cc79eedc6f025e4903a87a84a"
+    },
+    {
+      "graph": "G5_without_R2_R5",
+      "seed": 2,
+      "provenance_sha256": "e51e860f10446b80bfd42f8ec827176d9c21d2d1a2756cd29a3f0a6bacb79b3d"
+    },
+    {
+      "graph": "G5_without_R3",
+      "seed": 0,
+      "provenance_sha256": "4924a294ee66571f1087ec150ac7891946d642565d1663a4ab50e2fe17913c3a"
+    },
+    {
+      "graph": "G5_without_R3",
+      "seed": 1,
+      "provenance_sha256": "e04e523ae230154127d86ba0d627522749234a45ca6da76f4b9a015a6e79c368"
+    },
+    {
+      "graph": "G5_without_R4",
+      "seed": 1,
+      "provenance_sha256": "3431ee1522efc2862d905ffa39e60486f46a415e3f83349cd07862be3d713739"
+    },
+    {
+      "graph": "G5_without_R4",
+      "seed": 2,
+      "provenance_sha256": "0cbd7da09cf960348dbb26b17d59796a47427ac22c5c80d579454dd44f8d32a2"
     }
   ]
 }

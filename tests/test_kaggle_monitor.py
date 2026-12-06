@@ -50,3 +50,12 @@ def test_dead_coordinator_and_stale_snapshot_are_visible(tmp_path):
 def test_process_liveness_probe_is_read_only():
     assert process_alive(os.getpid()) is True
     assert process_alive(0) is False
+
+
+def test_successful_queue_exit_is_not_a_dead_coordinator_alarm(tmp_path):
+    done = state()
+    done['queue_status'] = 'complete'
+    now = datetime(2026, 12, 6, 2, tzinfo=timezone.utc)
+    output = render(done, tmp_path, now, False)
+    assert 'Bộ điều phối: Đã hoàn tất' in output
+    assert 'CHÚ Ý:' not in output

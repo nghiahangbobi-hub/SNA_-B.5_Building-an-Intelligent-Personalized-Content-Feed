@@ -1,0 +1,53 @@
+{
+  "source_tables": {
+    "results/e1/main/G1/overall.csv": "5501b0ea559a29f0c747665c441e260ae7306f096d69acd7c28c873209e11ae4",
+    "results/e1/main/G1/seed-1/overall.csv": "36e314371cbe3151baedce9760a785d4120f7c61dc0d39ab542faaaaedc10935",
+    "results/e1/main/G1/seed-2/overall.csv": "3e0e3ce0212a42b7e278fd7dbce2b9d8d94bdcd4ed9fb45d9b7deff62d69a39b",
+    "results/e1/main/G1/seed-3/overall.csv": "e041624837686d5f6ca5f7fc25fcc54204f35e38d117a4db5f08fc6da2ca255a",
+    "results/e1/main/G1/seed-4/overall.csv": "e6871911c70e952a47f946073d6350add893e7a29f8c48f445a00e14ab3ee5f0",
+    "results/e1/main/G5/overall.csv": "484ed9f69829fb293b72e5072b5918cf131b1adab1b803eca87a611449bbd2dc",
+    "results/e1/main/G5/seed-1/overall.csv": "16d15e6d0321e2c1511c5dbd46fd799c283f47e5f36c9d54f4265c6a884476c0",
+    "results/e1/main/G5/seed-2/overall.csv": "afef69da499c8b158b7110658b5d1589f6ad0ce82b315f6ae8edb724ade68e93",
+    "results/e1/main/G5/seed-3/overall.csv": "d50d240985a1080de377ee7ee3754f546934ac22f807e92df92afa244cfa4f94",
+    "results/e1/main/G5/seed-4/overall.csv": "88baecf3ece34edd88ac7f787b059bf0c77ba5ec53adcae5d9511d2bd02198cc"
+  },
+  "source_manifests": {
+    "G1/0/gts_static": "47b1b70d3da589889763cda6e096afb44f31df188650bae99108f5032b177ac6",
+    "G1/0/gts_clean": "ca56913c249d51d24f560144347defa383add4edc020349c110e065d3fd3dfd4",
+    "G1/0/random": "c0b8f3a252e8d4dfebac933004e4e22998d1f8f0bb82edee85062d482e80bd90",
+    "G1/1/gts_static": "b84672a35520c7c905617dc98d2decf99d37278a8d88018f73271d5bd99542d0",
+    "G1/1/gts_clean": "20bcf42a3917a4b93000b61b6861d9a73c1bb7ac04ffdaf89a3de8d2440901f2",
+    "G1/1/random": "a15c58e48f59b6c07fdcfa51dfff82d4b6f659cbf2e22e98bbb5f40827b89878",
+    "G1/2/gts_static": "167d477c72bfa9c3690dd7727aff6108148d7b58ea8a5afe337c664a988f9fc3",
+    "G1/2/gts_clean": "43b4d901a78284df323c0f1209e0e0e35fc53773e820eb3c0071983d9bc297d2",
+    "G1/2/random": "a6235cc43e72f5f26f127e434cccca1c4d62052f29cc69cad8c4e6a1f3009549",
+    "G1/3/random": "3fafdc567ff7f8611c12c647c31b6c1bb30ed2be2800572721b890a032d32e11",
+    "G1/4/random": "f5b1ab75d9a22ea410d3c45550be43e5e1a0cc31a444af6b66dc73e89c4ea23a",
+    "G1/3/gts_static": "db4a066818f29ab1d6872bbd1aa8ff1779ebf0ab92670092eca354f8e1958efb",
+    "G1/3/gts_clean": "a62533d0d854fb9dcbb321b172f2f9e06fb9d11d33fe6714519ff337370cb1cd",
+    "G1/4/gts_static": "aebdb0e2e5fb82f57efb527981a0db4aeec85e27974425f4c8561e7a7e5c8d9c",
+    "G1/4/gts_clean": "44844662113da138c7aac6610d329c9419c38f314e71839e53e7d6b33ab068fe",
+    "G5/0/gts_static": "8fd11e7bb4a860a658a98b3d084c2fe7da1e9f93255a6933cf3c8306aedda6c9",
+    "G5/0/gts_clean": "2d80843c67791b47b4d5b544a4fff81621d181086b085951adc1a019332b2eb5",
+    "G5/0/random": "0a469e1b027d330886906084807850d5ce3f1cc24cfdce8766f1d76d6fc3472a",
+    "G5/3/gts_static": "c3f6bacdfc16acd91ef3b7885683c64126f8c69cfd3e18e2c7bc0f85b33ca4fa",
+    "G5/3/gts_clean": "bd156545e34623975649539e3da45cab47ade0e721ace6e22e0de53a399b5e4b",
+    "G5/4/gts_static": "0cbd936fc0be4cfe5da9cc867c0130b09325fa268424657374ff0a213a74e9b6",
+    "G5/4/gts_clean": "bca8d588ef21ecf99f23383f2f5bf4d5495a253f0a3111779ba23fde59564b40",
+    "G5/1/gts_static": "76229ad399d2df8138ae5b1df2700968115b0a06d4be599f874ca7f11bdc5fd3",
+    "G5/1/gts_clean": "6443b1458a293833a9a05086d2c9f979a0a6c9c03b8d16d6dab922ad13632639",
+    "G5/2/gts_static": "aa44d0d6d5f4320d357695624c31b88ffbdbbb8662a7f4ccdd1409ebe1b82004",
+    "G5/2/gts_clean": "b41556cfb181196e4fe41c50146be14a4afe72093aa9e71a8c8d4f91dd74d99e",
+    "G5/3/random": "e35159c6facb7e753a1dfdca3ed6f83b58bb9554451ca696280a87abdaa65615",
+    "G5/4/random": "8c6e5526c702b1d8f961d15076e256f356768f25940afd23c753b39aad150b97",
+    "G5/1/random": "ffed95ae659158a5fb154fdff18b66269e4cf213cae53c759b1a610123a69cc1",
+    "G5/2/random": "bcfc7092f392c6e7d91141daecd82978723d503fec0f79749636fc76a0001939"
+  },
+  "method": "Average per-impression metrics across the listed trained seeds, then compute paired mean differences and normal 95% intervals with user-clustered standard errors. Paired comparisons use only seeds shared by both protocols.",
+  "limitation": "User intervals are conditional on the five listed trained seeds; sample std_seed_delta separately describes training variation.",
+  "artifacts": {
+    "by_seed.csv": "57f1c2c5c0b49295c1210c42f73611603bd6cf49e9bd31c16d9c043c6c9a7a50",
+    "summary.csv": "68808124b21ef0cb6c9c4d5de9729e778e763eb488a6e43eec96d6cf38e075c5",
+    "paired_summary.csv": "5263aba7004cd89377a77db7335047bf8501e603dcd1eb085a25bbf28f41875c"
+  }
+}

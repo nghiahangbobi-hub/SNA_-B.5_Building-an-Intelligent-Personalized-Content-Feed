@@ -1,0 +1,56 @@
+{
+  "policy": {
+    "r4_tie_policy": "timestamp_group",
+    "history_order": "static History first, retaining its sequence",
+    "click_order": "group positives by user and timestamp, then sort timestamps",
+    "multi_positive_event": "break the consecutive-click chain",
+    "r4_top_k_per_source": 10
+  },
+  "graphs": [
+    {
+      "graph": "Ghist",
+      "archived_edges": 1422581,
+      "reconstructed_edges": 1422581,
+      "all_edge_types_ids_and_weights_match": true,
+      "default_policy_csv_unchanged": true
+    },
+    {
+      "graph": "Ghist_click_0913",
+      "archived_edges": 1622271,
+      "reconstructed_edges": 1622271,
+      "all_edge_types_ids_and_weights_match": true,
+      "default_policy_csv_unchanged": true
+    },
+    {
+      "graph": "Ghist_click_0914",
+      "archived_edges": 1672064,
+      "reconstructed_edges": 1672064,
+      "all_edge_types_ids_and_weights_match": true,
+      "default_policy_csv_unchanged": true
+    }
+  ],
+  "archived_zip_sha256": "435fe1f36da58b48c73c8a97144011215362d8831eda8e6db3ee3bcfaeaae5aa",
+  "timestamp_diagnosis": {
+    "policy": "Group all impressions of each user at an identical timestamp; use a click only when the group has exactly one positive, otherwise break R4.",
+    "interpretation": "Reconstruction hypothesis; not proof of the original archived implementation.",
+    "tied_user_timestamp_groups": 17,
+    "cutoffs": [
+      {
+        "cutoff": "0913",
+        "archived_edges": 160460,
+        "reconstructed_edges": 160460,
+        "differing_pairs": 0,
+        "exact_edge_and_weight_match": true,
+        "examples": []
+      },
+      {
+        "cutoff": "0914",
+        "archived_edges": 163952,
+        "reconstructed_edges": 163952,
+        "differing_pairs": 0,
+        "exact_edge_and_weight_match": true,
+        "examples": []
+      }
+    ]
+  }
+}

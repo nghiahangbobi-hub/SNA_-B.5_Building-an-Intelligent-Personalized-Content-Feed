@@ -1,0 +1,2 @@
+# Optional: render report figures from the saved SNA CSV tables.
+matplotlib>=3.9,<4

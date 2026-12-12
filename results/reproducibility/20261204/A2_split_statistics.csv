@@ -1,0 +1,5 @@
+﻿Split,Ngày,# Impression,# Click,# User,# Candidate occurrences,# Tin ứng viên duy nhất,Nguồn số liệu
+Train (chọn tham số),09-13/11/2019,126695,189519,46012,4621015,16978,MINDsmall_train/behaviors.tsv
+Validation,14/11/2019,30270,46825,20179,1222429,6144,MINDsmall_train/behaviors.tsv
+Train cuối,09-14/11/2019,156965,236344,50000,5843444,20288,MINDsmall_train/behaviors.tsv
+Test,15/11/2019,73152,111383,50000,2740998,5369,MINDsmall_dev/behaviors.tsv

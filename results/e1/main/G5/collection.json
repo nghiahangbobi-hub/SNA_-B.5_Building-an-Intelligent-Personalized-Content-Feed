@@ -1,0 +1,16 @@
+{
+  "graph": "G5",
+  "seed": 0,
+  "cache_files": {
+    "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5",
+    "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6"
+  },
+  "n_common_impressions": 7401,
+  "interval": "paired mean difference with user-clustered standard error; normal 95% interval",
+  "scope": "one training seed; does not estimate variation across training seeds",
+  "source_manifests": {
+    "gts_clean": "2d80843c67791b47b4d5b544a4fff81621d181086b085951adc1a019332b2eb5",
+    "gts_static": "8fd11e7bb4a860a658a98b3d084c2fe7da1e9f93255a6933cf3c8306aedda6c9",
+    "random": "0a469e1b027d330886906084807850d5ce3f1cc24cfdce8766f1d76d6fc3472a"
+  }
+}

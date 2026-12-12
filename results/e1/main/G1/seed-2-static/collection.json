@@ -1,0 +1,13 @@
+{
+  "graph": "G1",
+  "seed": 2,
+  "scope": "clean and static scoring of one shared temporal fit; random protocol not included",
+  "cache_files": {
+    "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5",
+    "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6"
+  },
+  "source_manifests": {
+    "gts_static": "167d477c72bfa9c3690dd7727aff6108148d7b58ea8a5afe337c664a988f9fc3",
+    "gts_clean": "43b4d901a78284df323c0f1209e0e0e35fc53773e820eb3c0071983d9bc297d2"
+  }
+}

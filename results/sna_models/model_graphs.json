@@ -1,0 +1,440 @@
+{
+  "validation/G1": {
+    "graph": "G1",
+    "relations": [
+      "R1"
+    ],
+    "cutoff": "2019-11-14T00:00:00",
+    "nodes": {
+      "user": 50000,
+      "news": 51282
+    },
+    "train": {
+      "edges": {
+        "user__clicked__news": 915011,
+        "news__clicked_by__user": 915011
+      },
+      "isolated_nodes": {
+        "user": 892,
+        "news": 18087
+      },
+      "eval_users_with_edges": 19703,
+      "eval_candidates_with_edges": 721
+    },
+    "score": {
+      "edges": {
+        "user__clicked__news": 1102146,
+        "news__clicked_by__user": 1102146
+      },
+      "isolated_nodes": {
+        "user": 94,
+        "news": 12706
+      },
+      "eval_users_with_edges": 20085,
+      "eval_candidates_with_edges": 2063
+    },
+    "coverage": {
+      "eval_users": 20179,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 6144,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 19703
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 34128,
+      "source_impressions": 126695,
+      "eval_impressions": 30270,
+      "source_clicks": 189519
+    }
+  },
+  "validation/G2": {
+    "graph": "G2",
+    "relations": [
+      "R4"
+    ],
+    "cutoff": "2019-11-14T00:00:00",
+    "nodes": {
+      "news": 51282
+    },
+    "train": {
+      "edges": {
+        "news__co_click_next__news": 147905,
+        "news__co_click_prev__news": 147905
+      },
+      "isolated_nodes": {
+        "news": 18485
+      },
+      "eval_candidates_with_edges": 709
+    },
+    "score": {
+      "edges": {
+        "news__co_click_next__news": 160461,
+        "news__co_click_prev__news": 160461
+      },
+      "isolated_nodes": {
+        "news": 15255
+      },
+      "eval_candidates_with_edges": 1627
+    },
+    "coverage": {
+      "eval_users": 20179,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 6144,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 19703
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 34128,
+      "source_impressions": 126695,
+      "eval_impressions": 30270,
+      "source_clicks": 189519
+    }
+  },
+  "validation/G3": {
+    "graph": "G3",
+    "relations": [
+      "R2",
+      "R5"
+    ],
+    "cutoff": "2019-11-14T00:00:00",
+    "nodes": {
+      "news": 51282,
+      "entity": 27761
+    },
+    "train": {
+      "edges": {
+        "news__mentions__entity": 120389,
+        "entity__mentioned_in__news": 120389,
+        "entity__co_occurs__entity": 220658
+      },
+      "isolated_nodes": {
+        "news": 6795,
+        "entity": 0
+      },
+      "eval_candidates_with_edges": 5007
+    },
+    "score": {
+      "edges": {
+        "news__mentions__entity": 120389,
+        "entity__mentioned_in__news": 120389,
+        "entity__co_occurs__entity": 220658
+      },
+      "isolated_nodes": {
+        "news": 6795,
+        "entity": 0
+      },
+      "eval_candidates_with_edges": 5007
+    },
+    "coverage": {
+      "eval_users": 20179,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 6144,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 19703
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 34128,
+      "source_impressions": 126695,
+      "eval_impressions": 30270,
+      "source_clicks": 189519
+    }
+  },
+  "validation/G5": {
+    "graph": "G5",
+    "relations": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "cutoff": "2019-11-14T00:00:00",
+    "nodes": {
+      "user": 50000,
+      "news": 51282,
+      "entity": 27761,
+      "subcategory": 283,
+      "category": 17
+    },
+    "train": {
+      "edges": {
+        "user__clicked__news": 915011,
+        "news__clicked_by__user": 915011,
+        "news__mentions__entity": 120389,
+        "entity__mentioned_in__news": 120389,
+        "news__in__subcategory": 51282,
+        "subcategory__contains__news": 51282,
+        "subcategory__sub_of__category": 283,
+        "category__parent_of__subcategory": 283,
+        "news__co_click_next__news": 147905,
+        "news__co_click_prev__news": 147905,
+        "entity__co_occurs__entity": 220658
+      },
+      "isolated_nodes": {
+        "user": 892,
+        "news": 0,
+        "entity": 0,
+        "subcategory": 0,
+        "category": 0
+      },
+      "eval_users_with_edges": 19703,
+      "eval_candidates_with_edges": 6144
+    },
+    "score": {
+      "edges": {
+        "user__clicked__news": 1102146,
+        "news__clicked_by__user": 1102146,
+        "news__mentions__entity": 120389,
+        "entity__mentioned_in__news": 120389,
+        "news__in__subcategory": 51282,
+        "subcategory__contains__news": 51282,
+        "subcategory__sub_of__category": 283,
+        "category__parent_of__subcategory": 283,
+        "news__co_click_next__news": 160461,
+        "news__co_click_prev__news": 160461,
+        "entity__co_occurs__entity": 220658
+      },
+      "isolated_nodes": {
+        "user": 94,
+        "news": 0,
+        "entity": 0,
+        "subcategory": 0,
+        "category": 0
+      },
+      "eval_users_with_edges": 20085,
+      "eval_candidates_with_edges": 6144
+    },
+    "coverage": {
+      "eval_users": 20179,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 6144,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 19703
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 34128,
+      "source_impressions": 126695,
+      "eval_impressions": 30270,
+      "source_clicks": 189519
+    }
+  },
+  "test/G1": {
+    "graph": "G1",
+    "relations": [
+      "R1"
+    ],
+    "cutoff": "2019-11-15T00:00:00",
+    "nodes": {
+      "user": 94057,
+      "news": 65238
+    },
+    "train": {
+      "edges": {
+        "user__clicked__news": 2012565,
+        "news__clicked_by__user": 2012565
+      },
+      "isolated_nodes": {
+        "user": 2122,
+        "news": 20330
+      },
+      "eval_users_with_edges": 48593,
+      "eval_candidates_with_edges": 654
+    },
+    "score": {
+      "edges": {
+        "user__clicked__news": 2246001,
+        "news__clicked_by__user": 2246001
+      },
+      "isolated_nodes": {
+        "user": 1230,
+        "news": 13712
+      },
+      "eval_users_with_edges": 48770,
+      "eval_candidates_with_edges": 2097
+    },
+    "coverage": {
+      "eval_users": 50000,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 5369,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 48593
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 43077,
+      "source_impressions": 156965,
+      "eval_impressions": 73152,
+      "source_clicks": 236344
+    }
+  },
+  "test/G2": {
+    "graph": "G2",
+    "relations": [
+      "R4"
+    ],
+    "cutoff": "2019-11-15T00:00:00",
+    "nodes": {
+      "news": 65238
+    },
+    "train": {
+      "edges": {
+        "news__co_click_next__news": 200185,
+        "news__co_click_prev__news": 200185
+      },
+      "isolated_nodes": {
+        "news": 20753
+      },
+      "eval_candidates_with_edges": 649
+    },
+    "score": {
+      "edges": {
+        "news__co_click_next__news": 215289,
+        "news__co_click_prev__news": 215289
+      },
+      "isolated_nodes": {
+        "news": 16880
+      },
+      "eval_candidates_with_edges": 1620
+    },
+    "coverage": {
+      "eval_users": 50000,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 5369,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 48593
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 43077,
+      "source_impressions": 156965,
+      "eval_impressions": 73152,
+      "source_clicks": 236344
+    }
+  },
+  "test/G3": {
+    "graph": "G3",
+    "relations": [
+      "R2",
+      "R5"
+    ],
+    "cutoff": "2019-11-15T00:00:00",
+    "nodes": {
+      "news": 65238,
+      "entity": 32472
+    },
+    "train": {
+      "edges": {
+        "news__mentions__entity": 155581,
+        "entity__mentioned_in__news": 155581,
+        "entity__co_occurs__entity": 277110
+      },
+      "isolated_nodes": {
+        "news": 8184,
+        "entity": 0
+      },
+      "eval_candidates_with_edges": 4363
+    },
+    "score": {
+      "edges": {
+        "news__mentions__entity": 155581,
+        "entity__mentioned_in__news": 155581,
+        "entity__co_occurs__entity": 277110
+      },
+      "isolated_nodes": {
+        "news": 8184,
+        "entity": 0
+      },
+      "eval_candidates_with_edges": 4363
+    },
+    "coverage": {
+      "eval_users": 50000,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 5369,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 48593
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 43077,
+      "source_impressions": 156965,
+      "eval_impressions": 73152,
+      "source_clicks": 236344
+    }
+  },
+  "test/G5": {
+    "graph": "G5",
+    "relations": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "cutoff": "2019-11-15T00:00:00",
+    "nodes": {
+      "user": 94057,
+      "news": 65238,
+      "entity": 32472,
+      "subcategory": 291,
+      "category": 18
+    },
+    "train": {
+      "edges": {
+        "user__clicked__news": 2012565,
+        "news__clicked_by__user": 2012565,
+        "news__mentions__entity": 155581,
+        "entity__mentioned_in__news": 155581,
+        "news__in__subcategory": 65238,
+        "subcategory__contains__news": 65238,
+        "subcategory__sub_of__category": 291,
+        "category__parent_of__subcategory": 291,
+        "news__co_click_next__news": 200185,
+        "news__co_click_prev__news": 200185,
+        "entity__co_occurs__entity": 277110
+      },
+      "isolated_nodes": {
+        "user": 2122,
+        "news": 0,
+        "entity": 0,
+        "subcategory": 0,
+        "category": 0
+      },
+      "eval_users_with_edges": 48593,
+      "eval_candidates_with_edges": 5369
+    },
+    "score": {
+      "edges": {
+        "user__clicked__news": 2246001,
+        "news__clicked_by__user": 2246001,
+        "news__mentions__entity": 155581,
+        "entity__mentioned_in__news": 155581,
+        "news__in__subcategory": 65238,
+        "subcategory__contains__news": 65238,
+        "subcategory__sub_of__category": 291,
+        "category__parent_of__subcategory": 291,
+        "news__co_click_next__news": 215289,
+        "news__co_click_prev__news": 215289,
+        "entity__co_occurs__entity": 277110
+      },
+      "isolated_nodes": {
+        "user": 1230,
+        "news": 0,
+        "entity": 0,
+        "subcategory": 0,
+        "category": 0
+      },
+      "eval_users_with_edges": 48770,
+      "eval_candidates_with_edges": 5369
+    },
+    "coverage": {
+      "eval_users": 50000,
+      "eval_user_node_rate": 1.0,
+      "eval_candidates": 5369,
+      "eval_candidate_node_rate": 1.0,
+      "eval_users_with_history": 48593
+    },
+    "diagnostics": {
+      "r4_multi_click_breaks": 43077,
+      "source_impressions": 156965,
+      "eval_impressions": 73152,
+      "source_clicks": 236344
+    }
+  }
+}

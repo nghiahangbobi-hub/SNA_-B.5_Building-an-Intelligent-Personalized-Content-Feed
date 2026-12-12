@@ -1,0 +1,32 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 1.4280140118219367,
+    "seconds": 758.3
+  },
+  {
+    "epoch": 2,
+    "train_loss": 1.332288990203948,
+    "seconds": 759.1
+  },
+  {
+    "epoch": 3,
+    "train_loss": 1.2970094577985418,
+    "seconds": 759.0
+  },
+  {
+    "epoch": 4,
+    "train_loss": 1.2749617440124583,
+    "seconds": 759.0
+  },
+  {
+    "epoch": 5,
+    "train_loss": 1.2572051434967648,
+    "seconds": 759.0
+  },
+  {
+    "epoch": 6,
+    "train_loss": 1.239195572219546,
+    "seconds": 759.1
+  }
+]

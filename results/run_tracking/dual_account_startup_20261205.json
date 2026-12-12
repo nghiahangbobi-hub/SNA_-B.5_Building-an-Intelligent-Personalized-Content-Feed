@@ -1,0 +1,38 @@
+{
+  "checked_utc": "2026-12-04T17:46:21.270989+00:00",
+  "analysis_commit": "f639db8256e0fa656013ea2b84cb81af4687bab3",
+  "coordinator_pid": 6536,
+  "queue_status": "waiting_for_start",
+  "not_before": "2026-12-05T07:00:00+07:00",
+  "account_priority": [
+    "dienquochuy",
+    "nhocmecode"
+  ],
+  "quotas_at_check": {
+    "dienquochuy": {
+      "resource": "GPU",
+      "used": "30.09h",
+      "remaining": "0.00h",
+      "total": "30.00h",
+      "refreshAt": "2026-12-05T00:00:00+00:00"
+    },
+    "nhocmecode": {
+      "resource": "GPU",
+      "used": "29.98h",
+      "remaining": "0.02h",
+      "total": "30.00h",
+      "refreshAt": "2026-12-05T00:00:00+00:00"
+    }
+  },
+  "verified_training_runs": 8,
+  "prepared_jobs": 12,
+  "submitted_new_jobs": 0,
+  "previous_queue_status": "stopped_after_active",
+  "startup_collection_verified": {
+    "e1_pairs": 3,
+    "e4_ablations": 1
+  },
+  "error": null,
+  "progress_file": "dual-quota-queue/progress.txt",
+  "limitation": "Coordinator host must remain on with network access to submit new sessions and download results; already submitted sessions execute remotely on Kaggle."
+}

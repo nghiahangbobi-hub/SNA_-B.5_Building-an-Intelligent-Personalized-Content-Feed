@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Saigon",
+  "earliest_submission": "2026-12-05T07:00:00+07:00",
+  "submission_priority": [
+    "dienquochuy",
+    "nhocmecode"
+  ],
+  "status": "prepared_not_yet_submitted",
+  "previous_single_account_queue": "stopped_after_active",
+  "verified_training_runs": 8,
+  "pending_training_runs": 24,
+  "total_training_runs": 32,
+  "max_sessions_per_account": 2,
+  "tasks_per_session": 2,
+  "gpu_resource": "NvidiaTeslaT4",
+  "quota_policy": "Query actual quota separately per account and reserve outstanding runtime before submitting. First submission waits for dienquochuy. No submission before earliest_submission.",
+  "new_private_cache": "dienquochuy/sna-minilm-cuda-cache-20261205",
+  "cache_artifact_sha256": {
+    "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5",
+    "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6"
+  },
+  "jobs": [
+    {
+      "ref": "dienquochuy/sna-main-batch-01-20261204",
+      "account": "dienquochuy",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G1",
+          "protocol": "gts_static",
+          "seed": 3,
+          "epochs": 6,
+          "gpu": 0,
+          "estimated_hours": 1.623
+        },
+        {
+          "graph": "G1",
+          "protocol": "gts_static",
+          "seed": 4,
+          "epochs": 6,
+          "gpu": 1,
+          "estimated_hours": 1.623
+        }
+      ],
+      "estimated_budget_hours": 1.623,
+      "script_sha256": "d3b50f518cd15a12880c09a1bf06cbf0a53f2606824c8d0166949dbbf77a2deb",
+      "metadata_sha256": "c0ccddc99b9ecc60fec7c4eaa7dddcdb41797314c5271adf215de34064638203",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall",
+          "dienquochuy/sna-minilm-cuda-cache-20261205"
+        ],
+        "kernels": []
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-02-20261204",
+      "account": "nhocmecode",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G1",
+          "protocol": "random",
+          "seed": 2,
+          "epochs": 6,
+          "gpu": 0,
+          "estimated_hours": 2.162
+        },
+        {
+          "graph": "G1",
+          "protocol": "random",
+          "seed": 3,
+          "epochs": 6,
+          "gpu": 1,
+          "estimated_hours": 2.162
+        }
+      ],
+      "estimated_budget_hours": 2.162,
+      "script_sha256": "29c59ba1e2c1357766bf991dcb9a7e2fb3f518e0f65e026f9bb547464f27e14e",
+      "metadata_sha256": "949ce3698767f128a35cb83d154d6d3eeaf0ab394fe3104be805f723cd61fdbf",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall"
+        ],
+        "kernels": [
+          "nhocmecode/sna-minilm-cuda-runtime-cache-20261204"
+        ]
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-03-20261204",
+      "account": "nhocmecode",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G1",
+          "protocol": "random",
+          "seed": 4,
+          "epochs": 6,
+          "gpu": 0,
+          "estimated_hours": 2.162
+        },
+        {
+          "graph": "G5_without_R2_R5",
+          "protocol": "gts_clean",
+          "seed": 0,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 3.361
+        }
+      ],
+      "estimated_budget_hours": 3.361,
+      "script_sha256": "b73ba10681c660b350acd2e8c9bd420f3147b57f168491e1ddbb3f1f9415f58b",
+      "metadata_sha256": "e771c71b130ccb54f8e9b64e33e42155380dba5c78cfc89d042107d079c0ea1f",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall"
+        ],
+        "kernels": [
+          "nhocmecode/sna-minilm-cuda-runtime-cache-20261204"
+        ]
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-04-20261204",
+      "account": "dienquochuy",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5",
+          "protocol": "gts_static",
+          "seed": 1,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 3.536
+        },
+        {
+          "graph": "G5",
+          "protocol": "gts_static",
+          "seed": 2,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 3.536
+        }
+      ],
+      "estimated_budget_hours": 3.536,
+      "script_sha256": "fc0fab7636215b6443185dd0ff39065ff3d747ca6f2b56041aba3df4acc55618",
+      "metadata_sha256": "f667879ba4442af1d46b70a159997b61e40a40c32acd9569005b76bdb47f82f3",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall",
+          "dienquochuy/sna-minilm-cuda-cache-20261205"
+        ],
+        "kernels": []
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-05-20261204",
+      "account": "nhocmecode",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5",
+          "protocol": "gts_static",
+          "seed": 3,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 3.536
+        },
+        {
+          "graph": "G5",
+          "protocol": "gts_static",
+          "seed": 4,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 3.536
+        }
+      ],
+      "estimated_budget_hours": 3.536,
+      "script_sha256": "3381817eede6d2541d8e23940738892418ef9537b40d3b29950e1f3537d76587",
+      "metadata_sha256": "58da7da0ba358070e0d387f3ab75af602f67ca2b6b51a8fe3e848a9eb5313a81",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall"
+        ],
+        "kernels": [
+          "nhocmecode/sna-minilm-cuda-runtime-cache-20261204"
+        ]
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-06-20261204",
+      "account": "dienquochuy",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5",
+          "protocol": "random",
+          "seed": 1,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 4.576
+        },
+        {
+          "graph": "G5",
+          "protocol": "random",
+          "seed": 2,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 4.576
+        }
+      ],
+      "estimated_budget_hours": 4.576,
+      "script_sha256": "7ad3c514f7bcfdabc398bd5bdd57e5f387c3cccaee9f37531a59c2fb069a33de",
+      "metadata_sha256": "282bf8f0fa467d48c323c803cbbdd42b87fb7ce03fd275c5c839e76a45fd6a67",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall",
+          "dienquochuy/sna-minilm-cuda-cache-20261205"
+        ],
+        "kernels": []
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-07-20261204",
+      "account": "nhocmecode",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5",
+          "protocol": "random",
+          "seed": 3,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 4.576
+        },
+        {
+          "graph": "G5",
+          "protocol": "random",
+          "seed": 4,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 4.576
+        }
+      ],
+      "estimated_budget_hours": 4.576,
+      "script_sha256": "2d60392a1d9e54f76816e5944e5f3a563a231547fd55173fe21348fed3e4bb60",
+      "metadata_sha256": "607a8397cd8853f0f050ab48fc6d2eb1b341c0d51ec0739221d2710e53a2fe66",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall"
+        ],
+        "kernels": [
+          "nhocmecode/sna-minilm-cuda-runtime-cache-20261204"
+        ]
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-08-20261204",
+      "account": "dienquochuy",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5_without_R1",
+          "protocol": "gts_clean",
+          "seed": 1,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 2.095
+        },
+        {
+          "graph": "G5_without_R1",
+          "protocol": "gts_clean",
+          "seed": 2,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 2.095
+        }
+      ],
+      "estimated_budget_hours": 2.095,
+      "script_sha256": "e2743ba2a54a561b4f4450c4e9023306e8de87cb6a82ea8119c9d80c96d5ef8d",
+      "metadata_sha256": "838dafa97b569bc6ee3d67f5a04b7e1ccfa7d9f53c1f1be8c95ff53280dbd7d8",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall",
+          "dienquochuy/sna-minilm-cuda-cache-20261205"
+        ],
+        "kernels": []
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-09-20261204",
+      "account": "nhocmecode",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5_without_R3",
+          "protocol": "gts_clean",
+          "seed": 0,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 3.361
+        },
+        {
+          "graph": "G5_without_R3",
+          "protocol": "gts_clean",
+          "seed": 1,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 3.361
+        }
+      ],
+      "estimated_budget_hours": 3.361,
+      "script_sha256": "8a1e81f19f50e934ce006587500bc952dc6a0899a15818851ba03ed25030b402",
+      "metadata_sha256": "ac4a12d6c2547c60f3d0181267b647f0afa6a032f4a3eb25007552a277d681c8",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall"
+        ],
+        "kernels": [
+          "nhocmecode/sna-minilm-cuda-runtime-cache-20261204"
+        ]
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-10-20261204",
+      "account": "dienquochuy",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5_without_R3",
+          "protocol": "gts_clean",
+          "seed": 2,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 3.361
+        },
+        {
+          "graph": "G5_without_R4",
+          "protocol": "gts_clean",
+          "seed": 0,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 3.361
+        }
+      ],
+      "estimated_budget_hours": 3.361,
+      "script_sha256": "118ffb1717f138dfcc52caa2bc568bb14a57c33e6e14bec7f2d6984f9dc9e663",
+      "metadata_sha256": "fe58a0fbc34caa3ca8258199c1c2d601a24f36b35f4d7d78663a6e7a589d8654",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall",
+          "dienquochuy/sna-minilm-cuda-cache-20261205"
+        ],
+        "kernels": []
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "nhocmecode/sna-main-batch-11-20261204",
+      "account": "nhocmecode",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5_without_R4",
+          "protocol": "gts_clean",
+          "seed": 1,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 3.361
+        },
+        {
+          "graph": "G5_without_R4",
+          "protocol": "gts_clean",
+          "seed": 2,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 3.361
+        }
+      ],
+      "estimated_budget_hours": 3.361,
+      "script_sha256": "10829b3da18f3bc0e56d645548e67b62a9c4d5f9869560c27ef97cf1d22aac86",
+      "metadata_sha256": "1dbbf1f7314f38c7edc2fb6e2b22b6498077b684ace564843e776a27bc2e8fe0",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall"
+        ],
+        "kernels": [
+          "nhocmecode/sna-minilm-cuda-runtime-cache-20261204"
+        ]
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    },
+    {
+      "ref": "dienquochuy/sna-main-batch-12-20261204",
+      "account": "dienquochuy",
+      "status": "PREPARED",
+      "tasks": [
+        {
+          "graph": "G5_without_R2_R5",
+          "protocol": "gts_clean",
+          "seed": 1,
+          "epochs": 9,
+          "gpu": 0,
+          "estimated_hours": 3.361
+        },
+        {
+          "graph": "G5_without_R2_R5",
+          "protocol": "gts_clean",
+          "seed": 2,
+          "epochs": 9,
+          "gpu": 1,
+          "estimated_hours": 3.361
+        }
+      ],
+      "estimated_budget_hours": 3.361,
+      "script_sha256": "460648a2647bd87927216c2eb3b7003564ba148e745d76392f7a347896c50777",
+      "metadata_sha256": "cb21a12bddd533c5a08d5615045cc61782c76ba4ac0de609dbdb648434542e70",
+      "cache_sources": {
+        "datasets": [
+          "thinhhuynh3108/mindsmall",
+          "dienquochuy/sna-minilm-cuda-cache-20261205"
+        ],
+        "kernels": []
+      },
+      "source_zip_sha256": "96416904d6f7a036b2d00fa0240ca0a627269d8625a1dd8ec75e2bda28a99d5e"
+    }
+  ]
+}

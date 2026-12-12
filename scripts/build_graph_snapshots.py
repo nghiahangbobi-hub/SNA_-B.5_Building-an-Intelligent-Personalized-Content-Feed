@@ -11,7 +11,7 @@ from pathlib import Path
 from scripts.run_baselines import fingerprint
 from src.data_loader.mind_reader import read_behaviors
 from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
-from src.graphs.mind_graph import GRAPH_CONFIGS, build_snapshots, read_news_content, summarize_snapshots
+from src.graphs.mind_graph import E3_GRAPHS, GRAPH_CONFIGS, build_snapshots, read_news_content, summarize_snapshots
 
 
 def build_summary(*, train_path, dev_path, news_paths, graphs, r4_top_k=10, min_entity_confidence=0.0) -> dict:
@@ -47,7 +47,7 @@ def main():
     parser.add_argument("--dev-behaviors", type=Path, default=Path("data/raw/dev/behaviors.tsv"))
     parser.add_argument("--news", nargs="+", default=["data/raw/train/news.tsv", "data/raw/dev/news.tsv"])
     parser.add_argument("--graphs", nargs="+", choices=[g for g in GRAPH_CONFIGS if g != "G0"],
-                        default=[g for g in GRAPH_CONFIGS if g != "G0"])
+                        default=[g for g in E3_GRAPHS if g != "G0"])
     parser.add_argument("--r4-top-k", type=int, default=10)
     parser.add_argument("--min-entity-confidence", type=float, default=0.0)
     args = parser.parse_args()

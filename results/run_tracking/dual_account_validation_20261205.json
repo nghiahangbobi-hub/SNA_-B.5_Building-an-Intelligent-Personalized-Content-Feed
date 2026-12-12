@@ -1,0 +1,27 @@
+{
+  "validated_utc": "2026-12-04T17:44:38.963175+00:00",
+  "command": "python -m pytest -q",
+  "passed": 276,
+  "subtests_passed": 42,
+  "expected_warnings": 1,
+  "log": "results/run_tracking/dual_account_pytest_20261205.log",
+  "source_sha256": {
+    "scripts/run_kaggle_queue.py": "4b3885940ce85b765bef716bf02a69b4df3d8905614a6d58c4799a29dc5d367d",
+    "tests/test_kaggle_queue.py": "d3f6e4c88cc39519b246d84878debfd7f3b3a7b2e9191878359134283286b530"
+  },
+  "prepared_plan_validation": {
+    "distinct_pending_cases": 24,
+    "overlap_with_completed_cases": 0,
+    "completed_cases": 8,
+    "private_packages": 12,
+    "package_script_sha256": "unchanged from previously prepared main experiments"
+  },
+  "private_cache_upload": {
+    "ref": "dienquochuy/sna-minilm-cuda-cache-20261205",
+    "status": "ready",
+    "embeddings_bytes": 100205696,
+    "news_ids_bytes": 641275,
+    "artifact_sha256_matches_reference": true
+  },
+  "previous_queue_status": "stopped_after_active"
+}

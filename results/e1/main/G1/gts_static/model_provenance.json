@@ -1,0 +1,122 @@
+{
+  "model": "THG-Rec_G1_plm",
+  "seed": 0,
+  "training_data": "MIND impressions before 2019-11-15T00:00:00.",
+  "code_revision": "6f5707b654fda0baa202fadc5ef3413ccc323e4f",
+  "model_config": {
+    "graph": "G1",
+    "relations": [
+      "R1"
+    ],
+    "encoder": "plm",
+    "dimension": 256,
+    "heads": 16,
+    "layers": 2,
+    "dropout": 0.2,
+    "history_size": 50,
+    "negative_ratio": 4,
+    "loss": "softmax_cross_entropy",
+    "batch_size": 64,
+    "learning_rate": 0.0001,
+    "optimizer": "adam",
+    "epochs": 6,
+    "chosen_epoch": 6,
+    "epoch_selection": "fixed_epochs",
+    "r4_top_k": 10,
+    "min_entity_confidence": 0.0,
+    "training_graph": "Ghist: History of every user + content relations",
+    "scoring_graph": "Ghist + all 09-15/11 clicks projected onto the clean node set",
+    "user_history": "current_impression_last_history_size",
+    "training_examples": 231530,
+    "skipped_clicks_without_history": 4814,
+    "graph_operators": {
+      "graph": "G1",
+      "node_types": [
+        "user",
+        "news"
+      ],
+      "nodes": {
+        "user": 94057,
+        "news": 65238
+      },
+      "edges": {
+        "train": {
+          "user__clicked__news": 2012565,
+          "news__clicked_by__user": 2012565
+        },
+        "score": {
+          "user__clicked__news": 2356550,
+          "news__clicked_by__user": 2356550
+        }
+      },
+      "entities_with_transe": null
+    },
+    "entity_embeddings": null,
+    "text": {
+      "embedding_policy": {
+        "seed": 0,
+        "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "text": "title_dot_abstract_strip_outer",
+        "max_seq_length": 256,
+        "normalize_news": true,
+        "dimension": 384,
+        "device": "cpu",
+        "batch_size": 64
+      },
+      "cache_files": {
+        "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5",
+        "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6"
+      },
+      "news_without_text": 0
+    },
+    "torch": "2.11.0+cu130",
+    "device": "cuda",
+    "code_dirty": false,
+    "epoch_log": [
+      {
+        "epoch": 1,
+        "train_loss": 1.4255342834426792,
+        "seconds": 817.6
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.3332196302411305,
+        "seconds": 822.9
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.2980886220009435,
+        "seconds": 825.3
+      },
+      {
+        "epoch": 4,
+        "train_loss": 1.2759836960590103,
+        "seconds": 818.1
+      },
+      {
+        "epoch": 5,
+        "train_loss": 1.2580809113299274,
+        "seconds": 823.2
+      },
+      {
+        "epoch": 6,
+        "train_loss": 1.2387290299762475,
+        "seconds": 820.9
+      }
+    ],
+    "source_files": {
+      "src/graphs/mind_graph.py": "f1ffd032cd2412bf06424bf93665d68abe279ec57cd5bd9563e1b08026d1e9ab",
+      "src/models/thg_rec.py": "feaa57bf9aaf06ec4ddcccaf728aa54e8b819769771323f4c8589f251fbb14f8",
+      "scripts/run_thg_rec.py": "7921d9878544a228a8e326d009689662171c074d5ee1270497a5a7eaa580b95d",
+      "src/baselines/b6_nrms_glove.py": "ffe5d1e2e44db337a92e3ca2f65bad07ad01f09e4331b07f133b17df1e62b90e",
+      "src/baselines/b4_semantic_plm.py": "b824a1b0a931a4ccdff60357944fbd60ea7e3cf92e90f022f6d5e1b515c68464"
+    },
+    "e1": {
+      "protocol": "gts_static",
+      "training_cutoff": "2019-11-15T00:00:00",
+      "temporal_leakage_expected": true,
+      "evaluation_labels_in_scoring": true
+    }
+  }
+}

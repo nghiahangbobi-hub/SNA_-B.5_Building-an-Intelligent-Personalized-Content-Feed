@@ -1,0 +1,5 @@
+model,seed,split,metric,n_impressions,clean,static,absolute_delta,relative_delta_pct,reason
+B6_nrms_glove,0,test,auc,73152,0.6633154480556331,0.6633154480556331,0.0,0.0,
+B6_nrms_glove,0,test,mrr,73152,0.31777032393653976,0.31777032393653976,0.0,0.0,
+B6_nrms_glove,0,test,ndcg@5,73152,0.34893480298011503,0.34893480298011503,0.0,0.0,
+B6_nrms_glove,0,test,ndcg@10,73152,0.41278162414776,0.41278162414776,0.0,0.0,

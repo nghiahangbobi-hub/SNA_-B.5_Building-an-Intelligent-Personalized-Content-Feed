@@ -1,8 +1,8 @@
-"""E3: train and score THG-Rec (basic version) with one graph configuration G0-G3, G5.
+"""Train and score THG-Rec on MIND-small for E3, E4, or E1.
 
-Validation trains on 09-13/11, scores 14/11 after every epoch and keeps the epoch with the
-best nDCG@10 (``chosen_epoch``). Test retrains on 09-14/11 for exactly ``--epochs`` epochs
-and scores 15/11 once; test labels are only read by the shared evaluator afterwards.
+Clean GTS selects the epoch on 14/11 validation and scores 15/11 after fixed-epoch training.
+E1 takes the random impression split or compares clean and deliberately leaky score snapshots
+with the same trained model.
 """
 
 from collections import defaultdict
@@ -20,13 +20,13 @@ import numpy as np
 import torch
 
 from scripts.evaluate_predictions import evaluate_external
+from scripts.neural_e1 import E1_PROTOCOLS, e1_config, evaluate_neural_e1, experiment_rows
 from scripts.run_baselines import fingerprint
 from src.baselines.b4_semantic_plm import EmbeddingStore, load_content_config
 from src.baselines.b6_nrms_glove import glove_inputs
-from src.data_loader.mind_reader import read_behaviors, read_news
-from src.data_loader.temporal_split import TEST_START, VALIDATION_START, global_temporal_split
+from src.data_loader.mind_reader import read_news
 from src.graphs.mind_graph import (
-    GRAPH_CONFIGS, active_node_types, build_snapshots, read_entity_embeddings, read_news_content,
+    GRAPH_CONFIGS, active_node_types, build_e1_snapshots, build_snapshots, read_entity_embeddings, read_news_content,
     summarize_snapshots,
 )
 from src.models.thg_rec import (
@@ -103,17 +103,18 @@ def run(args):
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     device = torch.device(args.device)
-    partitions = global_temporal_split(
-        read_behaviors(args.train_behaviors, source="MINDsmall_train"),
-        read_behaviors(args.dev_behaviors, source="MINDsmall_dev"),
-    )
+    data = experiment_rows(args)
+    source, rows, cutoff = data.source, data.evaluation, data.cutoff
     validation = args.split == "validation"
-    source = partitions.train if validation else partitions.final_train()
-    cutoff = VALIDATION_START if validation else TEST_START
-    rows = getattr(partitions, args.split)
-
-    snapshots = build_snapshots(source, rows, read_news_content(args.news), cutoff=cutoff,
-                                r4_top_k=args.r4_top_k, min_entity_confidence=args.min_entity_confidence)
+    select_epoch = validation and args.protocol != "gts_static"
+    content = read_news_content(args.news)
+    graph_options = dict(cutoff=cutoff, r4_top_k=args.r4_top_k,
+                         min_entity_confidence=args.min_entity_confidence)
+    if args.protocol == "random":
+        snapshots = build_e1_snapshots(source, rows, content, protocol=args.protocol,
+                                       all_rows=data.all_rows, **graph_options)
+    else:
+        snapshots = build_snapshots(source, rows, content, **graph_options)
     graph_summary = summarize_snapshots(snapshots, rows, args.graph)
     news_index = {news_id: i for i, news_id in enumerate(snapshots.nodes["news"], 1)}
     user_index = snapshots.indices["user"]
@@ -145,7 +146,7 @@ def run(args):
         loss = train_epoch(model, examples, optimizer, rng, batch_size=args.batch_size,
                            negative_ratio=args.negative_ratio, device=device)
         entry = {"epoch": epoch, "train_loss": loss}
-        if validation:
+        if select_epoch:
             scores = score_rows(model, rows, news_index, user_index, **scoring)
             entry["validation"] = mean_metrics(rows, scores)
             value = entry["validation"]["ndcg@10"]
@@ -158,13 +159,24 @@ def run(args):
         entry["seconds"] = round(time.perf_counter() - started, 1)
         epoch_log.append(entry)
         print(json.dumps(entry), flush=True)
-    if validation:
+    if select_epoch:
         _, chosen_epoch, final_scores = best
     else:
         chosen_epoch, final_scores = args.epochs, score_rows(model, rows, news_index, user_index, **scoring)
 
         if paired:
             updated_scores = score_rows(model, updated, news_index, user_index, **scoring)
+
+    clean_scores = None
+    if args.protocol == "gts_static":
+        clean_scores = final_scores
+        clean_graph_summary = graph_summary
+        clean_graph_operators = graph.summary()
+        static_snapshots = build_e1_snapshots(source, rows, content, protocol=args.protocol,
+                                              all_rows=data.all_rows, **graph_options)
+        graph.replace_scoring_edges(static_snapshots, device)
+        graph_summary = summarize_snapshots(static_snapshots, rows, args.graph)
+        final_scores = score_rows(model, rows, news_index, user_index, **scoring)
 
     model_name = f"THG-Rec_{args.graph}_{args.encoder}"
     root = Path(__file__).resolve().parents[1]
@@ -176,10 +188,15 @@ def run(args):
         "negative_ratio": args.negative_ratio, "loss": "softmax_cross_entropy",
         "batch_size": args.batch_size, "learning_rate": args.learning_rate, "optimizer": "adam",
         "epochs": args.epochs, "chosen_epoch": chosen_epoch,
-        "epoch_selection": "best_validation_ndcg@10" if validation else "fixed_epochs_no_test_labels",
+        "epoch_selection": ("best_validation_ndcg@10" if select_epoch else
+                            "fixed_epochs" if args.protocol == "gts_static" else "fixed_epochs_no_test_labels"),
         "r4_top_k": args.r4_top_k, "min_entity_confidence": args.min_entity_confidence,
         "training_graph": "Ghist: History of every user + content relations",
-        "scoring_graph": "Ghist + clicks of impressions before cutoff",
+        "scoring_graph": {
+            "gts_clean": "Ghist + clicks of impressions before cutoff",
+            "random": "Ghist + clicks of random fit partition; evaluation labels excluded",
+            "gts_static": "Ghist + all 09-15/11 clicks projected onto the clean node set",
+        }[args.protocol],
         "user_history": "current_impression_last_history_size",
         "training_examples": len(examples), "skipped_clicks_without_history": skipped,
         "graph_operators": graph.summary() if graph else None, "entity_embeddings": entity_config,
@@ -188,11 +205,21 @@ def run(args):
         "source_files": {name: fingerprint(root / name)["sha256"] for name in SOURCE_FILES},
     }
 
+    if args.protocol != "gts_clean":
+        config["e1"] = e1_config(args, data, static_graph=args.protocol == "gts_static")
+
     def export(output, scores_to_write, name, settings):
-        return export_scores(args, rows, scores_to_write, output, name, settings, cutoff,
+        return export_scores(args, data, scores_to_write, output, name, settings,
                              revision, validation, graph_summary, epoch_log)
 
     result = export(args.output_dir, final_scores, model_name, config)
+    if clean_scores is not None:
+        clean_args = argparse.Namespace(**(vars(args) | {"protocol": "gts_clean"}))
+        clean_config = {k: v for k, v in config.items() if k != "e1"}
+        clean_config.update(scoring_graph="Ghist + clicks of impressions before cutoff",
+                            graph_operators=clean_graph_operators)
+        export_scores(clean_args, data, clean_scores, args.output_dir / "paired_clean",
+                      model_name, clean_config, revision, validation, clean_graph_summary, epoch_log)
     if paired:
         folder = args.output_dir / "updated_history"
         config = dict(config, user_history="History plus own positive clicks strictly before cutoff",
@@ -205,26 +232,31 @@ def run(args):
     return result
 
 
-def export_scores(args, rows, final_scores, output, model_name, config, cutoff, revision,
+def export_scores(args, data, final_scores, output, model_name, config, revision,
                   validation, graph_summary, epoch_log):
     output.mkdir(parents=True, exist_ok=False)
     predictions_path = output / "candidate_scores.csv"
     with predictions_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(("source", "impression_id", "candidate_ids", "scores"))
-        for row, scores in zip(rows, final_scores, strict=True):
+        for row, scores in zip(data.evaluation, final_scores, strict=True):
             writer.writerow((*row.key, json.dumps(row.candidate_ids), json.dumps(scores, allow_nan=False)))
     for name, payload in (("graph_summary.json", graph_summary), ("epoch_log.json", epoch_log)):
         (output / name).write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    training_data = data.describe_training()
+    if args.protocol == "gts_clean":
+        training_data = (f"MIND impressions before {data.cutoff.isoformat()} "
+                         f"({'train' if validation else 'train + validation'}); "
+                         "evaluation-day labels unused for training and graph")
     declaration = {
-        "model": model_name, "seed": args.seed,
-        "training_data": (f"MIND impressions before {cutoff.isoformat()} "
-                          f"({'train' if validation else 'train + validation'}); "
-                          "evaluation-day labels unused for training and graph"),
+        "model": model_name, "seed": args.seed, "training_data": training_data,
         "code_revision": revision, "model_config": config,
     }
     provenance = output / "model_provenance.json"
     provenance.write_text(json.dumps(declaration, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    if args.protocol != "gts_clean":
+        return evaluate_neural_e1(args, data, predictions_path=predictions_path, output=output,
+                                  provenance_path=provenance, model=model_name)
     return evaluate_external(
         predictions_path=predictions_path, model=model_name, seed=args.seed,
         provenance_path=provenance, split=args.split, output_dir=output / "metrics",
@@ -238,6 +270,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--graph", choices=tuple(GRAPH_CONFIGS), required=True)
     parser.add_argument("--split", choices=("validation", "test"), required=True)
+    parser.add_argument("--protocol", choices=E1_PROTOCOLS, default="gts_clean")
+    parser.add_argument("--split-seed", type=int, default=0, help="E1 random partition seed")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--encoder", choices=("plm", "glove"), default="plm")
     parser.add_argument("--train-behaviors", type=Path, default=Path("data/raw/train/behaviors.tsv"))
@@ -267,8 +301,12 @@ def main():
     parser.add_argument("--paired-history", action="store_true",
                         help="Also score G0 with personal pre-cutoff clicks at the same epoch")
     args = parser.parse_args()
-    if args.paired_history and args.graph != "G0":
-        parser.error("--paired-history requires G0")
+    if args.paired_history and (args.graph != "G0" or args.protocol != "gts_clean"):
+        parser.error("--paired-history requires G0 under clean GTS")
+    if args.protocol == "gts_static" and not {"R1", "R4"}.intersection(GRAPH_CONFIGS[args.graph]):
+        parser.error("static E1 requires a graph with a click relation (R1 or R4)")
+    if args.split_seed < 0:
+        parser.error("--split-seed must be nonnegative")
     if args.output_dir.exists():
         parser.error("--output-dir must be new")
     if args.encoder == "glove":

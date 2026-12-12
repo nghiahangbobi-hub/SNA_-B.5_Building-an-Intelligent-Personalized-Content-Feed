@@ -1,0 +1,47 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 1.5024710021801848,
+    "seconds": 1172.2
+  },
+  {
+    "epoch": 2,
+    "train_loss": 1.3602801700729636,
+    "seconds": 1174.4
+  },
+  {
+    "epoch": 3,
+    "train_loss": 1.322919141791551,
+    "seconds": 1174.4
+  },
+  {
+    "epoch": 4,
+    "train_loss": 1.2972539579953983,
+    "seconds": 1174.4
+  },
+  {
+    "epoch": 5,
+    "train_loss": 1.2782019480708688,
+    "seconds": 1174.5
+  },
+  {
+    "epoch": 6,
+    "train_loss": 1.2599851053317257,
+    "seconds": 1174.5
+  },
+  {
+    "epoch": 7,
+    "train_loss": 1.2447531982111364,
+    "seconds": 1175.8
+  },
+  {
+    "epoch": 8,
+    "train_loss": 1.2302330354585906,
+    "seconds": 1174.5
+  },
+  {
+    "epoch": 9,
+    "train_loss": 1.2168793106619464,
+    "seconds": 1174.5
+  }
+]

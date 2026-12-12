@@ -1,0 +1,285 @@
+{
+  "date_local": "2026-12-04",
+  "timezone": "Asia/Saigon",
+  "scope": "fresh local Git clone and fresh virtual environment; source snapshot applied before verification",
+  "base_commit": "d1eeacf6ebd9592e7e1dd986a9716b9eed406c53",
+  "verification_snapshot": "5336f55eda2a8441fac5a142d7a3de95eea62bd5",
+  "source_files": {
+    "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+    "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+    "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+    "src/graphs/mind_graph.py": "d207e37b8758ff6411943a70c25716633533bc4c379bb1106f200e8150466f66",
+    "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+    "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+    "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+    "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+    "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+    "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+    "requirements-plots.txt": "1879d54859b48a9fea374934ecf401f406200ac82c03372ffbf2c0a88b4ccda6",
+    ".gitattributes": "299e157b174117abff0ca50cff3fd679101058b27908388c1e6fe7ad6e0bcd55",
+    "scripts/run_kaggle_queue.py": "d294ce279de5806fc7c242e694835c368f83aedecb7a1458d4a743199b699ff2",
+    "tests/test_kaggle_queue.py": "d4607f7e97fcdbb830301dee36d6d39ac9bc3afa311d2511e203cde45fc221eb",
+    "requirements-kaggle.txt": "fb79b4809b0c5fa4018ff330e12fa56f80ffb36e6a30fded4d06e9a5feeeba58"
+  },
+  "verification_source_files": {
+    "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+    "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+    "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+    "src/graphs/mind_graph.py": "f8a060e3f66919e7054e3b077adfc6a517d773dd6205cedb7a88d3b5a7cee054",
+    "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+    "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+    "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+    "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+    "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+    "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+    "requirements-plots.txt": "e6bf959e2a7201a92d50dc81d1c9d90554e97e542aee6761206f78f8ec733f1c",
+    ".gitattributes": "299e157b174117abff0ca50cff3fd679101058b27908388c1e6fe7ad6e0bcd55",
+    "scripts/run_kaggle_queue.py": "d294ce279de5806fc7c242e694835c368f83aedecb7a1458d4a743199b699ff2",
+    "tests/test_kaggle_queue.py": "d4607f7e97fcdbb830301dee36d6d39ac9bc3afa311d2511e203cde45fc221eb",
+    "requirements-kaggle.txt": "fb79b4809b0c5fa4018ff330e12fa56f80ffb36e6a30fded4d06e9a5feeeba58"
+  },
+  "source_comparison": "Exact decoded UTF-8 content after universal newline normalization. Byte fingerprints retain the actual files tested.",
+  "python": "Python 3.12.10",
+  "torch": "2.10.0+cpu",
+  "pip_check": "No broken requirements found.",
+  "tests": {
+    "passed": 270,
+    "subtests_passed": 42,
+    "warnings": 1,
+    "seconds": 131.64,
+    "command": "python -m pytest -q",
+    "warning": "PyTorch sparse CSR beta support"
+  },
+  "e0": {
+    "command": "python -m scripts.run_e0_eda --train-dir INPUT/train --dev-dir INPUT/dev --skip-sna --r4-tie-policy impression_id --output-dir OUTPUT",
+    "input_files": [
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/train/behaviors.tsv",
+        "bytes": 92019716,
+        "sha256": "a424547c8fa17c9ea4879c2110221c2b2f2709f4f7615ede0b0d8e4765158658"
+      },
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/dev/behaviors.tsv",
+        "bytes": 42838544,
+        "sha256": "b6c460e33b1a8693252ded6e626da7d3ccf78920eea2ec11889020bb7d8443ef"
+      },
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/train/news.tsv",
+        "bytes": 41202121,
+        "sha256": "cd49d7da275e9c405f627d75a0de9d4ec6ad43ff8a8db5d23a447591676e09d6"
+      },
+      {
+        "path": "C:/HOCTAP/HOCTAP/MXH/Building an Intelligent Personalized Content Feed/SourceCode/sna-experiment-inputs/dev/news.tsv",
+        "bytes": 33519092,
+        "sha256": "e5d144667558c449d16084fe6bfa01940c2f5d5785ea9f9110292bc3b94eb822"
+      }
+    ],
+    "archived_zip_sha256": "435fe1f36da58b48c73c8a97144011215362d8831eda8e6db3ee3bcfaeaae5aa",
+    "comparison": [
+      {
+        "graph": "Ghist",
+        "archived_edges": 1422581,
+        "reproduced_edges": 1422581,
+        "delta_edges": 0,
+        "timestamp_group_edges": 1422581,
+        "timestamp_group_delta": 0
+      },
+      {
+        "graph": "Ghist_click_0913",
+        "archived_edges": 1622271,
+        "reproduced_edges": 1622272,
+        "delta_edges": 1,
+        "timestamp_group_edges": 1622271,
+        "timestamp_group_delta": 0
+      },
+      {
+        "graph": "Ghist_click_0914",
+        "archived_edges": 1672064,
+        "reproduced_edges": 1672066,
+        "delta_edges": 2,
+        "timestamp_group_edges": 1672064,
+        "timestamp_group_delta": 0
+      }
+    ],
+    "limitation": "The original code provenance of the historical ZIP remains unknown. Grouping simultaneous impressions is a compatible reconstruction hypothesis verified against every archived graph edge and weight.",
+    "fix": "Multi-positive events break R4. The default resolves equal impression timestamps lexicographically by impression_id, matching THG-Rec.",
+    "sna": "Skipped only in E0 reproduction; all 8 actual model scoring graphs measured separately in results/sna_models.",
+    "archive_reconstruction": {
+      "command": "python -m scripts.run_e0_eda --train-dir INPUT/train --dev-dir INPUT/dev --skip-sna --r4-tie-policy timestamp_group --output-dir OUTPUT",
+      "report": "e0_archive_reconstruction.json",
+      "all_three_graphs_match": true,
+      "total_edges_verified": 4716916
+    }
+  },
+  "artifacts": {
+    "A2_split_statistics.csv": "4a3c5bb53f546ef25ce3694ecc33c15bb5fc1906846bc670f25cf99707ef6e27",
+    "e0_archive_comparison.csv": "02dd1fbe06f2ca73c4dd832c0273f3e47c5516867cdbcf8a87d818a83c16e39e",
+    "e0_archive_reconstruction.json": "a5428c954df558181771f12c7a42d7d55b99cf1ce06d368f9a207ac50998f670",
+    "e0_archive_reconstruction_graph_manifest.csv": "474d2e44be6561c591fc08409ed949438f636f64c3acef7381c30862bfcabfbf",
+    "e0_graph_manifest.csv": "93d692448910c8e4d71eba6828802f8c6d217dafc3e8a17140f80ed25f282070",
+    "e0_graph_policy.json": "ac264b8800fc2471d8ae91911694856c814eedb9372526b0f7bdce77d6284276",
+    "git_artifact_verification.json": "56ac57f7acfa825e181798f5a32e1385c365903087ea3bc2a369a75732256b3c",
+    "kaggle_source_audit.json": "a7c4ae346ec475a8302bd343f33e37afd56549e81fde771eeacc5e9a4fee2930",
+    "pytest.log": "024b7849c04691f0f6861f00dd490092595a79b1c7ff3c3f80dbc5cf0ca1350c",
+    "requirements-frozen.txt": "808bd09f7ed8e491d815ab08d5d08eac38b377f03c82936b86c9671acb066b3e"
+  },
+  "e1_collector_verification": {
+    "source_sha256": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+    "runs": [
+      "G1 seed 0",
+      "G5 seed 0"
+    ],
+    "matched_existing_summary_rows": 40,
+    "checks": "all shared CSV fields match the previously verified E1 summaries within 1e-13 relative / 1e-14 absolute tolerance"
+  },
+  "e4_collector_verification": {
+    "source_sha256": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+    "reference_runs": 3,
+    "ablation_runs": 9,
+    "matched_existing_summary_rows": 48,
+    "checks": "pilot three-seed means, sample stds and paired seed deltas reproduce the stored tables within 1e-12 relative / 1e-14 absolute tolerance; raw artifact checksums and shared controls verified"
+  },
+  "git_artifact_byte_verification": {
+    "report": "git_artifact_verification.json",
+    "tested_commit": "db5a19062982877d6a9e14b2905ee4f08d4a9ad9",
+    "successful_checks": 26
+  },
+  "previous_verifications": [
+    {
+      "base_commit": "2b81d4d7d70d3ec83affa09499b068fdd7cad1a3",
+      "verification_snapshot": "c01269fa9d65883508493192cf579031420d7632",
+      "source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "97c67a5db835f02ce38a9e2677531feaf5405dd843b4cc6c03bbd4a241fd3dfc",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "d207e37b8758ff6411943a70c25716633533bc4c379bb1106f200e8150466f66",
+        "tests/test_e0_r4.py": "30aad4bd6aeb137085a84ef7ea563191802a7383fb8dce724d487418c2583a0b",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae"
+      },
+      "verification_source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "97c67a5db835f02ce38a9e2677531feaf5405dd843b4cc6c03bbd4a241fd3dfc",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "f8a060e3f66919e7054e3b077adfc6a517d773dd6205cedb7a88d3b5a7cee054",
+        "tests/test_e0_r4.py": "30aad4bd6aeb137085a84ef7ea563191802a7383fb8dce724d487418c2583a0b",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae"
+      },
+      "tests": {
+        "passed": 257,
+        "subtests_passed": 42,
+        "warnings": 1,
+        "seconds": 156.2,
+        "command": "python -m pytest",
+        "warning": "PyTorch sparse CSR beta support"
+      },
+      "post_test_github_checkout": "7cd20bbaa10fa7e576a7d07643866aef1a5f6cad",
+      "post_test_checkout_source_comparison": "git diff c01269f 7cd20bb -- src scripts tests configs requirements.txt: empty; clean GitHub checkout"
+    },
+    {
+      "base_commit": "362edd3f2e02a4c1f131b6b12117855b8bb86864",
+      "verification_snapshot": "338275836c15d90fbb6d2b2c567570e539233a60",
+      "source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "d207e37b8758ff6411943a70c25716633533bc4c379bb1106f200e8150466f66",
+        "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+        "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+        "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+        "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+        "requirements-plots.txt": "1879d54859b48a9fea374934ecf401f406200ac82c03372ffbf2c0a88b4ccda6",
+        ".gitattributes": "206d9f3b1f14245ee0b4ab9ac3405091100f8859d0d4b33e7bc637e8e5f0562c"
+      },
+      "verification_source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "f8a060e3f66919e7054e3b077adfc6a517d773dd6205cedb7a88d3b5a7cee054",
+        "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+        "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+        "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+        "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+        "requirements-plots.txt": "e6bf959e2a7201a92d50dc81d1c9d90554e97e542aee6761206f78f8ec733f1c",
+        ".gitattributes": "206d9f3b1f14245ee0b4ab9ac3405091100f8859d0d4b33e7bc637e8e5f0562c"
+      },
+      "tests": {
+        "passed": 259,
+        "subtests_passed": 42,
+        "warnings": 1,
+        "seconds": 155.98,
+        "command": "python -m pytest -q",
+        "warning": "PyTorch sparse CSR beta support"
+      },
+      "post_test_github_checkout": "db5a19062982877d6a9e14b2905ee4f08d4a9ad9",
+      "post_test_checkout_source_comparison": "git diff 3382758 db5a190 -- src scripts tests configs requirements.txt requirements-plots.txt .gitattributes: empty; clean GitHub checkout"
+    },
+    {
+      "base_commit": "7ca0e17875e53f8ca45e3661aa13038c107a68e3",
+      "verification_snapshot": "07a707e6c87a1421de49bc751bd1b5ff62d260b7",
+      "source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "d207e37b8758ff6411943a70c25716633533bc4c379bb1106f200e8150466f66",
+        "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+        "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+        "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+        "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+        "requirements-plots.txt": "1879d54859b48a9fea374934ecf401f406200ac82c03372ffbf2c0a88b4ccda6",
+        ".gitattributes": "299e157b174117abff0ca50cff3fd679101058b27908388c1e6fe7ad6e0bcd55",
+        "scripts/run_kaggle_queue.py": "cb8b82e1a5fc77f3c88d9f91b590c05a7340e5da7ac56924af57df3bbad59ed9",
+        "tests/test_kaggle_queue.py": "ad98e76134d096915caa268f68ed89ef426ceeb22ff2e863bf8137f181e9118d",
+        "requirements-kaggle.txt": "fb79b4809b0c5fa4018ff330e12fa56f80ffb36e6a30fded4d06e9a5feeeba58"
+      },
+      "verification_source_files": {
+        "requirements.txt": "0e82f5d5a9d948c481dcf1ef94ac148976475b2d3cfbcc9b767f3c6a11eb6470",
+        "scripts/run_e0_eda.py": "82b3eed4d3e9dde2c443b15b7f077c4064aecebc7eb6f78c5a76aab3fbd1e0bf",
+        "scripts/analyze_model_graphs.py": "27ca892af1170eca62df58d2cc531288b5278f4dd412fac4001c35e8ea6213d0",
+        "src/graphs/mind_graph.py": "f8a060e3f66919e7054e3b077adfc6a517d773dd6205cedb7a88d3b5a7cee054",
+        "tests/test_e0_r4.py": "8d42c16ef6eafc76b5a911a0b0ca111ec3f95cbc454c830d1fba77ed1e27c872",
+        "tests/test_graph_sna.py": "661c96c173e2ff486a1ca67e3010716dfdb1882ba8f9cae17d369f0191bb6ba2",
+        "tests/test_thg_rec.py": "9a872d72d38c8a77b51335a841f2e330e7c982e6769ac2ee5fff7d178f13c1ae",
+        "scripts/summarize_e1_main.py": "0b4f88ab778e3a6dd1110ebd222dc74f3f0197c6adb56ba1e9fae4faae68103f",
+        "scripts/summarize_e4.py": "5815645dbc97788899235e15ec4caa5e9fd07d859aaf8d400ad726e9bbcd3d95",
+        "scripts/plot_model_graphs.py": "a5015a2ad74e6c19a6b93fe48bdf24322da8c64248985e164dac6891d1c26f1b",
+        "requirements-plots.txt": "e6bf959e2a7201a92d50dc81d1c9d90554e97e542aee6761206f78f8ec733f1c",
+        ".gitattributes": "299e157b174117abff0ca50cff3fd679101058b27908388c1e6fe7ad6e0bcd55",
+        "scripts/run_kaggle_queue.py": "cb8b82e1a5fc77f3c88d9f91b590c05a7340e5da7ac56924af57df3bbad59ed9",
+        "tests/test_kaggle_queue.py": "ad98e76134d096915caa268f68ed89ef426ceeb22ff2e863bf8137f181e9118d",
+        "requirements-kaggle.txt": "fb79b4809b0c5fa4018ff330e12fa56f80ffb36e6a30fded4d06e9a5feeeba58"
+      },
+      "tests": {
+        "passed": 268,
+        "subtests_passed": 42,
+        "warnings": 1,
+        "seconds": 133.06,
+        "command": "python -m pytest -q",
+        "warning": "PyTorch sparse CSR beta support"
+      }
+    }
+  ],
+  "kaggle_source_audit": "kaggle_source_audit.json",
+  "queue_verification": {
+    "quota_and_runtime_schema_tests": 11,
+    "actual_main_static_clean_controls_verified": [
+      "G1 seed 0",
+      "G5 seed 0"
+    ],
+    "dry_run_packages": 12,
+    "dry_run_training_tasks": 24,
+    "actual_main_training_fits_verified": 8,
+    "live_startup_state": "waiting_for_quota",
+    "live_startup_verified_e1_pairs": 3,
+    "live_startup_verified_e4_ablations": 1
+  },
+  "post_test_github_checkout": "fd996c59205b7f85aa0f32bdbac93695bb1caefb",
+  "post_test_checkout_source_comparison": "git diff 5336f55 fd996c5 -- src scripts tests configs requirements.txt requirements-plots.txt requirements-kaggle.txt .gitattributes: empty; clean GitHub checkout"
+}

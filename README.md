@@ -1,4 +1,6 @@
 # SNA_-B.5_Building-an-Intelligent-Personalized-Content-Feed
+
+- **Đợt chạy C01/C02/LLM trong 72 giờ (15–18/12/2026):** bắt đầu tại [hướng dẫn và phân công](docs/research_3day.md). Notebook riêng cho Hoàng, Phúc, Nhiệm nằm trong [`notebooks/research_3day/`](notebooks/research_3day/), kèm source mới có checksum; mặc định preflight. Xem [trạng thái kiểm tra](docs/research_3day_status.md).
 - [PHUC-01–05: Evaluation, Baselines & Results](docs/phuc/REPORT_PHUC.md)
 - [B5–B8: LightGCN, NRMS và Late Fusion](docs/neural-baselines.md)
 - [Tổng hợp E1–E5 và các kết quả còn thiếu](docs/follow-up-experiments.md)

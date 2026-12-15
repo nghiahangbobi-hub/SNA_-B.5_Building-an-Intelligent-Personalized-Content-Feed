@@ -1,0 +1,19 @@
+{
+  "content_sha256": "b9f68b4d6f008de6f7839a6646bb545e753428331dff37733a6d49e3a0b884ce",
+  "data_kind": "MIND-small",
+  "embedding_policy": {
+    "batch_size": 64,
+    "device": "cpu",
+    "dimension": 384,
+    "max_seq_length": 256,
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "normalize_news": true,
+    "seed": 0,
+    "text": "title_dot_abstract_strip_outer"
+  },
+  "files": {
+    "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6",
+    "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5"
+  }
+}

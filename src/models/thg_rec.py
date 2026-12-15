@@ -23,6 +23,8 @@ from src.graphs.mind_graph import (
     ENTITY_DIMENSION, GraphSnapshots, active_node_types, select_edges,
 )
 from src.evaluation.metrics import auc_score, ndcg_score
+from src.models.checkpoints import graph_fingerprint
+from src.models.fusion_context import CONTEXT_MODES, FusionContext
 
 # CSR matmul is the only sparse feature used; its "beta" notice adds nothing per run.
 warnings.filterwarnings("ignore", message="Sparse CSR tensor support is in beta state")
@@ -99,6 +101,8 @@ class GraphTensors:
     def __init__(self, snapshots: GraphSnapshots, graph: str, *, history_size: int,
                  entity_vectors: dict[str, np.ndarray] | None = None):
         self.graph = graph
+        self.context = None
+        self.snapshot_fingerprint = graph_fingerprint(snapshots)
         self.node_types = active_node_types(graph)
         self.counts = {t: len(snapshots.nodes[t]) for t in self.node_types}
         train, score = select_edges(snapshots.train, graph), select_edges(snapshots.score, graph)
@@ -135,8 +139,11 @@ class GraphTensors:
 
     def replace_scoring_edges(self, snapshots, device):
         """Replace the score operators while preserving the learned model and train operators."""
+        if self.context is not None:
+            raise ValueError("C01 forbids implicit scoring-edge replacement; rebuild a validated clean context")
         edges = select_edges(snapshots.score, self.graph)
         self.adjacency["score"] = {key: operator.to(device) for key, operator in self._operators(edges).items()}
+        self.snapshot_fingerprint = graph_fingerprint(snapshots)
 
     def to(self, device) -> "GraphTensors":
         self.adjacency = {phase: {k: a.to(device) for k, a in ops.items()}
@@ -145,6 +152,8 @@ class GraphTensors:
             value = getattr(self, name)
             if value is not None:
                 setattr(self, name, value.to(device))
+        if self.context is not None:
+            self.context.to(device)
         return self
 
     def summary(self) -> dict:
@@ -158,7 +167,7 @@ class GraphTensors:
 class RelationalLayer(nn.Module):
     """h' = LayerNorm(h + ReLU(W0 h + sum_r mean_{w in N_r(v)} W_r h_w)), one W0 per node type."""
 
-    def __init__(self, node_types, edge_types, dimension, dropout):
+    def __init__(self, node_types, edge_types, dimension, dropout, relation_attention="none"):
         super().__init__()
         self.edge_types = tuple(edge_types)
         self.self_loop = nn.ModuleDict({t: nn.Linear(dimension, dimension) for t in node_types})
@@ -166,9 +175,51 @@ class RelationalLayer(nn.Module):
                                        for e in self.edge_types})
         self.norm = nn.ModuleDict({t: nn.LayerNorm(dimension) for t in node_types})
         self.dropout = nn.Dropout(dropout)
+        if relation_attention not in ("none", "node", "global"):
+            raise ValueError("unsupported relation attention mode")
+        self.relation_attention = relation_attention
+        self.relation_scale = nn.ParameterDict()
+        self.relation_bias = nn.ParameterDict()
+        if relation_attention != "none":
+            # Allocate after every common block. Zero initialization consumes no
+            # RNG and preserves the baseline initialization/dropout stream.
+            for edge in self.edge_types:
+                key = edge_key(edge)
+                self.relation_scale[key] = nn.Parameter(torch.zeros(()))
+                self.relation_bias[key] = nn.Parameter(torch.zeros(()))
+
+    @staticmethod
+    def relation_weights(logits, valid):
+        """K_v*softmax on relations with at least one incoming edge at v.
+
+        All-isolated rows are exactly zero. K_v rescales uniform attention to
+        the original sum rather than silently changing it into a mean.
+        """
+        masked = logits.masked_fill(~valid, torch.finfo(logits.dtype).min)
+        weights = torch.softmax(masked, dim=1) * valid.to(logits.dtype)
+        return weights * valid.sum(dim=1, keepdim=True).to(logits.dtype)
 
     def forward(self, states, adjacency):
         messages = {t: self.self_loop[t](h) for t, h in states.items()}
+        if self.relation_attention != "none":
+            incoming = {t: [] for t in states}
+            for edge_type in self.edge_types:
+                source, destination, key = edge_type[0], edge_type[2], edge_key(edge_type)
+                operator = adjacency[key]
+                message = self.relation[key](operator(states[source]))
+                valid = operator.matrix.crow_indices().diff().ne(0)
+                feature = message.tanh().mean(dim=1) if self.relation_attention == "node" else torch.ones_like(message[:, 0])
+                logit = self.relation_scale[key] * feature + self.relation_bias[key]
+                incoming[destination].append((message, valid, logit))
+            for destination, entries in incoming.items():
+                if not entries:
+                    continue
+                valid = torch.stack([entry[1] for entry in entries], dim=1)
+                logits = torch.stack([entry[2] for entry in entries], dim=1)
+                weights = self.relation_weights(logits, valid)
+                for position, (message, _, _) in enumerate(entries):
+                    messages[destination] = messages[destination] + weights[:, position:position + 1] * message
+            return {t: self.norm[t](states[t] + self.dropout(F.relu(messages[t]))) for t in states}
         for edge_type in self.edge_types:
             source, destination, key = edge_type[0], edge_type[2], edge_key(edge_type)
             # (A h) W equals A (h W); aggregate first, then project the destination rows.
@@ -179,8 +230,25 @@ class RelationalLayer(nn.Module):
 
 class THGRec(nn.Module):
     def __init__(self, news_inputs: torch.Tensor, glove_weights: torch.Tensor | None,
-                 graph: GraphTensors | None, *, dimension: int, heads: int, layers: int, dropout: float):
+                 graph: GraphTensors | None, *, dimension: int, heads: int, layers: int, dropout: float,
+                 context_mode="none", context: FusionContext | None = None, relation_attention="none"):
         super().__init__()
+        if context_mode not in CONTEXT_MODES:
+            raise ValueError("unsupported fusion context mode")
+        if context_mode != "none":
+            if graph is None or graph.graph != "G5" or not isinstance(context, FusionContext):
+                raise ValueError("C01 requires G5 and a prepared FusionContext")
+            if context.metadata["graph_hash"] != graph.snapshot_fingerprint:
+                raise ValueError("C01 context/graph fingerprint mismatch")
+        self.context_mode = context_mode
+        if relation_attention not in ("none", "node", "global"):
+            raise ValueError("unsupported relation attention mode")
+        if relation_attention != "none" and (graph is None or graph.graph != "G5" or context_mode != "none"):
+            raise ValueError("C02 requires G5 and context OFF; combined variants are not in this plan")
+        self.relation_attention = relation_attention
+        self.fusion_context = context if context_mode != "none" else None
+        self.register_parameter("news_context_weight", None)
+        self.register_parameter("user_context_weight", None)
         if dimension % heads:
             raise ValueError("dimension must be divisible by heads")
         self.register_buffer("news_inputs", news_inputs)
@@ -205,10 +273,19 @@ class THGRec(nn.Module):
             self.missing_entity = nn.Parameter(torch.randn(ENTITY_DIMENSION) * 0.1)
         self.embeddings = nn.ModuleDict({t: nn.Embedding(graph.counts[t], dimension)
                                          for t in ("subcategory", "category") if t in types})
-        self.layers = nn.ModuleList(RelationalLayer(types, graph.edge_types, dimension, dropout)
+        self.layers = nn.ModuleList(RelationalLayer(types, graph.edge_types, dimension, dropout, relation_attention)
                                     for _ in range(layers))
         self.news_gate = nn.Linear(2 * dimension, dimension)
         self.user_gate = nn.Linear(2 * dimension, dimension) if "user" in types else None
+        # Zeros do not consume RNG: common block initialization and subsequent dropout RNG stay matched.
+        if context_mode in ("mvp", "news", "constant"):
+            self.news_context_weight = nn.Parameter(torch.zeros(dimension, 3))
+        if context_mode in ("mvp", "user", "constant"):
+            self.user_context_weight = nn.Parameter(torch.zeros(dimension, 1))
+        if self.fusion_context is not None:
+            if self.fusion_context.news_train.shape != (graph.counts["news"] + 1, 3):
+                raise ValueError("C01 news context shape/index mismatch")
+            graph.context = self.fusion_context
 
     def text_vectors(self, ids: torch.Tensor) -> torch.Tensor:
         inputs = self.news_inputs[ids]
@@ -243,7 +320,11 @@ class THGRec(nn.Module):
         text = self.text_vectors(ids)
         states = self.graph_states(text[1:], phase)
         graph_news = states["news"]
-        gate = torch.sigmoid(self.news_gate(torch.cat((text[1:], graph_news), dim=1)))
+        logit = self.news_gate(torch.cat((text[1:], graph_news), dim=1))
+        if self.news_context_weight is not None:
+            q = self.fusion_context.news(phase, constant=self.context_mode == "constant")[1:]
+            logit = logit + F.linear(q, self.news_context_weight)
+        gate = torch.sigmoid(logit)
         fused = torch.cat((text[:1], text[1:] + gate * graph_news))
         return fused, states.get("user")
 
@@ -251,10 +332,16 @@ class THGRec(nn.Module):
         local = self.user_encoder(history_vectors, valid)
         if graph_users is None or self.user_gate is None:
             return local
-        gate = torch.sigmoid(self.user_gate(torch.cat((local, graph_users), dim=1)))
+        logit = self.user_gate(torch.cat((local, graph_users), dim=1))
+        if self.user_context_weight is not None:
+            q = self.fusion_context.user(valid, constant=self.context_mode == "constant")
+            logit = logit + F.linear(q, self.user_context_weight)
+        gate = torch.sigmoid(logit)
         return local + gate * graph_users
 
     def forward(self, histories, candidates, users, phase="train"):
+        if self.context_mode != "none" and histories.shape[1] > 50:
+            raise ValueError("C01 History input exceeds cap50")
         ids = torch.cat((histories, candidates), dim=1)
         if self.graph is None:
             unique, inverse = torch.unique(ids, return_inverse=True)
@@ -319,6 +406,8 @@ def train_epoch(model, examples, optimizer, rng, *, batch_size, negative_ratio, 
 @torch.inference_mode()
 def score_rows(model, rows, news_index, user_index, *, history_size, device, batch_size=512):
     """Scores in candidate order for every row, using the score snapshot."""
+    if model.context_mode != "none" and history_size != 50:
+        raise ValueError("C01 scoring requires History cap50")
     model.eval()
     news, user_states = model.encode_all("score")
     results = []

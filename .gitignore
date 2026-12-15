@@ -17,3 +17,9 @@ outputs/predictions/*
 CLAUDE.local.md
 CLAUDE.md
 /results/e3_thg/thg-seed-*-output/
+
+# Research execution artifacts and private credentials
+/outputs/research/
+kaggle.json
+kaggle_json_*/
+*.pem

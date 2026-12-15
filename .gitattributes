@@ -15,3 +15,24 @@ scripts/run_kaggle_queue.py text eol=lf
 tests/test_kaggle_queue.py text eol=lf
 requirements-kaggle.txt text eol=lf
 .gitattributes text eol=lf
+
+# Research source and embedded notebook snapshots keep identical bytes across OSes.
+src/models/thg_rec.py text eol=lf
+src/models/checkpoints.py text eol=lf
+src/models/fusion_context.py text eol=lf
+src/models/run_provenance.py text eol=lf
+src/models/llm_cache.py text eol=lf
+scripts/run_thg_rec.py text eol=lf
+scripts/*research*.py text eol=lf
+scripts/cache_llm_embeddings.py text eol=lf
+configs/*reference* text eol=lf
+configs/research_inputs.json text eol=lf
+configs/c01_mvp.yaml text eol=lf
+configs/c02_node.yaml text eol=lf
+configs/l01_qwen.yaml text eol=lf
+tests/test_research_extensions.py text eol=lf
+notebooks/research_3day/* text eol=lf
+docs/research_3day*.md text eol=lf
+requirements-llm.txt text eol=lf
+scripts/publish_research.ps1 text eol=lf
+docs/research_3day_preflight.json text eol=lf

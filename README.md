@@ -1,4 +1,51 @@
-# SNA_-B.5_Building-an-Intelligent-Personalized-Content-Feed
+<div align="center">
+  <a href="https://www.uit.edu.vn/">
+    <img src="docs/assets/uit-logo.png" alt="UIT — University of Information Technology, VNU-HCM" width="380">
+  </a>
+
+  <h3>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN</h3>
+  <p>Đại học Quốc gia Thành phố Hồ Chí Minh</p>
+
+  <h1>Building an Intelligent<br>Personalized Content Feed</h1>
+  <p><strong>Temporal News Recommendation with Heterogeneous Graphs</strong></p>
+  <p>
+    Combining semantic content representations, relational message passing,<br>
+    and gated fusion for personalized news ranking on MIND-small.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&amp;logo=python&amp;logoColor=white" alt="Python 3.12">
+    <img src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat&amp;logo=pytorch&amp;logoColor=white" alt="PyTorch 2.x">
+    <img src="https://img.shields.io/badge/Embeddings-MiniLM-3867A6?style=flat" alt="MiniLM embeddings">
+    <img src="https://img.shields.io/badge/Dataset-MIND--small-0078D4?style=flat" alt="MIND-small dataset">
+    <img src="https://img.shields.io/badge/Kaggle-Notebooks-20BEFF?style=flat&amp;logo=kaggle&amp;logoColor=white" alt="Kaggle notebooks">
+  </p>
+
+  <p><strong>IS353.R11 · Social Network Analysis · Group 04 · 2026</strong></p>
+  <p>Supervised by Trần Hưng Nghiệp</p>
+  <p>
+    <a href="#research-overview">Overview</a> ·
+    <a href="docs/thg-rec.md">Architecture</a> ·
+    <a href="docs/neural-baselines.md">Baselines</a> ·
+    <a href="notebooks/e3_thg/">Kaggle Notebooks</a>
+  </p>
+</div>
+
+## Research Overview
+
+Personalized news recommendation requires understanding both article content and evolving user interests. This project studies **impression-level candidate ranking as temporal link prediction**, using MIND-small interactions and news metadata under a global temporal evaluation protocol.
+
+The implemented **THG-Rec** framework combines frozen MiniLM text embeddings, a relational graph neural network, and gated content–graph fusion. Its graph configurations capture user–news interactions, sequential news transitions, entity associations, and category structure. Training and scoring use separate graph snapshots; in the clean temporal protocol, scoring incorporates only impression clicks observed before the evaluation day's cutoff.
+
+The research focuses on three questions:
+
+- **Graph structure:** How do different relation sets affect ranking when the content backbone and evaluation protocol are held fixed?
+- **Temporal validity:** How does access to future interactions influence offline evaluation?
+- **Recommendation behavior:** How do graph signals affect users and news with different amounts of observed history?
+
+Implementation details are documented in the [THG-Rec guide](docs/thg-rec.md). The [project report](midterm2.md) records the research motivation and original proposal; the [current research handoff](docs/research_3day.md) separately documents the C01/C02/L01 extensions and their experimental plan.
+
+## Project Resources
 
 - **Đợt chạy C01/C02/LLM trong 72 giờ (15–18/12/2026):** bắt đầu tại [hướng dẫn và phân công](docs/research_3day.md). Notebook riêng cho Hoàng, Phúc, Nhiệm nằm trong [`notebooks/research_3day/`](notebooks/research_3day/), kèm source mới có checksum; mặc định preflight. Xem [trạng thái kiểm tra](docs/research_3day_status.md).
 - [PHUC-01–05: Evaluation, Baselines & Results](docs/phuc/REPORT_PHUC.md)

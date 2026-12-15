@@ -1,0 +1,21 @@
+format_version: 1
+configuration_id: c01-mvp-pt-v1
+cache_reference: minilm_g5_reference.json
+defaults:
+  graph: G5
+  encoder: plm
+  fusion_context: mvp
+  protocol: gts_clean
+  data_kind: MIND-small
+  dimension: 256
+  heads: 16
+  layers: 2
+  dropout: 0.2
+  history_size: 50
+  negative_ratio: 4
+  batch_size: 64
+  learning_rate: 0.0001
+  r4_top_k: 10
+  min_entity_confidence: 0.0
+  seed: 0
+  epochs: 3

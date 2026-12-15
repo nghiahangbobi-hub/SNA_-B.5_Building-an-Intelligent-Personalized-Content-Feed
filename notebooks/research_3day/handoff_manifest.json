@@ -1,0 +1,10 @@
+{
+  "source_archive_sha256": "be364c86297941f0ef561ad1edb32277d5d52508d1777a281cf005358704714e",
+  "files": 72,
+  "notebooks": {
+    "hoang_seed0.ipynb": "582ccbae3594e300287d7d816a77aeaadc927a07c7e3a47fd7d8f51bea2e07bb",
+    "nhiem_cache_llm.ipynb": "3b72bb3f9db613b71db8fccad5c010288b8ce8ef595f570f6837fa55884c48fd",
+    "nhiem_seed2.ipynb": "0ec0ee79aac3e459e4d93ad480c28f5a8df994351fff2fef98d48dd6785f7841",
+    "phuc_seed1.ipynb": "194d67a87499e73a720a38fd35ae0bdf1133349aff4b3d9b3c6eae92266f17f8"
+  }
+}

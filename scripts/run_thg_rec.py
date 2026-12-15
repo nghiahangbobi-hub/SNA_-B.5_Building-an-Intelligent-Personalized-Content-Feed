@@ -19,6 +19,11 @@ import time
 import numpy as np
 import torch
 
+from src.models.checkpoints import CheckpointStore, file_fingerprint, graph_fingerprint, json_fingerprint
+from src.models.fusion_context import CONTEXT_MODES, FusionContext
+from src.models.run_provenance import BASE_COMMIT, read_model_config, verify_cache_reference
+from src.models.llm_cache import load_llm_cache
+
 from scripts.evaluate_predictions import evaluate_external
 from scripts.neural_e1 import E1_PROTOCOLS, e1_config, evaluate_neural_e1, experiment_rows
 from scripts.run_baselines import fingerprint
@@ -35,16 +40,22 @@ from src.models.thg_rec import (
 
 GLOVE_TITLE_LENGTH = 30
 SOURCE_FILES = ("src/graphs/mind_graph.py", "src/models/thg_rec.py", "scripts/run_thg_rec.py",
-                "src/baselines/b6_nrms_glove.py", "src/baselines/b4_semantic_plm.py")
+                "src/baselines/b6_nrms_glove.py", "src/baselines/b4_semantic_plm.py",
+                "src/models/checkpoints.py", "src/models/fusion_context.py", "src/models/run_provenance.py",
+                "src/models/llm_cache.py")
 
 
 def text_inputs(args, news_ids, source_rows):
     """Model text inputs aligned to graph news nodes; row 0 pads histories."""
     news = read_news(args.news)
-    if args.encoder == "plm":
-        store, manifest = EmbeddingStore.load(args.embedding_cache, news,
+    if args.encoder in ("plm", "llm"):
+        if args.encoder == "llm":
+            store, manifest = load_llm_cache(args.embedding_cache, news, data_kind=args.data_kind)
+        else:
+            store, manifest = EmbeddingStore.load(args.embedding_cache, news,
                                               load_content_config(args.content_config),
                                               data_kind=args.data_kind)
+        reference = verify_cache_reference(manifest, getattr(args, "cache_reference", None))
         matrix = np.zeros((len(news_ids) + 1, store.vectors.shape[1]), dtype=np.float32)
         missing = 0
         for i, news_id in enumerate(news_ids, 1):
@@ -56,6 +67,7 @@ def text_inputs(args, news_ids, source_rows):
         return torch.from_numpy(matrix), None, {
             "embedding_policy": manifest["embedding_policy"], "cache_files": manifest["files"],
             "news_without_text": missing,
+            "cache_reference": reference, "cache_manifest_sha256": file_fingerprint(Path(args.embedding_cache) / "manifest.json"),
         }
     training_ids = {item for row in source_rows for ids in (row.history_ids, row.candidate_ids)
                     for item in ids}
@@ -73,9 +85,30 @@ def text_inputs(args, news_ids, source_rows):
 
 
 def git_state(root: Path) -> tuple[str, bool]:
-    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
+    # Kaggle mounts an allowlisted source archive without .git. Never pretend its
+    # base commit identifies the modified code: verify every manifest byte and
+    # return the distinct content snapshot identity instead.
+    if not (root / ".git").exists():
+        manifest_path = root / "pilot" / "source_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("base_commit") != BASE_COMMIT or not manifest.get("files"):
+            raise ValueError("untrusted source snapshot manifest")
+        for name, expected in manifest["files"].items():
+            relative = Path(name)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError("unsafe source manifest path")
+            path = root / relative
+            if not path.resolve().is_relative_to(root.resolve()) or path.is_symlink():
+                raise ValueError("source snapshot path escapes root")
+            if any("kaggle_json" in part.lower() for part in relative.parts) or path.name.lower() == "kaggle.json":
+                raise ValueError("credentials are forbidden in source snapshots")
+            if file_fingerprint(path) != expected:
+                raise ValueError("source snapshot mismatch: " + name)
+        return "snapshot-sha256:" + file_fingerprint(manifest_path), True
+    git = ["git", "-c", "safe.directory=" + root.as_posix()]
+    revision = subprocess.run([*git, "rev-parse", "HEAD"], cwd=root, capture_output=True,
                               text=True, check=True).stdout.strip()
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root,
+    dirty = subprocess.run([*git, "status", "--porcelain"], cwd=root,
                            capture_output=True, text=True, check=True).stdout.strip()
     return revision, bool(dirty)
 
@@ -100,6 +133,23 @@ def updated_profiles(source, rows, cutoff, limit):
 
 
 def run(args):
+    context_mode = getattr(args, "fusion_context", "none")
+    relation_attention = getattr(args, "relation_attention", "none")
+    if relation_attention != "none" and (args.graph != "G5" or args.encoder != "plm"
+                                          or args.protocol != "gts_clean" or context_mode != "none"):
+        raise ValueError("C02 requires clean G5/plm with C01 context off")
+    if args.encoder == "llm" and (args.graph != "G5" or args.protocol != "gts_clean"
+                                  or context_mode != "none" or relation_attention != "none"):
+        raise ValueError("L01 requires clean G5 with baseline fusion and relations")
+    if context_mode not in CONTEXT_MODES:
+        raise ValueError("unsupported fusion context mode")
+    if context_mode != "none" and (args.graph != "G5" or args.encoder != "plm"
+                                  or args.protocol != "gts_clean" or args.history_size != 50):
+        raise ValueError("C01 requires G5/plm/clean P-T/History cap50")
+    if context_mode != "none" and args.data_kind == "MIND-small" and getattr(args, "cache_reference", None) is None:
+        raise ValueError("real-data C01 requires an explicit pinned cache reference")
+    if args.output_dir.exists():
+        raise FileExistsError("output directory already exists; preserve prior evidence")
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     device = torch.device(args.device)
@@ -120,7 +170,7 @@ def run(args):
     user_index = snapshots.indices["user"]
     inputs, glove_weights, text_config = text_inputs(args, snapshots.nodes["news"], source)
 
-    graph, entity_config = None, None
+    graph, entity_config, context = None, None, None
     if args.graph != "G0":
         vectors = None
         if "entity" in active_node_types(args.graph):
@@ -129,8 +179,13 @@ def run(args):
                              "entities": len(snapshots.nodes["entity"]), "with_transe": len(vectors)}
         graph = GraphTensors(snapshots, args.graph, history_size=args.history_size,
                              entity_vectors=vectors).to(device)
+        if context_mode != "none":
+            context = FusionContext(snapshots, source, graph.entity_known.detach().cpu().numpy(),
+                                    history_size=args.history_size)
     model = THGRec(inputs, glove_weights, graph, dimension=args.dimension, heads=args.heads,
-                   layers=args.layers, dropout=args.dropout).to(device)
+                    layers=args.layers, dropout=args.dropout,
+                    context_mode=context_mode, context=context,
+                    relation_attention=relation_attention).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
     examples, skipped = training_examples(source, news_index, user_index, args.history_size)
     print(f"{args.graph}/{args.encoder}: {len(examples)} training examples "
@@ -140,7 +195,37 @@ def run(args):
     paired = getattr(args, "paired_history", False)
     if paired:
         updated, affected = updated_profiles(source, rows, cutoff, args.history_size)
+    root = Path(__file__).resolve().parents[1]
+    revision, dirty = git_state(root)
+    source_hashes = {name: file_fingerprint(root / name) for name in SOURCE_FILES}
+    contract = {
+        "base_commit": BASE_COMMIT, "implementation_revision": revision, "source_files": source_hashes,
+        "configuration_id": getattr(args, "configuration_id", "cli"),
+        "configuration_file_hash": (file_fingerprint(args.model_config)
+                                    if getattr(args, "model_config", None) is not None else None),
+        "output_namespace": args.output_dir.resolve().as_posix(),
+        "model": {k: getattr(args, k) for k in ("graph", "encoder", "dimension", "heads", "layers", "dropout",
+                    "history_size", "negative_ratio", "batch_size", "learning_rate", "epochs", "seed",
+                    "protocol", "split", "r4_top_k", "min_entity_confidence", "data_kind")},
+        "fusion_context": context_mode,
+        "relation_attention": relation_attention,
+        "data": {"train": file_fingerprint(args.train_behaviors), "dev": file_fingerprint(args.dev_behaviors),
+                 "news": [file_fingerprint(p) for p in args.news],
+                 "entity": [] if entity_config is None else [p["sha256"] for p in entity_config["files"]]},
+        "graph": graph_fingerprint(snapshots), "cache": text_config,
+        "context": None if context is None else context.fingerprints(),
+        "cutoff": cutoff.isoformat() if cutoff else None,
+        "selection": "best_validation_ndcg@10_earliest_tie" if select_epoch else "fixed_epochs",
+    }
+    args.output_dir.mkdir(parents=True, exist_ok=False)
+    (args.output_dir / "run_contract.json").write_text(
+        json.dumps(contract, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    checkpoint = CheckpointStore(getattr(args, "checkpoint_dir", None) or args.output_dir / "checkpoints",
+                                 experiment_id=getattr(args, "experiment_id", None) or args.output_dir.resolve().as_posix(),
+                                 contract=contract)
     epoch_log, best = [], None
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
     for epoch in range(1, args.epochs + 1):
         started = time.perf_counter()
         loss = train_epoch(model, examples, optimizer, rng, batch_size=args.batch_size,
@@ -154,14 +239,31 @@ def run(args):
                 raise ValueError("validation nDCG@10 is undefined for every impression")
             if best is None or value > best[0]:
                 best = (value, epoch, scores)
+                checkpoint.save("best", model, epoch=epoch, metric=value,
+                                metadata={"selection": contract["selection"]})
                 if paired:
                     updated_scores = score_rows(model, updated, news_index, user_index, **scoring)
         entry["seconds"] = round(time.perf_counter() - started, 1)
         epoch_log.append(entry)
+        checkpoint.save("last", model, epoch=epoch, metric=best[0] if best else None,
+                        optimizer=optimizer, rng=rng,
+                        metadata={"best_epoch": best[1] if best else None,
+                                  "best_metric": best[0] if best else None,
+                                  "epoch_log": epoch_log, "resume_boundary": "epoch"})
         print(json.dumps(entry), flush=True)
     if select_epoch:
         _, chosen_epoch, final_scores = best
+        checkpoint.load(checkpoint.directory / "best.pt", model)
+        reloaded_scores = score_rows(model, rows, news_index, user_index, **scoring)
+        if any(not np.allclose(a, b, rtol=1e-5, atol=1e-6) for a, b in zip(final_scores, reloaded_scores, strict=True)):
+            raise ValueError("reloaded best checkpoint predictions differ from selected epoch")
+        final_scores = reloaded_scores
+        if paired:
+            updated_scores = score_rows(model, updated, news_index, user_index, **scoring)
     else:
+        checkpoint.save("best", model, epoch=args.epochs,
+                        metadata={"selection": "fixed_epochs_no_test_label_selection"})
+        checkpoint.load(checkpoint.directory / "best.pt", model)
         chosen_epoch, final_scores = args.epochs, score_rows(model, rows, news_index, user_index, **scoring)
 
         if paired:
@@ -179,8 +281,10 @@ def run(args):
         final_scores = score_rows(model, rows, news_index, user_index, **scoring)
 
     model_name = f"THG-Rec_{args.graph}_{args.encoder}"
-    root = Path(__file__).resolve().parents[1]
-    revision, dirty = git_state(root)
+    if context_mode != "none":
+        model_name += "_C01_" + context_mode
+    if relation_attention != "none":
+        model_name += "_C02_" + relation_attention
     config = {
         "graph": args.graph, "relations": list(GRAPH_CONFIGS[args.graph]), "encoder": args.encoder,
         "dimension": args.dimension, "heads": args.heads, "layers": args.layers if graph else 0,
@@ -202,7 +306,20 @@ def run(args):
         "graph_operators": graph.summary() if graph else None, "entity_embeddings": entity_config,
         "text": text_config, "torch": str(torch.__version__), "device": str(device),
         "code_dirty": dirty, "epoch_log": epoch_log,
-        "source_files": {name: fingerprint(root / name)["sha256"] for name in SOURCE_FILES},
+        "source_files": source_hashes,
+        "base_commit": BASE_COMMIT, "configuration_id": getattr(args, "configuration_id", "cli"),
+        "graph_fingerprint": contract["graph"], "data_fingerprints": contract["data"],
+        "fusion_context": context_mode, "context": contract["context"],
+        "relation_attention": relation_attention,
+        "peak_cuda_memory_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
+        "trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
+        "added_context_parameters": sum(p.numel() for p in
+                                         (model.news_context_weight, model.user_context_weight) if p is not None),
+        "checkpoint": {"directory": checkpoint.directory.as_posix(), "selected_epoch": chosen_epoch,
+                       "contract_hash": json_fingerprint(contract),
+                       "best_sha256": file_fingerprint(checkpoint.directory / "best.pt"),
+                       "last_sha256": file_fingerprint(checkpoint.directory / "last.pt"),
+                       "resume_interface": "CheckpointStore.load API; runner CLI resume not implemented"},
     }
 
     if args.protocol != "gts_clean":
@@ -210,7 +327,8 @@ def run(args):
 
     def export(output, scores_to_write, name, settings):
         return export_scores(args, data, scores_to_write, output, name, settings,
-                             revision, validation, graph_summary, epoch_log)
+                              revision, validation, graph_summary, epoch_log,
+                              output_prepared=output == args.output_dir)
 
     result = export(args.output_dir, final_scores, model_name, config)
     if clean_scores is not None:
@@ -233,8 +351,12 @@ def run(args):
 
 
 def export_scores(args, data, final_scores, output, model_name, config, revision,
-                  validation, graph_summary, epoch_log):
-    output.mkdir(parents=True, exist_ok=False)
+                   validation, graph_summary, epoch_log, *, output_prepared=False):
+    if output_prepared:
+        if not (output / "run_contract.json").is_file() or (output / "candidate_scores.csv").exists():
+            raise FileExistsError("output is not a new reserved run directory")
+    else:
+        output.mkdir(parents=True, exist_ok=False)
     predictions_path = output / "candidate_scores.csv"
     with predictions_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
@@ -267,13 +389,25 @@ def export_scores(args, data, final_scores, output, model_name, config, revision
 
 
 def main():
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--model-config", type=Path)
+    preliminary, _ = pre.parse_known_args()
+    defaults, configuration_id, reference = {}, "cli", None
+    if preliminary.model_config is not None:
+        defaults, configuration_id, reference = read_model_config(preliminary.model_config)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--graph", choices=tuple(GRAPH_CONFIGS), required=True)
+    parser.add_argument("--graph", choices=tuple(GRAPH_CONFIGS))
+    parser.add_argument("--model-config", type=Path)
+    parser.add_argument("--fusion-context", choices=CONTEXT_MODES, default="none")
+    parser.add_argument("--relation-attention", choices=("none", "node", "global"), default="none")
+    parser.add_argument("--checkpoint-dir", type=Path)
+    parser.add_argument("--experiment-id")
+    parser.add_argument("--cache-reference", type=Path, default=reference)
     parser.add_argument("--split", choices=("validation", "test"), required=True)
     parser.add_argument("--protocol", choices=E1_PROTOCOLS, default="gts_clean")
     parser.add_argument("--split-seed", type=int, default=0, help="E1 random partition seed")
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--encoder", choices=("plm", "glove"), default="plm")
+    parser.add_argument("--encoder", choices=("plm", "glove", "llm"), default="plm")
     parser.add_argument("--train-behaviors", type=Path, default=Path("data/raw/train/behaviors.tsv"))
     parser.add_argument("--dev-behaviors", type=Path, default=Path("data/raw/dev/behaviors.tsv"))
     parser.add_argument("--news", nargs="+", default=["data/raw/train/news.tsv", "data/raw/dev/news.tsv"])
@@ -300,7 +434,14 @@ def main():
     parser.add_argument("--min-entity-confidence", type=float, default=0.0)
     parser.add_argument("--paired-history", action="store_true",
                         help="Also score G0 with personal pre-cutoff clicks at the same epoch")
+    parser.set_defaults(**defaults)
     args = parser.parse_args()
+    args.configuration_id = configuration_id
+    if args.graph is None:
+        parser.error("--graph or a model configuration with graph is required")
+    if args.fusion_context != "none" and (args.graph != "G5" or args.encoder != "plm"
+                                          or args.protocol != "gts_clean" or args.history_size != 50):
+        parser.error("C01 requires G5/plm/clean P-T/History cap50")
     if args.paired_history and (args.graph != "G0" or args.protocol != "gts_clean"):
         parser.error("--paired-history requires G0 under clean GTS")
     if args.protocol == "gts_static" and not {"R1", "R4"}.intersection(GRAPH_CONFIGS[args.graph]):

@@ -1,0 +1,39 @@
+{
+  "status": "PREFLIGHT_PASS",
+  "method": "G5",
+  "source_identity": "86bd3a3839fd89d6c6b429ae016baa392be1f488d22be72581dc312a42658d7b",
+  "data_identity": "946142629ea7fd17733de5b3c435a11ffaa0ca14575d9d0e2ae21723fde90e3d",
+  "cache_reference": {
+    "reference_sha256": "1b02c8ab5d2fd328ac9559d251c273fe5b3e3f48b21071de5831529b6d036463",
+    "identity": {
+      "content_sha256": "b9f68b4d6f008de6f7839a6646bb545e753428331dff37733a6d49e3a0b884ce",
+      "data_kind": "MIND-small",
+      "embedding_policy": {
+        "batch_size": 64,
+        "device": "cpu",
+        "dimension": 384,
+        "max_seq_length": 256,
+        "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "normalize_news": true,
+        "seed": 0,
+        "text": "title_dot_abstract_strip_outer"
+      },
+      "files": {
+        "embeddings.npy": "67c7418a18f67b02049e7005db2d29bb9071372b359354d1b01bf45c9e6715d6",
+        "news_ids.json": "a090b643c053cfd5e5cdc88aaed583f0e5331159cd54b1b49b828b11a3a20ff5"
+      }
+    },
+    "identity_hash": "f2885b9ccfaddb7a48bdcf7c25c6e2a3c88c6071e3d9b000dc6df78dd817b52b"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "PyYAML": "6.0.4"
+  },
+  "cuda_available": false,
+  "input_resolution": "Actual Kaggle_Shared_Inputs.zip resolved and verified; final preflight repeated against byte-identical local MIND/pinned cache."
+}

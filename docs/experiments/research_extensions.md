@@ -86,4 +86,4 @@ python -m scripts.build_research_handoff
 
 Sau mọi sửa source/config, chạy lại kiểm tra cần thiết và build notebook trước khi chia sẻ. Notebook chứa snapshot nên `git pull` riêng không cập nhật notebook đã import lên Kaggle. Không dùng `scripts.summarize_thg` cũ cho nhóm C01/C02 vì script đó nhóm theo graph/encoder.
 
-Trạng thái bàn giao và kiểm tra thực tế ở [research_3day_status.md](research_3day_status.md). Không có kết quả GPU C02/L01 mới được khẳng định chỉ từ test local.
+Trạng thái bàn giao và kiểm tra thực tế ở [research_3day_status.md](../archive/research_3day_status.md). Không có kết quả GPU C02/L01 mới được khẳng định chỉ từ test local.

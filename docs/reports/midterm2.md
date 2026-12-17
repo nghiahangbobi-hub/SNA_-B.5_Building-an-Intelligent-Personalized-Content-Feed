@@ -315,7 +315,7 @@ B3, B4 chưa cập nhật hồ sơ user bằng click 09–14/11, trong khi mô h
 
 *Bảng 4. E1 trên test, seed 0. \* Random split có tập test khác, chỉ dùng để tham khảo, không phải so sánh nhân quả.*
 
-Cùng mô hình, cùng 73.152 impression test, chỉ cần đếm popularity bằng dữ liệu chứa nhãn tương lai đã làm nDCG@10 tăng 20,2%, đưa B2 từ gần Random lên gần bằng B3. Trên validation, mức tăng là 14,9% (đếm trên cả 09–15/11) và 34,0% (random split). Kết quả này xác nhận vế đầu của H4. Đây là kết quả ban đầu với B2. Bản cập nhật ngày 06/12 đã có E1 G1/G5 đủ 5 seed và E4 bốn biến thể đủ 3 seed; xem [tổng hợp mới](docs/follow-up-experiments.md).
+Cùng mô hình, cùng 73.152 impression test, chỉ cần đếm popularity bằng dữ liệu chứa nhãn tương lai đã làm nDCG@10 tăng 20,2%, đưa B2 từ gần Random lên gần bằng B3. Trên validation, mức tăng là 14,9% (đếm trên cả 09–15/11) và 34,0% (random split). Kết quả này xác nhận vế đầu của H4. Đây là kết quả ban đầu với B2. Bản cập nhật ngày 06/12 đã có E1 G1/G5 đủ 5 seed và E4 bốn biến thể đủ 3 seed; xem [tổng hợp mới](../follow-up-experiments.md).
 
 #### 8.4 Kết quả theo nhóm user (E5, sơ bộ)
 
@@ -516,17 +516,17 @@ B1–B9 như bảng ở mục 5. Xem kết quả B1–B8 ở mục 8.2 và 8.5, 
 
 - Repo nhóm: github.com/nghiahangbobi-hub/SNA_-B.5_Building-an-Intelligent-Personalized-Content-Feed. Bộ đánh giá (`src/evaluation`), B1–B4 (`src/baselines`), E1 (`scripts/run_e1_leakage.py`), `configs/` dạng YAML.
 - Kết quả:
-  - `results/phuc/metrics.csv`: mọi metric, kèm SHA-256 của file nguồn;
-  - `results/phuc/e1_inflation.csv`;
-  - `results/phuc/groups/`: metric theo nhóm, validation và test;
-  - `results/phuc/manifests/`: seed, phiên bản thư viện, checksum input/output;
+  - `results/baselines/content_based/metrics.csv`: mọi metric, kèm SHA-256 của file nguồn;
+  - `results/baselines/content_based/e1_inflation.csv`;
+  - `results/baselines/content_based/groups/`: metric theo nhóm, validation và test;
+  - `results/baselines/content_based/manifests/`: seed, phiên bản thư viện, checksum input/output;
   - `environment.json`.
 - Kiểm thử: 7 module test (metric edge case, temporal cutoff, baseline, E1, prediction CSV, handoff, smoke pipeline): 199 passed, 42 subtests passed trên repo cá nhân (github.com/Nobita534/mind-temporal-eval-baselines, chứa log chạy gốc).
 - E0: `A2_split_statistics.csv`, `A3_daily_eda.csv`, `A3_6hour_eda.csv`, `history_consistency_summary.csv`, `relations/` (R1–R5), `graphs/` (3 đồ thị), `SNA_graph_summary.csv`, `SNA_degree_distribution.csv`.
 
 ### A.4 Trạng thái thực nghiệm và việc tiếp theo
 
-Cập nhật ngày 04/12/2026 từ các artifact đang lưu. [Bảng tổng hợp và nguồn số liệu](docs/follow-up-experiments.md)
+Cập nhật ngày 04/12/2026 từ các artifact đang lưu. [Bảng tổng hợp và nguồn số liệu](../follow-up-experiments.md)
 
 | Hạng mục | Mức | Trạng thái | Kết quả còn cần bổ sung |
 |---|---|---|---|

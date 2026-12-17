@@ -111,7 +111,7 @@ GTS Static dùng dữ liệu 09–15/11, **bao gồm chính labels của tập �
 
 Random cũng cho metrics cao hơn nhưng **thay đổi tập Test** và nguồn dữ liệu đếm; không thể diễn giải chênh lệch của Random thành tác động thuần của leakage.
 
-**Artifacts chính:** `outputs/tables/phuc05_handoff_seed0_2026-10-20/{metrics.csv,results.md,manifest.json}` và `outputs/tables/phuc04_e1_mindsmall_seed0_2026-10-20/inflation.csv` trong repo cá nhân. Khi chuyển sang repo nhóm, lưu bản tóm tắt tại `results/phuc/`.
+**Artifacts chính:** `outputs/tables/phuc05_handoff_seed0_2026-10-20/{metrics.csv,results.md,manifest.json}` và `outputs/tables/phuc04_e1_mindsmall_seed0_2026-10-20/inflation.csv` trong repo cá nhân. Khi chuyển sang repo nhóm, lưu bản tóm tắt tại `results/baselines/content_based/`.
 
 ## 6. Giới hạn và liên kết tương lai
 

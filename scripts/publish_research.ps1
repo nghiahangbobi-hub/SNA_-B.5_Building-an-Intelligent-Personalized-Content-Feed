@@ -11,7 +11,7 @@ $paths = @(
     '.gitattributes', '.gitignore', 'README.md',
     'configs/c01_mvp.yaml', 'configs/c02_node.yaml', 'configs/g5_reference.yaml',
     'configs/l01_qwen.yaml', 'configs/minilm_g5_reference.json', 'configs/research_inputs.json',
-    'docs/research_3day.md', 'docs/research_3day_status.md', 'docs/research_3day_preflight.json',
+    'docs/experiments/research_extensions.md', 'docs/archive/research_3day_status.md', 'docs/research_3day_preflight.json',
     'requirements-llm.txt', 'scripts/run_thg_rec.py', 'scripts/build_research_handoff.py',
     'scripts/cache_llm_embeddings.py', 'scripts/freeze_research_plan.py',
     'scripts/research_notebook.py', 'scripts/run_research.py', 'scripts/summarize_research.py',
@@ -41,4 +41,4 @@ if ($changes -eq 1) {
 }
 & git @gitArgs push origin feat/thg-rec
 if ($LASTEXITCODE -ne 0) { throw 'Push failed. Check network and GitHub sign-in; the local commit is preserved.' }
-Write-Output 'Published. Teammates can pull origin feat/thg-rec and open docs/research_3day.md.'
+Write-Output 'Published. Teammates can pull origin feat/thg-rec and open docs/experiments/research_extensions.md.'

@@ -61,3 +61,10 @@ credentials.json
 htmlcov/
 .vscode/
 .idea/
+
+# Historical artifacts retained locally after public-tree cleanup.
+/results/e0_eda/mind_small_outputs_r4fixed.zip
+/results/run_tracking/*.log
+/results/run_tracking/dual_account_plan_20261205.json
+/results/run_tracking/dual_account_startup_20261205.json
+/results/run_tracking/remaining_main_plan.json

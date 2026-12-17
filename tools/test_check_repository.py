@@ -19,7 +19,7 @@ class RepositoryCheckTests(unittest.TestCase):
     def test_blocks_generated_artifacts_and_credentials(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            for name in ("notebooks/run.zip", "weights/model.pt", "kaggle.json", "data/raw/train/news.tsv", "outputs/test.csv"):
+            for name in ("notebooks/run.zip", "results/e0_eda/mind_small_outputs_r4fixed.zip", "results/run_tracking/dual_account_pytest_20261205.log", "results/run_tracking/dual_account_plan_20261205.json", "results/run_tracking/dual_account_startup_20261205.json", "results/run_tracking/remaining_main_plan.json", "weights/model.pt", "kaggle.json", "data/raw/train/news.tsv", "outputs/test.csv"):
                 f = root / name
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_bytes(b"example")

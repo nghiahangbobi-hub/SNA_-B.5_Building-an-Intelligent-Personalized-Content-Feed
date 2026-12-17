@@ -10,10 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 50 * 1024**2
-# Exact-byte exceptions: existing historical result archive and small E0 source bundle.
-# Do not delete or rewrite them without an approved migration.
+# Exact-byte exception: the small E0 source-only bundle.
+# The derived E0 data archive is local-only.
 LEGACY_ARCHIVES = {
-    "results/e0_eda/mind_small_outputs_r4fixed.zip": "435fe1f36da58b48c73c8a97144011215362d8831eda8e6db3ee3bcfaeaae5aa",
     "notebooks/e0_eda/mind_small_e0_graphs.zip": "fcc5bbdc2dba7401a65c565046bc37885c63c99e643c60042afa30c28a9c97f0",
 }
 ARCHIVES = {".zip", ".7z", ".rar", ".tar", ".gz"}
@@ -52,10 +51,12 @@ def inspect_path(relative: str, root: Path = ROOT) -> tuple[list[str], list[str]
                 actual = hashlib.file_digest(stream, "sha256").hexdigest()
             if actual != LEGACY_ARCHIVES[relative]:
                 errors.append("historical archive SHA-256 changed; review provenance")
-            elif relative.startswith("results/"):
-                warnings.append("historical E0 archive retained; review data rights before release")
         else:
             errors.append("archive belongs in local/private artifact storage")
+    if relative.startswith("results/run_tracking/") and (suffix == ".log" or name in {
+        "dual_account_plan_20261205.json", "dual_account_startup_20261205.json", "remaining_main_plan.json"
+    }):
+        errors.append("raw operational receipt belongs in local/private storage")
     if suffix in WEIGHTS:
         errors.append("model weight/cache belongs in local/private storage")
     if name in PRIVATE_NAMES or name.endswith((".pem", ".key", ".pfx", ".p12")) or (name.startswith(".env.") and name != ".env.example"):

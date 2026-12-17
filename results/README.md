@@ -4,15 +4,15 @@ This directory holds compact, versioned evidence for offline experiments. Numeri
 
 | Directory | Research purpose / Mục đích | Scope |
 | --- | --- | --- |
-| [e0_eda](e0_eda/) | E0 data analysis | Historical derived archive; data-rights review required before redistributing |
+| [e0_eda](e0_eda/) | E0 data analysis | Historical derived archive kept local; SHA-256 and reconstruction references in the E0 index |
 | [sna_models](sna_models/) | Graph structure and SNA | Summaries/figures for graph configurations |
 | [e1](e1/) | Leakage comparison | Clean/static/random; matched overlap kept separate |
 | [e2_e3](e2_e3/) | Main and graph comparison | Core test15; per-seed and aggregate metrics |
 | [e4](e4/) | Ablation | Relation-package runs/three-seed aggregation |
 | [e5](e5/) | Cohort analysis | History, clicked-news coldness/category |
-| [phuc](phuc/) | Historical evaluation/baseline artifacts | Original handoff and manifests |
+| [baselines/content_based](baselines/content_based/) | Historical evaluation/baseline artifacts | Original handoff and manifests (formerly `results/phuc/`; pinned notebooks retain original references) |
 | [reproducibility](reproducibility/) | Historical reconstruction records | Exact-byte evidence |
-| [run_tracking](run_tracking/) | Historical queue metadata | Operational provenance, not new results |
+| [run_tracking](run_tracking/README.md) | Selected historical queue provenance | Operational provenance, not new results |
 
 Large historical seed folders under `e3_thg/` are **local only**. Full candidate scores, checkpoint weights, raw pilot/main ZIPs and machine-specific logs are stored separately from versioned summaries. Retain these files locally; they are evidence, not disposable caches.
 

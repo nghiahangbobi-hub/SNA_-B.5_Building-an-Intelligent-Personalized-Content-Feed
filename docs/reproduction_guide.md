@@ -11,7 +11,7 @@ Chạy lệnh Python từ thư mục gốc của repo. Cài thư viện bằng `
 ### E0, baseline và E1
 
 - **E0.** Giải nén MIND-small vào `data/MINDsmall_train` và `data/MINDsmall_dev`, rồi chạy `python -m scripts.run_e0_eda --data-dir data --output-dir outputs/e0`. Output gồm bảng split, thống kê theo ngày và 6 giờ, dữ liệu quan hệ và thống kê đồ thị.
-- **B1–B4 và E1.** Xem [báo cáo và manifest của Phúc](phuc/REPORT_PHUC.md). Đặt dữ liệu train/dev tại `data/raw/train` và `data/raw/dev`. Chạy B1/B2 bằng `scripts.run_baselines` trước khi chạy `scripts.run_e1_leakage`. Truyền thư mục output B1/B2 cho `--reference-dir` của E1. Dùng `python -m scripts.run_e1_leakage --help` để xem các đường dẫn output bắt buộc. Runner E1 hiện hỗ trợ B2 Popularity.
+- **B1–B4 và E1.** Xem [báo cáo và manifest của Phúc](baselines/content_based_report.md). Đặt dữ liệu train/dev tại `data/raw/train` và `data/raw/dev`. Chạy B1/B2 bằng `scripts.run_baselines` trước khi chạy `scripts.run_e1_leakage`. Truyền thư mục output B1/B2 cho `--reference-dir` của E1. Dùng `python -m scripts.run_e1_leakage --help` để xem các đường dẫn output bắt buộc. Runner E1 hiện hỗ trợ B2 Popularity.
 - **B5–B8.** Xem [hướng dẫn baseline neural](neural-baselines.md) để chuẩn bị GloVe, cache PLM và chạy từng mô hình.
 
 ### E2/E3 trên Kaggle

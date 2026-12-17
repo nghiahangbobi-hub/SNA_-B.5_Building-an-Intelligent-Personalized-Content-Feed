@@ -51,3 +51,7 @@ scripts/audit_temporal_graph.py text eol=lf
 scripts/build_temporal_handoff.py text eol=lf
 scripts/temporal_notebook.py text eol=lf
 tests/test_temporal_graph.py text eol=lf
+
+# Preserve LF for migrated research handoff documentation.
+docs/experiments/research_extensions.md text eol=lf
+docs/archive/research_3day_status.md text eol=lf

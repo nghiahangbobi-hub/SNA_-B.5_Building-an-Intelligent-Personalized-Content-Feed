@@ -30,3 +30,6 @@ powershell -File scripts/publish_research.ps1
 Script chỉ stage danh sách file bàn giao, từ chối nếu có file khác đang stage, commit và push nhánh `feat/thg-rec` thông thường. Không force push. Sau khi push thành công, thành viên có thể `git pull origin feat/thg-rec` và đọc `docs/research_3day.md`.
 
 Mục tiêu 72 giờ cần nhóm tự bắt đầu notebook và giữ đủ quota. Hiện không có tiến trình GPU hay lịch tự chạy nền được tạo trong phiên này.
+
+
+> Archive note (17 Dec 2026): the paths and branch in this report describe the original handoff. The current main-branch guide is [Research extensions](../experiments/research_extensions.md).

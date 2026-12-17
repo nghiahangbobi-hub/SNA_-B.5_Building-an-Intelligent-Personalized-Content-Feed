@@ -22,7 +22,7 @@ This project studies impression-level news ranking on **MIND-small** as a tempor
 | RQ3 | Which user-history and news coldness groups benefit? | Nhóm độ dài History và mức độ cold/warm của tin nào hưởng lợi? |
 | RQ4 | How does random splitting or future-click exposure change offline evaluation? | Chia ngẫu nhiên hoặc để lộ click tương lai ảnh hưởng metric thế nào? |
 
-See [Midterm 2](midterm2.md) for the historical project commitments and original hypotheses. Xem báo cáo giữa kỳ để đối chiếu nguyên văn RQ/H; bảng trên diễn giải ngắn để định hướng người đọc.
+See [Midterm 2](docs/reports/midterm2.md) for the historical project commitments and original hypotheses. Xem báo cáo giữa kỳ để đối chiếu nguyên văn RQ/H; bảng trên diễn giải ngắn để định hướng người đọc.
 
 ## Main results / Kết quả chính
 
@@ -90,7 +90,7 @@ These are installation and regression-test instructions, not a claim that every 
 
 - **Dataset and protocol / Dataset và protocol:** MIND train 09–13/11/2019 → fit, 14/11 → validation; refit 09–14/11 → dev 15/11 test. Preserve impression candidates, cutoff and epoch-selection rule.
 - **E0–E3 reproduction / Tái lập core:** [Step-by-step reproduction guide](docs/reproduction_guide.md).
-- **Model architecture / Kiến trúc:** [THG-Rec](docs/thg-rec.md), [neural baselines](docs/neural-baselines.md), [content baseline report](docs/phuc/REPORT_PHUC.md).
+- **Model architecture / Kiến trúc:** [THG-Rec](docs/thg-rec.md), [neural baselines](docs/neural-baselines.md), [content baseline report](docs/baselines/content_based_report.md).
 - **Notebook inventory / Danh sách notebook:** [notebooks/README.md](notebooks/README.md).
 - **Data and artifact handling / Quản lý dữ liệu:** [Artifact policy](docs/artifact_policy.md), [results index](results/README.md).
 
@@ -98,7 +98,7 @@ These are installation and regression-test instructions, not a claim that every 
 
 C01 adds coverage-aware gate features; C02 uses relation-aware attention; L01 replaces the text encoder with frozen Qwen embeddings. These are follow-up hypotheses and must be compared in a matched experimental cohort. **L01 is not the optional E7 Topic/Intent graph experiment.** T00/T01 hourly-graph work, where available, is a separate controlled temporal follow-up—not evidence of improved ranking merely because preflight passed.
 
-Các biến thể mở rộng có code và kế hoạch riêng. Không đem kết quả validation của chúng so trực tiếp với test core, không đồng nhất snapshot mới với snapshot lịch sử. Xem [research handoff](docs/research_3day.md) và [historical handoff status](docs/research_3day_status.md).
+Các biến thể mở rộng có code và kế hoạch riêng. Không đem kết quả validation của chúng so trực tiếp với test core, không đồng nhất snapshot mới với snapshot lịch sử. Xem [research handoff](docs/experiments/research_extensions.md) và [historical handoff status](docs/archive/research_3day_status.md).
 
 ## Citation, attribution and collaboration / Trích dẫn và đóng góp
 

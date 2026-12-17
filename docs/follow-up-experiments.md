@@ -55,10 +55,10 @@ Các ô có ± là trung bình và độ lệch chuẩn mẫu qua 5 seed. Các �
 | Mô hình | Số seed đã có | AUC | MRR | nDCG@5 | nDCG@10 | Nguồn |
 |---|---|---|---|---|---|---|
 | B1 Random | 5 | 0.50027 ± 0.00112 | 0.21898 ± 0.00099 | 0.22344 ± 0.00112 | 0.28629 ± 0.00083 | [CSV 5 seed](../results/e2_e3/b1_by_seed.csv) |
-| B2 Popularity tích lũy | 1 (seed 0) | 0.53175 | 0.23820 | 0.24604 | 0.30982 | [CSV Phúc](../results/phuc/metrics.csv) |
-| B2 Popularity 24h | 1 (seed 0) | 0.53548 | 0.23951 | 0.24798 | 0.31246 | [CSV Phúc](../results/phuc/metrics.csv) |
-| B3 Category | 1 (seed 0) | 0.60463 | 0.29369 | 0.31955 | 0.37869 | [CSV Phúc](../results/phuc/metrics.csv) |
-| B4 MiniLM | 1 (seed 0) | 0.63495 | 0.30791 | 0.33658 | 0.39558 | [CSV Phúc](../results/phuc/metrics.csv) |
+| B2 Popularity tích lũy | 1 (seed 0) | 0.53175 | 0.23820 | 0.24604 | 0.30982 | [CSV Phúc](../results/baselines/content_based/metrics.csv) |
+| B2 Popularity 24h | 1 (seed 0) | 0.53548 | 0.23951 | 0.24798 | 0.31246 | [CSV Phúc](../results/baselines/content_based/metrics.csv) |
+| B3 Category | 1 (seed 0) | 0.60463 | 0.29369 | 0.31955 | 0.37869 | [CSV Phúc](../results/baselines/content_based/metrics.csv) |
+| B4 MiniLM | 1 (seed 0) | 0.63495 | 0.30791 | 0.33658 | 0.39558 | [CSV Phúc](../results/baselines/content_based/metrics.csv) |
 | B5 LightGCN (50 epoch) | 5 | 0.53317 ± 0.00017 | 0.23829 ± 0.00008 | 0.24669 ± 0.00015 | 0.31059 ± 0.00009 | [CSV 5 seed](../results/e2_e3/b5_by_seed.csv) |
 | B6 NRMS-GloVe (5 epoch) | 5 | 0.65928 ± 0.00345 | 0.31604 ± 0.00211 | 0.34695 ± 0.00256 | 0.41041 ± 0.00234 | [CSV 5 seed](../results/e2_e3/metrics_by_seed.csv) |
 | B7 NRMS-PLM (1 epoch) | 1 (seed 0) | 0.62573 | 0.29408 | 0.32149 | 0.38486 | [Tài liệu B5–B8](neural-baselines.md) |
@@ -139,7 +139,7 @@ Các lệnh chạy từ thư mục gốc repo. Dùng MIND-small và cache MiniLM
 
 `scripts.run_kaggle_queue` nhận các gói Kaggle đã chuẩn bị và JSON các lượt hoàn tất đã xác minh. Mỗi gói có hai tác vụ trên hai GPU riêng. Hàng đợi giữ tối đa hai phiên Kaggle **trên mỗi tài khoản**, trừ trước ngân sách của phiên đang chạy và chừa biên quota riêng. Thời gian đo từ các lượt hoàn tất được dùng để cập nhật ngân sách của gói chưa gửi.
 
-Bản chụp ngày 04/12/2026: hàng đợi đã bật, xác minh **8/32 lượt huấn luyện cấu hình chính**, còn **24 lượt trong 12 gói**. Bốn lượt mới ở đợt này gồm G1 temporal/random seed 1, G1 temporal seed 2 và G5 bỏ R1 seed 0. Quota còn 0,02 giờ; API báo mốc làm mới 07:00 ngày 05/12/2026, giờ Việt Nam. Quy trình đang chờ quota đủ để gửi lượt tiếp theo. [Trạng thái lúc chốt](../results/run_tracking/20261204.json) · [Kế hoạch các lượt còn lại](../results/run_tracking/remaining_main_plan.json)
+Bản chụp ngày 04/12/2026: hàng đợi đã bật, xác minh **8/32 lượt huấn luyện cấu hình chính**, còn **24 lượt trong 12 gói**. Bốn lượt mới ở đợt này gồm G1 temporal/random seed 1, G1 temporal seed 2 và G5 bỏ R1 seed 0. Quota còn 0,02 giờ; API báo mốc làm mới 07:00 ngày 05/12/2026, giờ Việt Nam. Quy trình đang chờ quota đủ để gửi lượt tiếp theo. [Trạng thái lúc chốt](../results/run_tracking/20261204.json) · [Kế hoạch các lượt còn lại](../results/run_tracking/README.md#local-only-artifacts)
 
 ```powershell
 pip install -r requirements-kaggle.txt
@@ -148,9 +148,9 @@ python -m scripts.run_kaggle_queue --packages-dir outputs/kaggle-packages --seed
 
 Bỏ `--dry-run` để thực thi với thông tin đăng nhập Kaggle đã cấu hình. Các gói đang dùng khóa PyTorch 2.11.0 CUDA và NumPy 2.1.3 để khớp môi trường tham chiếu. Tiến độ nằm trong `state.json` và `progress.txt`; output đầy đủ lưu ở `raw/`, metric/provenance đã kiểm tra ở `verified/`, E1 tổng hợp ở `e1_summary.csv`. E4 có đường dẫn bảng tổng hợp mới nhất trong `latest_e4_summary` của state. Mục tiêu của hàng đợi là 20 lượt huấn luyện E1 G1/G5 (5 seed × 2 protocol fit) và 12 ablation E4 (4 cấu hình × 3 seed).
 
-Cập nhật [kế hoạch ngày 05/12/2026](../results/run_tracking/dual_account_plan_20261205.json): dùng đồng thời `dienquochuy` và `nhocmecode`, mỗi tài khoản nhận 6 gói / 12 lượt huấn luyện khác nhau. Hàng đợi một tài khoản cũ đã dừng gửi; hàng đợi chung giữ nguyên 8 lượt đã xác minh. **Không gửi lượt mới trước 07:00 ngày 05/12/2026, giờ Việt Nam.** Kiểm tra quota thực tế tại thời điểm gửi, ưu tiên gửi `dienquochuy` trước, sau đó gửi `nhocmecode` để chạy song song. Nếu tài khoản ưu tiên chưa đủ quota cho lượt đầu, cả hàng đợi tiếp tục chờ. Các gói trên `dienquochuy` đọc bản cache riêng tư có cùng SHA-256 với bản tham chiếu; mã huấn luyện, dữ liệu và seed giữ nguyên.
+Cập nhật [kế hoạch ngày 05/12/2026](../results/run_tracking/README.md#local-only-artifacts): dùng đồng thời `dienquochuy` và `nhocmecode`, mỗi tài khoản nhận 6 gói / 12 lượt huấn luyện khác nhau. Hàng đợi một tài khoản cũ đã dừng gửi; hàng đợi chung giữ nguyên 8 lượt đã xác minh. **Không gửi lượt mới trước 07:00 ngày 05/12/2026, giờ Việt Nam.** Kiểm tra quota thực tế tại thời điểm gửi, ưu tiên gửi `dienquochuy` trước, sau đó gửi `nhocmecode` để chạy song song. Nếu tài khoản ưu tiên chưa đủ quota cho lượt đầu, cả hàng đợi tiếp tục chờ. Các gói trên `dienquochuy` đọc bản cache riêng tư có cùng SHA-256 với bản tham chiếu; mã huấn luyện, dữ liệu và seed giữ nguyên.
 
-Đã kiểm tra tiến trình điều phối lúc 00:45 ngày 05/12: `waiting_for_start`, 12 gói vẫn `PREPARED`, chưa gửi thêm lượt; cả hai tài khoản đã đọc được quota và không có lỗi. Bước tổng hợp khởi động đối chiếu được 3 cặp E1 và 1 ablation E4 có sẵn. [Bằng chứng khởi động](../results/run_tracking/dual_account_startup_20261205.json) · [Kiểm tra 276 test](../results/run_tracking/dual_account_validation_20261205.json). Đây là bản chụp lúc kiểm tra, không phải trạng thái trực tiếp của các lượt sau 07:00.
+Đã kiểm tra tiến trình điều phối lúc 00:45 ngày 05/12: `waiting_for_start`, 12 gói vẫn `PREPARED`, chưa gửi thêm lượt; cả hai tài khoản đã đọc được quota và không có lỗi. Bước tổng hợp khởi động đối chiếu được 3 cặp E1 và 1 ablation E4 có sẵn. [Bằng chứng khởi động](../results/run_tracking/README.md#local-only-artifacts) · [Kiểm tra 276 test](../results/run_tracking/dual_account_validation_20261205.json). Đây là bản chụp lúc kiểm tra, không phải trạng thái trực tiếp của các lượt sau 07:00.
 
 Cập nhật sau 09:00 ngày 05/12: đã gửi các gói đầu tiên từ 07:00. Gói 02 (`nhocmecode`) hoàn tất thêm random G1 seed 2–3, nâng tổng số lượt đã xác minh lên **10/32**, còn **22 lượt**. Hai gói 01/04 (`dienquochuy`) ở phiên bản 1 dừng trước huấn luyện vì bản cache chuyển sang tài khoản này thiếu `manifest.json`; đã bổ sung nguyên bản manifest và kiểm tra toàn bộ 65.238 bài báo bằng `EmbeddingStore.load` trước khi gửi lại phiên bản 2. Các tệp nhúng và ID giữ nguyên SHA-256. Hàng đợi đã tiếp tục trên hai tài khoản. [Bản chụp tiến độ và khôi phục](../results/run_tracking/20261205.json). Bảng kết quả phía trên chỉ gồm lượt hoàn tất đã xác minh.
 

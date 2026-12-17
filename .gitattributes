@@ -36,3 +36,6 @@ docs/research_3day*.md text eol=lf
 requirements-llm.txt text eol=lf
 scripts/publish_research.ps1 text eol=lf
 docs/research_3day_preflight.json text eol=lf
+
+# ZIP files must remain binary even under historical notebook text rules.
+notebooks/**/*.zip -text -diff

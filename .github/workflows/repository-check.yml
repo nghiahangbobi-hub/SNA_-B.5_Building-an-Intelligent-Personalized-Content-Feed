@@ -1,0 +1,31 @@
+name: Repository publication checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check publication candidates
+        run: python tools/check_repository.py
+      - name: Test publication guard
+        run: python -m unittest tools.test_check_repository -v
+      - name: Validate Python syntax without dependencies
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          files = [p for d in ("src", "scripts", "tests", "tools") for p in Path(d).rglob("*.py")]
+          for p in files:
+              ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+          print(f"Syntax checked {len(files)} Python files")
+          PY

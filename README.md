@@ -1,97 +1,107 @@
 <div align="center">
-  <a href="https://www.uit.edu.vn/">
-    <img src="docs/assets/uit-logo.png" alt="UIT — University of Information Technology, VNU-HCM" width="380">
-  </a>
-
-  <h3>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN</h3>
-  <p>Đại học Quốc gia Thành phố Hồ Chí Minh</p>
-
-  <h1>Building an Intelligent<br>Personalized Content Feed</h1>
-  <p><strong>Temporal News Recommendation with Heterogeneous Graphs</strong></p>
-  <p>
-    Combining semantic content representations, relational message passing,<br>
-    and gated fusion for personalized news ranking on MIND-small.
-  </p>
-
-  <p>
-    <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&amp;logo=python&amp;logoColor=white" alt="Python 3.12">
-    <img src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat&amp;logo=pytorch&amp;logoColor=white" alt="PyTorch 2.x">
-    <img src="https://img.shields.io/badge/Embeddings-MiniLM-3867A6?style=flat" alt="MiniLM embeddings">
-    <img src="https://img.shields.io/badge/Dataset-MIND--small-0078D4?style=flat" alt="MIND-small dataset">
-    <img src="https://img.shields.io/badge/Kaggle-Notebooks-20BEFF?style=flat&amp;logo=kaggle&amp;logoColor=white" alt="Kaggle notebooks">
-  </p>
-
-  <p><strong>IS353.R11 · Social Network Analysis · Group 04 · 2026</strong></p>
-  <p>Supervised by Trần Hưng Nghiệp</p>
-  <p>
-    <a href="#research-overview">Overview</a> ·
-    <a href="docs/thg-rec.md">Architecture</a> ·
-    <a href="docs/neural-baselines.md">Baselines</a> ·
-    <a href="notebooks/e3_thg/">Kaggle Notebooks</a>
-  </p>
+  <a href="https://www.uit.edu.vn/"><img src="docs/assets/uit-logo.png" alt="UIT — University of Information Technology, VNU-HCM" width="230"></a>
+  <h1>Building an Intelligent Personalized Content Feed</h1>
+  <p><strong>Temporal News Recommendation with Heterogeneous Graphs</strong><br>Gợi ý tin tức cá nhân hóa trên đồ thị dị thể theo thời gian</p>
+  <p>IS353.R11 · Social Network Analysis · Group 04 · UIT, 2026</p>
+  <p>Supervisor / Giảng viên hướng dẫn: Trần Hưng Nghiệp</p>
+  <p><a href="#research-overview--tổng-quan">Research</a> · <a href="#main-results--kết-quả-chính">Results</a> · <a href="#reproducibility--tái-lập">Reproducibility</a> · <a href="docs/README.md">Documentation</a></p>
 </div>
 
-## Research Overview
+## Research overview / Tổng quan
 
-Personalized news recommendation requires understanding both article content and evolving user interests. This project studies **impression-level candidate ranking as temporal link prediction**, using MIND-small interactions and news metadata under a global temporal evaluation protocol.
+This project studies impression-level news ranking on **MIND-small** as a temporal link-prediction problem. THG-Rec integrates frozen semantic representations, relational message passing and gated content–graph fusion. The primary contribution is a controlled empirical comparison of graph configurations and evaluation protocols, rather than a claim of state-of-the-art recommendation performance.
 
-The implemented **THG-Rec** framework combines frozen MiniLM text embeddings, a relational graph neural network, and gated content–graph fusion. Its graph configurations capture user–news interactions, sequential news transitions, entity associations, and category structure. Training and scoring use separate graph snapshots; in the clean temporal protocol, scoring incorporates only impression clicks observed before the evaluation day's cutoff.
+Đề tài nghiên cứu xếp hạng tin ứng viên trong mỗi impression trên **MIND-small**, xem đây là bài toán dự đoán liên kết theo thời gian. THG-Rec kết hợp biểu diễn nội dung, truyền thông điệp trên đồ thị dị thể và cơ chế fusion gate. Trọng tâm là khảo sát thực nghiệm cấu trúc đồ thị, leakage và lợi ích theo nhóm người dùng/tin tức; không tuyên bố đạt SOTA.
 
-The research focuses on three questions:
+### Research questions / Câu hỏi nghiên cứu
 
-- **Graph structure:** How do different relation sets affect ranking when the content backbone and evaluation protocol are held fixed?
-- **Temporal validity:** How does access to future interactions influence offline evaluation?
-- **Recommendation behavior:** How do graph signals affect users and news with different amounts of observed history?
+| ID | English | Tiếng Việt |
+| --- | --- | --- |
+| RQ1 | Does graph information improve ranking over strong content-only baselines under a temporal protocol? | Tín hiệu đồ thị có cải thiện xếp hạng so với đối chứng nội dung trong protocol temporal không? |
+| RQ2 | Which graph configuration performs best, and which relation packages are useful? | Cấu hình đồ thị nào phù hợp, các nhóm quan hệ đóng góp ra sao? |
+| RQ3 | Which user-history and news coldness groups benefit? | Nhóm độ dài History và mức độ cold/warm của tin nào hưởng lợi? |
+| RQ4 | How does random splitting or future-click exposure change offline evaluation? | Chia ngẫu nhiên hoặc để lộ click tương lai ảnh hưởng metric thế nào? |
 
-Implementation details are documented in the [THG-Rec guide](docs/thg-rec.md). The [project report](midterm2.md) records the research motivation and original proposal; the [current research handoff](docs/research_3day.md) separately documents the C01/C02/L01 extensions and their experimental plan.
+See [Midterm 2](midterm2.md) for the historical project commitments and original hypotheses. Xem báo cáo giữa kỳ để đối chiếu nguyên văn RQ/H; bảng trên diễn giải ngắn để định hướng người đọc.
 
-## Project Resources
+## Main results / Kết quả chính
 
-- **Đợt chạy C01/C02/LLM trong 72 giờ (15–18/12/2026):** bắt đầu tại [hướng dẫn và phân công](docs/research_3day.md). Notebook riêng cho Hoàng, Phúc, Nhiệm nằm trong [`notebooks/research_3day/`](notebooks/research_3day/), kèm source mới có checksum; mặc định preflight. Xem [trạng thái kiểm tra](docs/research_3day_status.md).
-- [PHUC-01–05: Evaluation, Baselines & Results](docs/phuc/REPORT_PHUC.md)
-- [B5–B8: LightGCN, NRMS và Late Fusion](docs/neural-baselines.md)
-- [Tổng hợp E1–E5 và các kết quả còn thiếu](docs/follow-up-experiments.md)
+Selected core comparison, MIND-small internal test day **15 November 2019**, 73,152 impressions, five seeds. Mean ± sample standard deviation; source: [metrics_5seeds.csv](results/e2_e3/metrics_5seeds.csv). This is not a combination of core and newer validation pilots.
 
-## Tái lập thí nghiệm
+Bảng so sánh chính trên test nội bộ (MIND-small dev công khai), không trộn pilot validation hoặc protocol khác.
 
-Chạy lệnh Python từ thư mục gốc của repo. Cài thư viện bằng `python -m pip install -r requirements.txt`. Thí nghiệm dùng MIND-small. Trong protocol temporal của dự án, dữ liệu train công khai được chia tiếp thành giai đoạn huấn luyện 09–13/11 và validation 14/11. Dữ liệu dev công khai ngày 15/11 là test.
+| Method | AUC | nDCG@10 |
+| --- | ---: | ---: |
+| B6 · NRMS | 0.659282 ± 0.003455 | 0.410413 ± 0.002338 |
+| G0 · content only | 0.646358 ± 0.000975 | 0.398624 ± 0.001416 |
+| G0_updated · augmented History | 0.647338 ± 0.001002 | 0.399383 ± 0.001318 |
+| G1 | 0.652435 ± 0.005771 | 0.407244 ± 0.004231 |
+| G2 | 0.657647 ± 0.008646 | 0.409530 ± 0.006457 |
+| G3 | **0.675112 ± 0.003940** | 0.422574 ± 0.002887 |
+| G5 · full graph | 0.670106 ± 0.005067 | **0.423073 ± 0.004562** |
 
-### E0, baseline và E1
+G5 has the largest mean nDCG@10 in this table; G3 has the largest mean AUC. A non-significant nDCG gap does not establish equivalence. G0_updated adds personal click history at scoring time, but graph configurations differ in other inputs and model parameters; the comparison does not isolate topology alone.
 
-- **E0.** Giải nén MIND-small vào `data/MINDsmall_train` và `data/MINDsmall_dev`, rồi chạy `python -m scripts.run_e0_eda --data-dir data --output-dir outputs/e0`. Output gồm bảng split, thống kê theo ngày và 6 giờ, dữ liệu quan hệ và thống kê đồ thị.
-- **B1–B4 và E1.** Xem [báo cáo và manifest của Phúc](docs/phuc/REPORT_PHUC.md). Đặt dữ liệu train/dev tại `data/raw/train` và `data/raw/dev`. Chạy B1/B2 bằng `scripts.run_baselines` trước khi chạy `scripts.run_e1_leakage`. Truyền thư mục output B1/B2 cho `--reference-dir` của E1. Dùng `python -m scripts.run_e1_leakage --help` để xem các đường dẫn output bắt buộc. Runner E1 hiện hỗ trợ B2 Popularity.
-- **B5–B8.** Xem [hướng dẫn baseline neural](docs/neural-baselines.md) để chuẩn bị GloVe, cache PLM và chạy từng mô hình.
+G5 là phương pháp tham chiếu, không phải mô hình tốt nhất trên mọi metric. Kết quả được giới hạn ở dữ liệu offline và một ngày test. History và thời điểm xuất bản của tin có giới hạn về khả năng quan sát. Kết quả nhóm History/coldness không đồng nhất với giả thuyết ban đầu.
 
-### E2/E3 trên Kaggle
+| Experiment | Description / Nội dung | Evidence / Minh chứng |
+| --- | --- | --- |
+| E0 | EDA and network structure / Phân tích dữ liệu và SNA | [Graph summaries](results/sna_models/) |
+| E1 | Temporal leakage / Rò rỉ dữ liệu theo thời gian | [Results](results/e1/) |
+| E2–E3 | Baselines and graph configurations / So sánh mô hình, đồ thị | [Results](results/e2_e3/) |
+| E4 | Relation-package ablations / Ablation nhóm quan hệ | [Results](results/e4/) |
+| E5 | History and cold/warm cohorts / Phân tích nhóm | [Results](results/e5/) |
 
-| Notebook | Công dụng |
-| --- | --- |
-| [`thg_e3_validation_kaggle.ipynb`](notebooks/e3_thg/thg_e3_validation_kaggle.ipynb) | Kiểm tra các cấu hình đồ thị trên validation |
-| [`paired_history_kaggle.ipynb`](notebooks/e3_thg/paired_history_kaggle.ipynb) | Chọn số epoch trên validation, có B6, và xuất `validation_epochs.json` |
-| `notebooks/e3_thg/kaggle-thg-seed-{0,1,2,3,4}/` | Mỗi thư mục có một notebook test và `kernel-metadata.json` cho Kaggle CLI |
-| [`paired_history_results.ipynb`](notebooks/e3_thg/paired_history_results.ipynb) | Tổng hợp test 5 seed và kiểm định ghép cặp, gồm G5 so với G3 |
+E0/E1/E2/E3/E5 are the core commitments; E4 is recommended and its existing results cover relation packages, not every planned ablation. E6 (rolling temporal stability) and E7 (Topic/Intent nodes) are optional research beyond the core result table. See [experiment notes](docs/follow-up-experiments.md) and the [results index](results/README.md).
 
-Cả năm gói test đều dùng cùng MIND-small, GloVe, mã nguồn ghim tại `25eb23b` cùng bản vá paired history, và số epoch đã chọn trên validation: G0 6, G1 6, G2 7, G3 7, G5 9 và B6 5. Các giá trị này lấy từ [lượt test seed 0](https://www.kaggle.com/code/dienquochuy/thg-test-seed-0/notebook). Nếu chọn lại epoch, cập nhật đồng nhất tất cả gói trước khi chạy một loạt thí nghiệm mới.
+## Repository structure / Cấu trúc kho mã nguồn
 
-Sau khi xác thực Kaggle CLI, chạy ví dụ dưới đây từ gốc repo. Đổi `$Seed` để chạy seed khác. Bản sao tạm giữ cấu hình chia sẻ trong repo ở dạng mẫu. Giữ thông tin xác thực ngoài repo.
-
-```powershell
-$Seed = 3
-$KaggleUser = 'your-kaggle-username'
-$Package = Join-Path $PWD "notebooks/e3_thg/kaggle-thg-seed-$Seed"
-$RunDir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-New-Item -ItemType Directory -Path $RunDir | Out-Null
-Copy-Item -Path (Join-Path $Package '*') -Destination $RunDir
-
-$MetadataPath = Join-Path $RunDir 'kernel-metadata.json'
-$Metadata = Get-Content -LiteralPath $MetadataPath -Raw | ConvertFrom-Json
-$Metadata.id = "$KaggleUser/thg-cli-test-seed-$Seed"
-$Metadata | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $MetadataPath -Encoding ASCII
-
-kaggle kernels push -p $RunDir --accelerator NvidiaTeslaT4
-kaggle kernels status "$KaggleUser/thg-cli-test-seed-$Seed"
+```text
+├── src/
+│   ├── baselines/       # B1–B8 recommenders
+│   ├── data_loader/     # MIND schema, split, prediction I/O
+│   ├── evaluation/      # Ranking metrics, leakage and cohort analysis
+│   ├── graphs/          # Heterogeneous graph construction
+│   └── models/          # THG-Rec, fusion and model provenance
+├── configs/             # Experiment and input contracts
+├── scripts/             # Training, evaluation and aggregation entry points
+├── notebooks/           # Reproducible Kaggle/Colab notebooks
+├── tests/               # CPU-friendly regression and synthetic tests
+├── data/                # Local inputs; instructions only in Git
+├── results/             # Compact scientific evidence and summaries
+├── docs/                # Method, protocol and reproduction guides
+└── outputs/             # Generated local outputs; ignored by Git
 ```
 
-Khi trạng thái hoàn tất, tải output bằng `kaggle kernels output "$KaggleUser/thg-cli-test-seed-$Seed" -p "outputs/thg-seed-$Seed"`. Giữ cấu trúc các thư mục mô hình và file `per_impression/per_impression.csv`.
+The canonical code lives in `src/`. Scripts orchestrate experiments; notebooks are pinned execution wrappers, not alternative implementations. Generated snapshots and published results retain their original bytes and provenance. Cấu trúc theo chức năng, không tách thêm theo tên thành viên hoặc từng lần thử tùy ý.
 
-Để tổng hợp, mở `paired_history_results.ipynb` trên Kaggle, thêm output test của cả năm seed làm input và chạy trên CPU. Notebook kiểm tra mỗi cấu hình có đủ 73.152 impressions và các khóa impression khớp nhau. Output gồm `metrics_by_seed.csv`, `metrics_5seeds.csv`, `paired_tests.csv` (hiệu chỉnh Holm), `group_deltas.csv` và `candidate_recall_10.csv`.
+## Reproducibility / Tái lập
+
+**Prerequisites / Yêu cầu:** Python 3.12 is the documented local interpreter; use a compatible PyTorch environment. Acquire MIND-small and the required embeddings separately; dataset rights and installation details are described in [data/README.md](data/README.md). Run from the repository root.
+
+```bash
+python -m venv .venv
+# Activate the virtual environment for your OS, then:
+python -m pip install -r requirements.txt
+python -m pytest tests -q
+```
+
+These are installation and regression-test instructions, not a claim that every environment or historical training run has been reproduced. For Kaggle, choose the documented accelerator/runtime and capture installed versions per run.
+
+- **Dataset and protocol / Dataset và protocol:** MIND train 09–13/11/2019 → fit, 14/11 → validation; refit 09–14/11 → dev 15/11 test. Preserve impression candidates, cutoff and epoch-selection rule.
+- **E0–E3 reproduction / Tái lập core:** [Step-by-step reproduction guide](docs/reproduction_guide.md).
+- **Model architecture / Kiến trúc:** [THG-Rec](docs/thg-rec.md), [neural baselines](docs/neural-baselines.md), [content baseline report](docs/phuc/REPORT_PHUC.md).
+- **Notebook inventory / Danh sách notebook:** [notebooks/README.md](notebooks/README.md).
+- **Data and artifact handling / Quản lý dữ liệu:** [Artifact policy](docs/artifact_policy.md), [results index](results/README.md).
+
+### Research extensions / Nghiên cứu mở rộng
+
+C01 adds coverage-aware gate features; C02 uses relation-aware attention; L01 replaces the text encoder with frozen Qwen embeddings. These are follow-up hypotheses and must be compared in a matched experimental cohort. **L01 is not the optional E7 Topic/Intent graph experiment.** T00/T01 hourly-graph work, where available, is a separate controlled temporal follow-up—not evidence of improved ranking merely because preflight passed.
+
+Các biến thể mở rộng có code và kế hoạch riêng. Không đem kết quả validation của chúng so trực tiếp với test core, không đồng nhất snapshot mới với snapshot lịch sử. Xem [research handoff](docs/research_3day.md) và [historical handoff status](docs/research_3day_status.md).
+
+## Citation, attribution and collaboration / Trích dẫn và đóng góp
+
+This is a student research project by Group 04, University of Information Technology, VNU-HCM. See [CITATION.cff](CITATION.cff) for provisional software citation metadata and [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow. Author order follows Midterm 2; confirm final publication authorship with the group.
+
+Đây là công trình học phần; chưa có DOI hoặc xác nhận xuất bản. Mô hình, dataset, embedding và thư viện bên ngoài giữ nguyên điều khoản của nguồn gốc. Quyết định giấy phép mã nguồn phải được nhóm/chủ sở hữu quyền xác nhận; không tự suy diễn từ việc repo xuất hiện trên GitHub.

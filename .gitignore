@@ -23,3 +23,41 @@ CLAUDE.md
 kaggle.json
 kaggle_json_*/
 *.pem
+
+# Publication hygiene: raw inputs and generated research artifacts stay local.
+/data/MINDsmall_train/
+/data/MINDsmall_dev/
+/data/**/*.tsv
+/data/**/*.zip
+/data/**/*.vec
+/data/**/*.npy
+/data/**/*.npz
+/outputs/*
+!/outputs/predictions/
+/outputs/predictions/*
+!/outputs/predictions/.gitkeep
+/notebooks/**/*.zip
+# Historical E0 source bundle is intentionally versioned (source-only, checksum pinned).
+!/notebooks/e0_eda/mind_small_e0_graphs.zip
+.ipynb_checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+# Raw local evidence preserved on disk, not published. Add reviewed summaries separately.
+/docs/c01_huy_seed0/evidence/
+/docs/t01_temporal/evidence/
+# Local environments, editor metadata and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pfx
+*.p12
+credentials.json
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/

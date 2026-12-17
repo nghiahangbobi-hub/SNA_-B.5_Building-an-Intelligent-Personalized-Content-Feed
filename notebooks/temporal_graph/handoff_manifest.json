@@ -1,0 +1,8 @@
+{
+  "source_archive_sha256": "21d2eda2209b34f5361729543bdcbce11cbc60925910941f6bcfc3c78be335d0",
+  "source_files": 77,
+  "notebooks": {
+    "huy-t01-hourly-pilot-seed-0.ipynb": "e3f1455e16afc0f07a0b2ec228a2c261b53432d85998b268655b39f99b7e94fa",
+    "huy-t00-history-control-seed-0.ipynb": "57e9f490c9f2d6948ce388e56ac6b451efe6315ae8c926a588759dde29b15881"
+  }
+}

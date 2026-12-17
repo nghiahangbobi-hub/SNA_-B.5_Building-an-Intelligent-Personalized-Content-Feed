@@ -10,7 +10,7 @@ from src.models.fusion_context import CONTEXT_MODES
 
 BASE_COMMIT = "7c4eb3f64e7c74417a6cb85be9313865dffccb96"
 DEFAULT_TYPES = {
-    "graph": str, "encoder": str, "fusion_context": str, "relation_attention": str, "protocol": str, "data_kind": str,
+    "graph": str, "encoder": str, "fusion_context": str, "relation_attention": str, "graph_schedule": str, "protocol": str, "data_kind": str,
     "dimension": int, "heads": int, "layers": int, "history_size": int, "epochs": int,
     "seed": int, "batch_size": int, "negative_ratio": int, "r4_top_k": int,
     "learning_rate": (float, int), "dropout": (float, int), "min_entity_confidence": (float, int),
@@ -46,6 +46,12 @@ def read_model_config(path):
         raise ValueError("combined C01/C02 variants are outside the frozen method list")
     if defaults.get("encoder") == "llm" and (relation != "none" or defaults.get("fusion_context", "none") != "none"):
         raise ValueError("LLM variant uses baseline G5 relation/fusion settings")
+    schedule = defaults.get("graph_schedule", "history")
+    if schedule not in ("history", "history_hourly", "hourly"):
+        raise ValueError("unsupported graph schedule")
+    if schedule != "history" and (defaults.get("encoder", "plm") != "plm" or relation != "none"
+                                    or defaults.get("fusion_context", "none") != "none"):
+        raise ValueError("temporal experiment uses MiniLM and baseline G5 fusion/relations")
     reference = value.get("cache_reference")
     if reference is not None:
         if not isinstance(reference, str):

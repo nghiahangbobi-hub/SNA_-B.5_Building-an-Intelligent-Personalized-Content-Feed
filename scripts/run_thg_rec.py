@@ -135,6 +135,15 @@ def updated_profiles(source, rows, cutoff, limit):
 def run(args):
     context_mode = getattr(args, "fusion_context", "none")
     relation_attention = getattr(args, "relation_attention", "none")
+    graph_schedule = getattr(args, "graph_schedule", "history")
+    if graph_schedule not in ("history", "history_hourly", "hourly"):
+        raise ValueError("unsupported graph schedule")
+    if graph_schedule != "history" and (args.graph != "G5" or args.encoder != "plm"
+            or args.protocol != "gts_clean" or context_mode != "none" or relation_attention != "none"
+            or getattr(args, "paired_history", False)):
+        raise ValueError("temporal schedule requires clean G5/plm with baseline fusion/relations")
+    if graph_schedule != "history" and args.data_kind == "MIND-small" and getattr(args, "cache_reference", None) is None:
+        raise ValueError("real-data temporal graph requires a pinned MiniLM cache reference")
     if relation_attention != "none" and (args.graph != "G5" or args.encoder != "plm"
                                           or args.protocol != "gts_clean" or context_mode != "none"):
         raise ValueError("C02 requires clean G5/plm with C01 context off")
@@ -170,7 +179,7 @@ def run(args):
     user_index = snapshots.indices["user"]
     inputs, glove_weights, text_config = text_inputs(args, snapshots.nodes["news"], source)
 
-    graph, entity_config, context = None, None, None
+    graph, entity_config, context, schedule = None, None, None, None
     if args.graph != "G0":
         vectors = None
         if "entity" in active_node_types(args.graph):
@@ -178,7 +187,13 @@ def run(args):
             entity_config = {"files": [fingerprint(Path(p)) for p in args.entity_embeddings],
                              "entities": len(snapshots.nodes["entity"]), "with_transe": len(vectors)}
         graph = GraphTensors(snapshots, args.graph, history_size=args.history_size,
-                             entity_vectors=vectors).to(device)
+                             entity_vectors=vectors)
+        if graph_schedule != "history":
+            from src.graphs.temporal_graph import HourlyGraphSchedule
+            schedule = HourlyGraphSchedule(snapshots, source, mode=graph_schedule, r4_top_k=args.r4_top_k,
+                                           cache_dir=getattr(args, "temporal_cache_dir", None))
+            schedule.prepare(graph, history_size=args.history_size)
+        graph.to(device)
         if context_mode != "none":
             context = FusionContext(snapshots, source, graph.entity_known.detach().cpu().numpy(),
                                     history_size=args.history_size)
@@ -188,7 +203,12 @@ def run(args):
                     relation_attention=relation_attention).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
     examples, skipped = training_examples(source, news_index, user_index, args.history_size)
-    print(f"{args.graph}/{args.encoder}: {len(examples)} training examples "
+    example_count = len(examples)
+    if schedule is not None:
+        if sum(len(v) for v in schedule.examples.values()) != example_count or schedule.skipped != skipped:
+            raise ValueError("temporal schedule changed the training example population")
+        examples = None  # Schedule owns the examples, grouped once by source hour.
+    print(f"{args.graph}/{args.encoder}: {example_count} training examples "
           f"({skipped} clicks without History skipped)", flush=True)
 
     scoring = dict(history_size=args.history_size, device=device)
@@ -198,6 +218,8 @@ def run(args):
     root = Path(__file__).resolve().parents[1]
     revision, dirty = git_state(root)
     source_hashes = {name: file_fingerprint(root / name) for name in SOURCE_FILES}
+    if schedule is not None:
+        source_hashes["src/graphs/temporal_graph.py"] = file_fingerprint(root / "src/graphs/temporal_graph.py")
     contract = {
         "base_commit": BASE_COMMIT, "implementation_revision": revision, "source_files": source_hashes,
         "configuration_id": getattr(args, "configuration_id", "cli"),
@@ -217,7 +239,17 @@ def run(args):
         "cutoff": cutoff.isoformat() if cutoff else None,
         "selection": "best_validation_ndcg@10_earliest_tie" if select_epoch else "fixed_epochs",
     }
+    if schedule is not None:
+        contract["graph_schedule"] = schedule.contract()
+        graph_summary["temporal_training"] = {"mode": graph_schedule,
+            "schedule_hash": contract["graph_schedule"]["schedule_hash"], "hour_buckets": len(schedule.hours)}
     args.output_dir.mkdir(parents=True, exist_ok=False)
+    if schedule is not None:
+        (args.output_dir / "temporal_schedule.json").write_text(json.dumps({
+            "contract": schedule.contract(), "cache_build_seconds": schedule.build_seconds,
+            "cache_bytes": sum(p.stat().st_size for p in schedule.cache_dir.glob("*.npz")),
+            "cache_manifest": schedule.records,
+        }, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     (args.output_dir / "run_contract.json").write_text(
         json.dumps(contract, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     checkpoint = CheckpointStore(getattr(args, "checkpoint_dir", None) or args.output_dir / "checkpoints",
@@ -228,8 +260,12 @@ def run(args):
         torch.cuda.reset_peak_memory_stats(device)
     for epoch in range(1, args.epochs + 1):
         started = time.perf_counter()
-        loss = train_epoch(model, examples, optimizer, rng, batch_size=args.batch_size,
-                           negative_ratio=args.negative_ratio, device=device)
+        if schedule is None:
+            loss = train_epoch(model, examples, optimizer, rng, batch_size=args.batch_size,
+                               negative_ratio=args.negative_ratio, device=device)
+        else:
+            loss = schedule.train_epoch(model, optimizer, rng, batch_size=args.batch_size,
+                                        negative_ratio=args.negative_ratio, device=device)
         entry = {"epoch": epoch, "train_loss": loss}
         if select_epoch:
             scores = score_rows(model, rows, news_index, user_index, **scoring)
@@ -285,6 +321,8 @@ def run(args):
         model_name += "_C01_" + context_mode
     if relation_attention != "none":
         model_name += "_C02_" + relation_attention
+    if schedule is not None:
+        model_name += "_T01" if graph_schedule == "hourly" else "_T00_history_hourly"
     config = {
         "graph": args.graph, "relations": list(GRAPH_CONFIGS[args.graph]), "encoder": args.encoder,
         "dimension": args.dimension, "heads": args.heads, "layers": args.layers if graph else 0,
@@ -302,7 +340,7 @@ def run(args):
             "gts_static": "Ghist + all 09-15/11 clicks projected onto the clean node set",
         }[args.protocol],
         "user_history": "current_impression_last_history_size",
-        "training_examples": len(examples), "skipped_clicks_without_history": skipped,
+        "training_examples": example_count, "skipped_clicks_without_history": skipped,
         "graph_operators": graph.summary() if graph else None, "entity_embeddings": entity_config,
         "text": text_config, "torch": str(torch.__version__), "device": str(device),
         "code_dirty": dirty, "epoch_log": epoch_log,
@@ -321,6 +359,10 @@ def run(args):
                        "last_sha256": file_fingerprint(checkpoint.directory / "last.pt"),
                        "resume_interface": "CheckpointStore.load API; runner CLI resume not implemented"},
     }
+    if schedule is not None:
+        config["graph_schedule"] = contract["graph_schedule"]
+        config["training_graph"] = ("Ghist + source clicks strictly before each hour" if graph_schedule == "hourly"
+                                    else "Ghist; matched chronological-hour minibatch control")
 
     if args.protocol != "gts_clean":
         config["e1"] = e1_config(args, data, static_graph=args.protocol == "gts_static")
@@ -400,6 +442,9 @@ def main():
     parser.add_argument("--model-config", type=Path)
     parser.add_argument("--fusion-context", choices=CONTEXT_MODES, default="none")
     parser.add_argument("--relation-attention", choices=("none", "node", "global"), default="none")
+    parser.add_argument("--graph-schedule", choices=("history", "history_hourly", "hourly"), default="history")
+    parser.add_argument("--temporal-cache-dir", type=Path,
+                        help="new scratch directory for CPU hourly operator cache; not a checkpoint")
     parser.add_argument("--checkpoint-dir", type=Path)
     parser.add_argument("--experiment-id")
     parser.add_argument("--cache-reference", type=Path, default=reference)

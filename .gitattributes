@@ -39,3 +39,15 @@ docs/research_3day_preflight.json text eol=lf
 
 # ZIP files must remain binary even under historical notebook text rules.
 notebooks/**/*.zip -text -diff
+
+# Preserve temporal handoff notebook checksums across platforms.
+notebooks/temporal_graph/*.ipynb text eol=lf
+notebooks/temporal_graph/handoff_manifest.json text eol=lf
+notebooks/temporal_graph/verify_handoff.py text eol=lf
+configs/t00_history_hourly.yaml text eol=lf
+configs/t01_hourly.yaml text eol=lf
+src/graphs/temporal_graph.py text eol=lf
+scripts/audit_temporal_graph.py text eol=lf
+scripts/build_temporal_handoff.py text eol=lf
+scripts/temporal_notebook.py text eol=lf
+tests/test_temporal_graph.py text eol=lf

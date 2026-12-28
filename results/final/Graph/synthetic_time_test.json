@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "intervention": "change positive of dev impression at 01:00, check 00:30, 01:00, 01:59, 02:00",
+  "results": [
+    {
+      "arm": "train_only",
+      "daily_identical": true,
+      "through_0159_identical": true,
+      "changed_at_0200": true
+    },
+    {
+      "arm": "transductive",
+      "daily_identical": true,
+      "through_0159_identical": true,
+      "changed_at_0200": true
+    }
+  ]
+}

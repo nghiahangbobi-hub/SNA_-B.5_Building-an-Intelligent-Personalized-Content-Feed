@@ -1,0 +1,9 @@
+bundle/
+demo_bundle/
+*.zip
+*.tsv
+*.npz
+*.pt
+__pycache__/
+.venv/
+venv/

@@ -1,0 +1,36 @@
+﻿model,seed,encoder,relations,history,epochs,history_size,batch_size,negative_ratio,learning_rate,dimension,heads,revision
+B6,0,GloVe,,current_impression_tail_of_encodable_ids,5,50,32,4,0.0001,400,20,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0,0,sentence-transformers/all-MiniLM-L6-v2,,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0_updated,0,sentence-transformers/all-MiniLM-L6-v2,,History plus own positive clicks strictly before cutoff,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G1,0,sentence-transformers/all-MiniLM-L6-v2,R1,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G2,0,sentence-transformers/all-MiniLM-L6-v2,R4,current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G3,0,sentence-transformers/all-MiniLM-L6-v2,"R2,R5",current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G5,0,sentence-transformers/all-MiniLM-L6-v2,"R1,R2,R3,R4,R5",current_impression_last_history_size,9,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+B6,1,GloVe,,current_impression_tail_of_encodable_ids,5,50,32,4,0.0001,400,20,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0,1,sentence-transformers/all-MiniLM-L6-v2,,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0_updated,1,sentence-transformers/all-MiniLM-L6-v2,,History plus own positive clicks strictly before cutoff,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G1,1,sentence-transformers/all-MiniLM-L6-v2,R1,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G2,1,sentence-transformers/all-MiniLM-L6-v2,R4,current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G3,1,sentence-transformers/all-MiniLM-L6-v2,"R2,R5",current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G5,1,sentence-transformers/all-MiniLM-L6-v2,"R1,R2,R3,R4,R5",current_impression_last_history_size,9,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+B6,2,GloVe,,current_impression_tail_of_encodable_ids,5,50,32,4,0.0001,400,20,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0,2,sentence-transformers/all-MiniLM-L6-v2,,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0_updated,2,sentence-transformers/all-MiniLM-L6-v2,,History plus own positive clicks strictly before cutoff,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G1,2,sentence-transformers/all-MiniLM-L6-v2,R1,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G2,2,sentence-transformers/all-MiniLM-L6-v2,R4,current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G3,2,sentence-transformers/all-MiniLM-L6-v2,"R2,R5",current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G5,2,sentence-transformers/all-MiniLM-L6-v2,"R1,R2,R3,R4,R5",current_impression_last_history_size,9,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+B6,3,GloVe,,current_impression_tail_of_encodable_ids,5,50,32,4,0.0001,400,20,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0,3,sentence-transformers/all-MiniLM-L6-v2,,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0_updated,3,sentence-transformers/all-MiniLM-L6-v2,,History plus own positive clicks strictly before cutoff,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G1,3,sentence-transformers/all-MiniLM-L6-v2,R1,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G2,3,sentence-transformers/all-MiniLM-L6-v2,R4,current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G3,3,sentence-transformers/all-MiniLM-L6-v2,"R2,R5",current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G5,3,sentence-transformers/all-MiniLM-L6-v2,"R1,R2,R3,R4,R5",current_impression_last_history_size,9,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+B6,4,GloVe,,current_impression_tail_of_encodable_ids,5,50,32,4,0.0001,400,20,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0,4,sentence-transformers/all-MiniLM-L6-v2,,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G0_updated,4,sentence-transformers/all-MiniLM-L6-v2,,History plus own positive clicks strictly before cutoff,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G1,4,sentence-transformers/all-MiniLM-L6-v2,R1,current_impression_last_history_size,6,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G2,4,sentence-transformers/all-MiniLM-L6-v2,R4,current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G3,4,sentence-transformers/all-MiniLM-L6-v2,"R2,R5",current_impression_last_history_size,7,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33
+G5,4,sentence-transformers/all-MiniLM-L6-v2,"R1,R2,R3,R4,R5",current_impression_last_history_size,9,50,64,4,0.0001,256,16,25eb23be90947b86d0ea6c430162cc3e1cff7c33

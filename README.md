@@ -7,6 +7,8 @@
   <p><a href="#research-overview--tổng-quan">Research</a> · <a href="#main-results--kết-quả-chính">Results</a> · <a href="#reproducibility--tái-lập">Reproducibility</a> · <a href="docs/README.md">Documentation</a></p>
 </div>
 
+**Bản nộp nhóm 04** · [Tái lập và kiểm tra số liệu](docs/final_reproduction.md) · [Bảng kết quả cuối](results/final/) · Kiểm tra nhanh bằng **python tools/verify_final.py** (CPU, không cần MIND).
+
 ## Research overview / Tổng quan
 
 This project studies impression-level news ranking on **MIND-small** as a temporal link-prediction problem. THG-Rec integrates frozen semantic representations, relational message passing and gated content–graph fusion. The primary contribution is a controlled empirical comparison of graph configurations and evaluation protocols, rather than a claim of state-of-the-art recommendation performance.
@@ -94,11 +96,18 @@ These are installation and regression-test instructions, not a claim that every 
 - **Notebook inventory / Danh sách notebook:** [notebooks/README.md](notebooks/README.md).
 - **Data and artifact handling / Quản lý dữ liệu:** [Artifact policy](docs/artifact_policy.md), [results index](results/README.md).
 
-### Research extensions / Nghiên cứu mở rộng
+### Kết quả bổ sung trên ba seed / Follow-up results
 
-C01 adds coverage-aware gate features; C02 uses relation-aware attention; L01 replaces the text encoder with frozen Qwen embeddings. These are follow-up hypotheses and must be compared in a matched experimental cohort. **L01 is not the optional E7 Topic/Intent graph experiment.** T00/T01 hourly-graph work, where available, is a separate controlled temporal follow-up—not evidence of improved ranking merely because preflight passed.
+| Đợt | Đối chứng cùng đợt | nDCG@10 trung bình |
+| --- | --- | --- |
+| E4 · bỏ nhóm quan hệ | G5 0.422234 | Bỏ thực thể 0.407457, bỏ chủ đề 0.410797 |
+| Main · thay cơ chế kết hợp hoặc bộ mã hóa | G5 0.423934 | C01 0.422308, C02 0.422708, L01 0.419531 |
+| Graph · Transductive | Daily 0.423934 | Hourly 0.421633 |
+| Graph · Train-only | Daily 0.421487 | Hourly 0.418986 |
 
-Các biến thể mở rộng có code và kế hoạch riêng. Không đem kết quả validation của chúng so trực tiếp với test core, không đồng nhất snapshot mới với snapshot lịch sử. Xem [research handoff](docs/experiments/research_extensions.md) và [historical handoff status](docs/archive/research_3day_status.md).
+G5 trong Main và Transductive Daily dùng chung ba checkpoint. E3 dùng năm seed và có trung bình 0.423073. Chỉ so sánh theo cặp trong từng đợt. Graph thay đổi dữ liệu lúc học, cả hai nhánh cùng chấm trên đồ thị mở rộng. Cập nhật theo giờ giảm nDCG@10 ở cả ba seed của mỗi nhánh. Kiểm định đổi dấu hai phía cho p = 0.25 trước hiệu chỉnh. Xem [quy trình và giới hạn](docs/final_reproduction.md).
+
+Main tests coverage-aware gating (C01), relation attention (C02) and a frozen Qwen encoder (L01). None improved mean nDCG@10 over their matched G5. [Earlier experiment plan](docs/experiments/research_extensions.md).
 
 ## Citation, attribution and collaboration / Trích dẫn và đóng góp
 

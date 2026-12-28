@@ -68,3 +68,6 @@ htmlcov/
 /results/run_tracking/dual_account_plan_20261205.json
 /results/run_tracking/dual_account_startup_20261205.json
 /results/run_tracking/remaining_main_plan.json
+
+# Demo data derived from MIND stays local.
+/demo/bundle/

@@ -18,7 +18,9 @@ jobs:
       - name: Check publication candidates
         run: python tools/check_repository.py
       - name: Test publication guard
-        run: python -m unittest tools.test_check_repository -v
+        run: python -m unittest tools.test_check_repository tools.test_verify_final -v
+      - name: Recompute final metrics from paired seeds
+        run: python tools/verify_final.py
       - name: Validate Python syntax without dependencies
         run: |
           python - <<'PY'

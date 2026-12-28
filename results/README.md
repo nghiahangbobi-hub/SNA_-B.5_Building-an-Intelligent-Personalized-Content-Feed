@@ -4,6 +4,7 @@ This directory holds compact, versioned evidence for offline experiments. Numeri
 
 | Directory | Research purpose / Mục đích | Scope |
 | --- | --- | --- |
+| [final/](final/) | Bảng đối chiếu bản nộp, E1–E5 và các đợt bổ sung | [Tái lập và giới hạn](../docs/final_reproduction.md) |
 | [e0_eda](e0_eda/) | E0 data analysis | Historical derived archive kept local; SHA-256 and reconstruction references in the E0 index |
 | [sna_models](sna_models/) | Graph structure and SNA | Summaries/figures for graph configurations |
 | [e1](e1/) | Leakage comparison | Clean/static/random; matched overlap kept separate |

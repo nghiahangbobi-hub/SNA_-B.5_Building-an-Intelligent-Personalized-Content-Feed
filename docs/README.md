@@ -2,6 +2,7 @@
 
 | Role / Mục đích | Document |
 | --- | --- |
+| Final report / Bản nộp | [Kiểm tra số liệu, thực nghiệm và cách tái lập](final_reproduction.md) |
 | Historical research commitment / Cam kết giữa kỳ | [Midterm 2 Markdown](reports/midterm2.md) |
 | Architecture / Kiến trúc | [THG-Rec](thg-rec.md) |
 | Baselines / Đối chứng | [Neural baselines](neural-baselines.md), [content-baseline report](baselines/content_based_report.md) |

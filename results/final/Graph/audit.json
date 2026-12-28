@@ -1,0 +1,96 @@
+{
+  "checked": [
+    {
+      "file": "hoang_s0_train_only_0ab4eee1.zip",
+      "sha256": "a75eaf71b9ec3b5335e436423b6d095f5ba01a3bd90516bf78faeaddbd072457",
+      "keys": [
+        [
+          "train_only_daily",
+          0
+        ],
+        [
+          "train_only_hourly",
+          0
+        ]
+      ],
+      "external_verified": true
+    },
+    {
+      "file": "hoang_s0_transductive_dc8f1180.zip",
+      "sha256": "ed225cf6ec12f4d99b595f281374131b723f864cbdaa7850c9d779925291b74d",
+      "keys": [
+        [
+          "transductive_daily",
+          0
+        ],
+        [
+          "transductive_hourly",
+          0
+        ]
+      ],
+      "external_verified": true
+    },
+    {
+      "file": "nhiem_s2_train_only_864c898c.zip",
+      "sha256": "bfb2726879cae27f00867abd3ae56977099ea674d18f149f4aac21616c8508ad",
+      "keys": [
+        [
+          "train_only_daily",
+          2
+        ],
+        [
+          "train_only_hourly",
+          2
+        ]
+      ],
+      "external_verified": true
+    },
+    {
+      "file": "nhiem_s2_transductive_464569e6.zip",
+      "sha256": "f3b2de94d01c3ce97bc0fd35d8766e7c3cc046a038b5cf2995ab30529b300e36",
+      "keys": [
+        [
+          "transductive_daily",
+          2
+        ],
+        [
+          "transductive_hourly",
+          2
+        ]
+      ],
+      "external_verified": true
+    },
+    {
+      "file": "phuc_s1_train_only_32101e7f.zip",
+      "sha256": "9fc963257ed13431f210b54577239654d99790164455c61017f53611ca0f5d8f",
+      "keys": [
+        [
+          "train_only_daily",
+          1
+        ],
+        [
+          "train_only_hourly",
+          1
+        ]
+      ],
+      "external_verified": true
+    },
+    {
+      "file": "phuc_s1_transductive_d82a58cb.zip",
+      "sha256": "af1cecacdf44804afcf38998e6290eac2528e0712d26a2e9d1cab628299e9d08",
+      "keys": [
+        [
+          "transductive_daily",
+          1
+        ],
+        [
+          "transductive_hourly",
+          1
+        ]
+      ],
+      "external_verified": true
+    }
+  ],
+  "excluded_duplicates": [],
+  "errors": []
+}

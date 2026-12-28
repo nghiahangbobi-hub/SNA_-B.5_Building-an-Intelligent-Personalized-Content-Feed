@@ -1,0 +1,5 @@
+﻿arm,direction,impression,hour,history_length,candidates,clicked,daily_ranks,hourly_ranks,seeds,eligible
+train_only,enter,69,8,0,14,N29393,14 / 14 / 13,9 / 13 / 8,2,719
+train_only,exit,209,13,22,49,N34130,4 / 6 / 6,11 / 14 / 11,3,758
+transductive,enter,1,12,15,22,N31958,12 / 12 / 11,9 / 10 / 9,3,594
+transductive,exit,43,12,71,36,N55237,3 / 4 / 6,12 / 9 / 19,2,710

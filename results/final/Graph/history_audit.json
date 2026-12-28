@@ -1,0 +1,24 @@
+{
+  "range": {
+    "train": [
+      "2019-11-09T00:00:19",
+      "2019-11-14T23:59:13"
+    ],
+    "dev": [
+      "2019-11-15T00:00:01",
+      "2019-11-15T23:58:03"
+    ]
+  },
+  "train_users": 50000,
+  "dev_users": 50000,
+  "only_dev_users": 44057,
+  "shared_users": 5943,
+  "changed_within_train": 0,
+  "changed_within_dev": 0,
+  "shared_different_first_history": 0,
+  "impressions": 73152,
+  "positive_positions": 111383,
+  "hours_checked": 24,
+  "latest_used_prior_clicks": 111086,
+  "unseen_final_hour_clicks": 297
+}
